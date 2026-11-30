@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3eddd">
+  <meta name="description" content="从东京沿东海道、山阳道和九州新干线走廊前往鹿儿岛。16 个都府县，48 处纸上景点。">
+  <title>东京至鹿儿岛 · 纸上日本</title>
+  <link rel="icon" href="data:,">
+<link rel="stylesheet" href="./assets/styles/shell.css"><link rel="stylesheet" href="./assets/styles/theme.css" data-theme-managed><script src="./assets/shell/theme.js"></script><script type="module" src="./assets/shell/navigation.js"></script><link rel="stylesheet" href="./trip.css" data-theme-managed></head>
+<body data-shell-page="paper-journey" data-shell-group="home">
+  <header class="unified-header"><a class="brand" href="#journey"><span class="mark" aria-hidden="true">✓</span>个人工作台</a><div class="site-navigation"><nav aria-label="主导航"><div class="nav-home" data-current="true"><div class="nav-entry" data-icon="旅"><a id="nav-paper-journey" data-nav="paper-journey" href="#journey" aria-current="page">纸上行程<small>从东京前往鹿儿岛</small></a></div></div><details class="nav-group" data-nav-group="life"><summary>沿路导览<span aria-hidden="true">⌄</span></summary><div class="nav-dropdown"><div class="nav-entry" data-icon="册"><a id="nav-paper-stops" data-nav="paper-stops" href="#guide">沿路电视<small>当前地点的介绍</small></a></div></div></details></nav></div><button type="button" class="theme-toggle" aria-label="切换界面风格（东方雅致 / 赛博科技）" title="切换界面风格"><i aria-hidden="true"></i></button><button type="button" class="site-menu-toggle" aria-controls="site-drawer" aria-expanded="false">导航菜单 <span aria-hidden="true">☰</span></button></header><dialog id="site-drawer" aria-labelledby="site-drawer-title"><div class="drawer-heading"><strong id="site-drawer-title">工作区导航</strong><button type="button" class="drawer-close" aria-label="关闭导航">×</button></div><div class="drawer-body"></div></dialog>
+  <div class="edition">
+    <main class="voyage">
+      <section class="journey" id="journey" aria-label="东京至鹿儿岛的连续纸艺旅程">
+        <div class="theatre" id="theatre">
+          <canvas id="ocean" aria-label="相模湾的小浪花不断翻落，约每分钟有一道大浪卷成北斋笔下的白色浪爪"></canvas>
+          <canvas id="scenery" aria-label="上北下南、左西右东的东京至鹿儿岛地图。小汽车从东京向西南行驶，经关西、濑户内和九州前往鹿儿岛"></canvas>
+          <div class="chapter-heading">
+            <p class="series"><span class="seal" aria-hidden="true">旅</span>纸上日本<span class="series-line"></span>东京至鹿儿岛</p>
+            <h1><b id="pref-name">东京都</b><span id="pref-roman" lang="en">Tokyo</span></h1>
+            <p id="chapter-route" class="chapter-sub">浅草 ／ 丸之内 ／ 汐留</p>
+          </div>
+          <div class="landmarks" id="landmarks" aria-label="地图上的立体地标"></div>
+          <button type="button" id="guide" class="guide-tv" data-static-action aria-label="查看沿途介绍">
+            <span class="tv-glass"><canvas id="tv-art" width="150" height="105" aria-hidden="true"></canvas><span class="tv-copy"><small id="tv-channel">东京都 · 人文民俗</small><strong id="tv-title">浅草寺·雷门</strong><span id="tv-caption"></span></span></span>
+            <span class="tv-controls" aria-hidden="true"><i></i><i></i><b></b></span>
+          </button>
+          <div class="load-state" id="loading" role="status">正在铺开纸景…</div>
+        </div>
+        <div class="transport">
+          <button type="button" id="play" class="play" data-static-action aria-label="暂停行程"><i class="play-symbol" aria-hidden="true"></i><span>暂停</span></button>
+          <select id="region-select" aria-label="跳到沿线地区" title="跳到沿线地区"></select>
+          <div class="track">
+            <div class="track-meta"><span id="route-label">东京 · 浅草</span><span id="clock">00:00 / 08:00</span></div>
+            <input id="position" type="range" min="0" max="1000" step="1" value="0" aria-label="旅程位置">
+          </div>
+          <button type="button" id="restart" class="restart" data-static-action title="重新出发" aria-label="重新出发"><span aria-hidden="true">↺</span></button>
+        </div>
+      </section>
+    </main>
+    <footer class="folio-footer"><span>地形来源 · <a href="https://maps.gsi.go.jp/development/demtile.html" target="_blank" rel="noopener noreferrer">日本国土地理院 DEM</a> ／ <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html" target="_blank" rel="noopener noreferrer">N03</a> ／ <a href="https://www.gsi.go.jp/kankyochiri/gm_jpn.html" target="_blank" rel="noopener noreferrer">地球地图日本（加工）</a> ／ <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html" target="_blank" rel="noopener noreferrer">铁路 N02</a> ／ <a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-lakes/" target="_blank" rel="noopener noreferrer">Natural Earth 湖泊</a></span><a href="https://www.metmuseum.org/art/collection/search/45434" target="_blank" rel="noopener noreferrer">海上典故 · 葛饰北斋《神奈川冲浪里》</a></footer>
+  </div>
+  <dialog id="detail" aria-labelledby="detail-title">
+    <article class="detail-sheet">
+      <button type="button" id="close-detail" class="close-detail" data-static-action aria-label="关闭介绍">×</button>
+      <div class="detail-picture"><canvas id="detail-art" aria-hidden="true"></canvas><span id="detail-place"></span></div>
+      <div class="detail-copy">
+        <p id="detail-category" class="detail-category"></p>
+        <h2 id="detail-title"></h2>
+        <p id="detail-japanese" class="detail-japanese" lang="ja"></p>
+        <p id="detail-lead" class="detail-lead"></p>
+        <dl><dt>值得看</dt><dd id="detail-look"></dd><dt>怎么到</dt><dd id="detail-access"></dd></dl>
+        <div class="detail-foot"><div id="detail-sources"></div><button type="button" id="return" data-static-action>回到旅程</button></div>
+      </div>
+    </article>
+  </dialog>
+  <script type="module" src="./trip.js"></script>
+</body>
+</html>
