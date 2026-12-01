@@ -16,6 +16,35 @@ function oval(ctx, x, y, rx, ry, fill, stroke, weight = 1) {
   if (stroke) { ctx.lineWidth = weight; ctx.strokeStyle = stroke; ctx.stroke(); }
 }
 function box(ctx, x, y, w, h, fill) { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); }
+// 每块色纸在本地坐标中有一条偏向右下的厚边，前层压住后层，开孔里露出原地图。
+function cut(c, d, color, edge = '#665345') {
+  const shape = new Path2D(d);
+  c.save();
+  c.translate(1.15, 1.9);
+  c.fillStyle = edge;
+  c.fill(shape, 'evenodd');
+  c.restore();
+  c.fillStyle = color;
+  c.fill(shape, 'evenodd');
+  c.strokeStyle = '#44382c69';
+  c.lineWidth = .65;
+  c.stroke(shape);
+}
+let fibres;
+export function fibreSheet() {
+  if (!fibres) {
+    fibres = document.createElement('canvas');
+    fibres.width = fibres.height = 96;
+    const g = fibres.getContext('2d');
+    let seed = 617;
+    const random = () => ((seed = (Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+    for (let i=0;i<430;i++) {
+      const x=random()*96, y=random()*96, size=.4+random()*3.4;
+      line(g,x,y,x+size,y+size*(random()-.6),i%3?'#fff4d938':'#392f2922',.4+random()*.75);
+    }
+  }
+  return fibres;
+}
 function paperSky(ctx, sky, bottom) {
   const g = ctx.createLinearGradient(0, 0, 0, 150);
   g.addColorStop(0, sky); g.addColorStop(1, bottom); box(ctx, 0, 0, 320, 150, g);
@@ -111,36 +140,84 @@ const drawings = [yokohama, kamakura, enoshima];
 function travelSymbol(c,k){
   if(k>=9){westernSymbol(c,westernStops[k-9].id);return;}
   if(k===3){
-    path(c,'M14 39 Q42 32 73 13 Q102 33 139 36 L133 44 Q78 55 18 46Z','#425c57',ink,1.5);
-    path(c,'M26 34 L73 17 L117 33 L82 28 L59 30Z','#80938a');
-    box(c,24,46,12,47,'#aa4434');box(c,117,44,12,49,'#aa4434');box(c,32,49,87,6,'#ab5039');
-    oval(c,77,66,17,22,'#b84936',ink,1.3);box(c,69,45,16,5,'#463d34');box(c,69,85,16,5,'#584837');
-    c.fillStyle=ivory;c.font='bold 16px serif';c.fillText('雷',69,67);c.fillText('門',69,82);
-    path(c,'M18 94 L134 92 L141 98 L12 100Z','#a8a38a',ink);
+    // 雷门的前后两排柱脚夹出门洞。灯笼的宽肩、金属底座和纸褶在手机上仍能分开。
+    cut(c,'M13 94 L23 89 L130 89 L142 94 L134 99 L16 99Z','#c4b294');
+    for(const x of [26,111]) {
+      cut(c,'M'+x+' 45 h12 v47 h-12Z','#813d31');
+      box(c,x+3,50,5,31,'#a5573f');
+    }
+    cut(c,'M15 41 L130 38 L134 51 L13 54Z','#944234');
+    for(const x of [17,120]){
+      cut(c,'M'+x+' 46 h12 l-1 45 h-11Z','#c44f36');
+      box(c,x+2,52,2,32,'#e99b65');box(c,x-1,88,14,4,'#654f3c');
+    }
+    cut(c,'M4 37 Q32 34 45 22 L48 14 Q76 16 98 12 L104 22 Q119 31 144 29 L138 39 Q87 55 10 45Z','#384c49');
+    path(c,'M9 37 Q45 33 51 19 Q75 21 98 17 Q114 32 134 32 Q95 44 25 41Z','#617773');
+    path(c,'M8 42 Q75 54 139 35 L137 40 Q82 56 11 46Z','#d7ab71');
+    cut(c,'M62 42 Q74 40 83 41 L83 47 L62 48Z','#574438');
+    cut(c,'M59 48 Q49 51 49 63 Q48 79 59 84 Q70 90 84 84 Q96 78 96 62 Q97 49 84 46 Q72 44 59 48Z','#cf4b37','#793c2f');
+    path(c,'M57 50 Q49 64 58 79 Q61 84 66 85 Q56 70 62 48Z','#e77b4b');
+    path(c,'M87 48 Q98 65 86 82 L80 85 Q88 64 84 48Z','#9f392c');
+    for(const y of [54,61,70,78])path(c,'M54 '+y+' Q73 '+(y+3)+' 92 '+(y-1),null,'#873e308a',.9);
+    // 大墨笔贴合弧面，远看由纸褶与承托金圈识别灯体。
+    path(c,'M62 53 Q72 50 83 52 L78 55 L68 57 L64 61 L61 60Z M66 62 Q73 58 83 61 L80 65 L75 66 L72 73 L66 77 L68 68 L62 69Z M77 70 L83 67 L82 76 L77 81 L73 81Z','#44332c');
+    cut(c,'M60 84 Q72 89 84 83 L82 89 L73 93 L62 90Z','#d4aa63');
   }else if(k===4){
-    path(c,'M8 58 L21 58 L22 48 L40 47 L45 57 L65 57 L75 45 L87 56 L108 56 L110 44 L130 45 L135 54 L143 56 L142 92 L9 94Z','#ad6249',ink,1.5);
-    for(const x of [30,121]){path(c,'M'+(x-12)+' 47 Q'+(x-10)+' 35 '+x+' 29 Q'+(x+9)+' 34 '+(x+13)+' 46Z','#476266',ink);line(c,x,30,x,23,ink,1.4);}
-    for(let x=18;x<=136;x+=10){box(c,x,63,4,8,ivory);box(c,x,76,4,10,'#567074');}
-    path(c,'M64 91 L64 75 Q74 58 84 75 L84 91Z','#41585b',ivory,1.7);line(c,10,90,141,89,'#ebd7aa',3);
+    // 一条低而长的红砖站舍连接两端八角鼓座和青灰圆顶。
+    cut(c,'M5 91 L142 87 L146 94 L136 98 L6 98Z','#bdac92');
+    cut(c,'M8 62 L52 61 L59 55 L70 47 L86 55 L92 60 L140 57 L140 90 L9 94Z','#a95842');
+    for(const x of [11,107]){
+      cut(c,'M'+x+' 51 l8 -10 h17 l6 9 v40 l-31 2Z','#ba6247');
+      cut(c,'M'+(x-3)+' 51 q2 -6 5 -8 q1 -15 14 -21 q13 5 14 20 l5 6 l-1 4 l-35 3Z','#475e63');
+      path(c,'M'+(x+4)+' 45 q2 -14 14 -19 q-7 10 -6 18Z','#8c9b96');
+      line(c,x+16,24,x+16,17,'#514f46',1.6);box(c,x-1,54,33,3,'#edce9f');
+      for(const u of [4,13,22]){path(c,'M'+(x+u)+' 71 v-7 q3 -6 6 -1 v8Z','#f0dbc0');box(c,x+u+1,65,3.5,6,'#4c5658');}
+    }
+    cut(c,'M53 61 L69 46 L87 59 L86 65 L69 53 L55 66Z','#615e56');
+    path(c,'M59 90 L59 76 Q70 58 82 74 L82 90Z','#474e50','#e9cda6',3);
+    for(const x of [44,52,89,97]){box(c,x,68,4,7,'#f2d8af');box(c,x,80,4,8,'#5c6261');}
+    path(c,'M9 76 L58 75 M84 73 L139 71 M9 91 L139 88',null,'#e7cda4',2);
   }else if(k===5){
-    oval(c,72,86,66,12,'#7caaa4',ink);path(c,'M24 86 Q44 63 65 80 Q84 74 100 88Z','#799766');
-    path(c,'M42 63 L80 58 L83 78 L42 80Z','#c59964',ink);path(c,'M33 64 Q46 57 54 46 L64 43 L88 56 L96 58 L88 65Z','#4a6154',ink,1.5);
-    for(const x of [48,60,73])box(c,x,65,4,11,'#f2dfb5');pine(c,112,82,.93,'#45694e','#718b58');
-    path(c,'M4 89 Q21 79 43 78 L44 82 Q23 83 6 94Z','#a76c47',ink);
+    // 从潮入池的缺口看见中岛，折线木桥跨过水面，桥脚之间保留透空。
+    cut(c,'M4 81 Q15 69 36 67 Q48 67 55 72 Q68 76 83 69 Q106 61 124 67 L140 75 L145 84 Q132 91 111 88 Q96 91 87 97 Q67 101 51 94 Q36 87 20 92 L5 88Z','#648d86');
+    path(c,'M7 80 Q29 68 44 74 Q57 85 80 76 Q99 67 111 71 M31 87 Q50 84 63 91 Q75 97 90 88 M102 83 Q116 78 133 80',null,'#b9d1bb',2.1);
+    cut(c,'M43 69 Q54 61 64 63 L79 58 L97 61 L113 70 L105 75 L83 71 L58 76Z','#71865a');
+    pine(c,121,71,.74,'#395e49','#82926c');
+    cut(c,'M62 51 L99 48 L99 67 L62 70Z','#b98559');
+    for(const x of [66,75,84]){box(c,x,53,6,12,'#e9d9ad');line(c,x+3,54,x+3,65,'#9f8865',.9);}
+    cut(c,'M55 50 L66 44 L74 33 L82 30 L94 41 L106 45 L101 51 L61 55Z','#465c52');
+    path(c,'M60 50 L78 35 L80 34 L71 48Z','#85907c');
+    for(const [x,y] of [[12,83],[28,80],[42,84],[58,74]])line(c,x,y,x,y+8,'#69533c',2);
+    cut(c,'M6 80 L27 73 L41 78 L57 66 L66 67 L43 85 L28 80 L9 87Z','#d1a875');
+    path(c,'M8 78 L27 71 L41 76 L58 64',null,'#795b43',1.7);
   }else if(k===6){
-    path(c,'M39 98 Q62 78 61 63 Q51 58 44 43 L51 42 L67 56 L78 31 L87 29 L81 60 Q93 61 111 46 L113 51 L88 73 Q86 84 107 94 L90 94 L79 88 L74 98 L62 96 L65 85Z','#866348',ink,1.5);
-    for(const [x,y,r] of [[37,47,19],[52,34,25],[82,25,22],[102,36,22],[115,50,20],[72,44,25]]){oval(c,x,y,r,r*.72,'#527555',ink,.9);oval(c,x-3,y-4,r*.73,r*.42,'#769367');}
-    path(c,'M54 73 Q73 82 96 68',null,'#d9bb73',3);for(let j=0;j<4;j++)path(c,'M'+(63+j*8)+' 76 l-1 6 l4 -2 l-2 5',null,ivory,1.5);
+    // 老樟的树冠分成三簇，反卷的板根在树脚留出可透视的小洞。
+    cut(c,'M8 54 Q3 40 14 36 Q14 22 32 24 Q41 10 55 18 Q62 7 74 12 Q93 1 101 18 Q117 12 120 28 Q140 25 139 43 Q146 55 133 60 L104 54 L81 46 L62 51 L39 54 L22 60Z','#425e49');
+    cut(c,'M13 42 Q19 27 33 30 Q41 16 51 23 Q64 17 65 32 Q52 33 45 44 Q29 40 17 49Z','#86a072');
+    cut(c,'M78 22 Q88 12 99 20 Q113 20 116 32 Q131 30 136 42 L118 47 Q106 39 92 40Z','#70895c');
+    cut(c,'M20 97 Q40 86 49 78 L58 58 L42 45 L49 42 L65 49 L67 25 L76 22 L77 51 L94 32 L102 33 L89 60 L113 48 L119 51 L91 72 Q89 88 114 96 L95 96 L79 84 L75 94 L61 97 L64 83 L50 94Z','#89623e');
+    path(c,'M30 94 Q63 77 67 54 L70 36 M78 83 Q82 65 100 58 M93 91 L82 79',null,'#c09762',3);
+    path(c,'M49 67 Q75 78 99 59',null,'#d6ad69',4);
+    for(const [x,y] of [[56,70],[68,72],[81,70],[91,66]])cut(c,'M'+x+' '+y+' l3 1 l-1 4 l3 0 l-4 6 l-2 -2 l1 -4 l-2 -1Z',ivory);
   }else if(k===7){
-    path(c,'M10 80 Q40 58 75 65 Q109 61 136 75 L143 91 Q85 104 12 96Z','#75a29b',ink,1.4);
-    for(const [x,y] of [[25,88],[49,83],[72,77],[96,75],[117,77]]){oval(c,x,y,10,4,'#687b71',ink,.8);oval(c,x,y-2,9,3,'#c6bc99');}
-    path(c,'M14 70 Q51 39 91 58 L91 64 Q49 49 16 77Z','#956e49',ink);for(const [x,y] of [[19,68],[43,56],[69,54],[89,59]])line(c,x,y,x,y+14,'#795a40',2.5);
-    pine(c,118,73,.80,'#446a52','#739567');
+    cut(c,'M5 81 Q22 68 45 66 L65 56 Q90 45 115 53 L143 62 Q122 68 104 69 Q88 72 82 84 Q62 99 30 98Z','#6b9e91');
+    path(c,'M9 83 Q32 71 57 70 T100 59 M18 90 Q54 83 66 77 Q83 68 119 63',null,'#bed4b7',1.9);
+    pine(c,125,59,.58,'#48674e','#839464');
+    for(const [x,y,r] of [[23,91,11],[45,84,10],[65,77,9],[84,69,8],[105,62,7]]){
+      cut(c,'M'+(x-r)+' '+y+' l3 -5 l'+r+' -2 l'+(r-3)+' 4 l-3 5 l-'+r+' 2Z','#b7b393','#566f65');
+      line(c,x-r,y+6,x+4,y+6,'#e5e3c7',1.2);
+    }
+    cut(c,'M11 69 L46 48 L68 43 L72 46 L48 54 L15 77Z','#a47a50');
+    for(const [x,y] of [[16,69],[34,59],[54,49]])line(c,x,y,x,y+12,'#6d5640',2.3);
   }else{
-    path(c,'M7 91 L141 87 L145 96 L10 99Z','#71979c',ink);path(c,'M12 60 L99 54 L122 62 L122 82 L13 88Z','#d9c297',ink,1.4);
-    path(c,'M6 62 L32 44 L56 53 L82 38 L110 49 L135 59 L117 65 L84 54 L55 61 L31 56Z','#506f75',ink);
-    for(let x=24;x<103;x+=17)box(c,x,66,10,15,'#68837d');
-    path(c,'M66 86 L137 81 L128 92 L80 95Z','#ae5943',ink);box(c,98,72,20,9,'#f3e4bc');line(c,115,73,115,51,ink,1.5);
+    cut(c,'M5 86 L120 77 L145 86 L142 95 L13 99Z','#749799');
+    cut(c,'M11 59 L103 54 L114 60 L114 83 L12 88Z','#d9c49c');
+    cut(c,'M6 60 L25 42 L48 52 L71 35 L92 46 L119 54 L114 61 L74 49 L51 60 L26 52 L11 66Z','#536d72');
+    for(const x of [19,38,57,76]){box(c,x,64,13,16,'#4e6a67');box(c,x+1,62,12,5,x%2?'#ab5f43':'#768e78');}
+    cut(c,'M62 85 L137 77 L127 92 L80 97Z','#ac563f');
+    cut(c,'M94 69 L114 68 L121 79 L92 81Z','#ece1be');box(c,98,71,10,5,'#476b76');
+    line(c,120,78,120,44,ink,2);path(c,'M89 72 L120 46 L134 75',null,'#867764',1.1);
+    for(const x of [17,29,40]){box(c,x,83,11,5,'#b38554');line(c,x+1,84,x+8,84,ivory,1);}
   }
 }
 // 立标只印地标自身，空隙透出地图，包括摩天轮的辐条之间和鸟居的门洞。
@@ -156,12 +233,16 @@ export function printSymbol(canvas,index){
     for(let j=0;j<24;j++){const a=j*Math.PI/12,xx=x+r*Math.cos(a),yy=y+r*Math.sin(a);line(c,x,y,xx,yy,'#9b654d',1);box(c,xx-2,yy,4,3.3,'#98523e');}
     oval(c,x,y,r,r,null,'#a35a45',2.4);oval(c,x,y,r-4,r-4,null,'#ab8563',.9);
     line(c,82,93,x,y,'#3d5359',4);line(c,115,93,x,y,'#3d5359',4);oval(c,x,y,3,3,ivory,ink);
-    path(c,'M4 96 L127 93 L139 96 L131 100 L7 101Z','#84978c',ink,1);
+    cut(c,'M4 94 L125 89 L141 94 L132 99 L7 101Z','#88988c');
+    // 汽车道的铁桥留三个桁架孔，横在摩天轮前的水岸。
+    path(c,'M12 93 L16 84 L45 82 L54 90 L81 88 L88 92 M16 84 L26 92 L33 83 L42 91 L45 83',null,'#536b65',2.4);
   }else if(index===1){
     box(c,71,65,51,24,'#b55e41');box(c,77,68,40,20,'#e0bd88');
     for(let x=73;x<=121;x+=12)box(c,x,66,3,23,'#88412d');
     path(c,'M62 65 Q83 61 94 44 L100 38 Q117 57 137 59 L144 56 L138 66 Q94 73 62 68Z','#3b5750',ink,1.5);
     path(c,'M70 64 Q87 59 100 43 Q112 58 131 62 Q102 58 90 64Z','#8e9a83');
+    cut(c,'M64 95 L81 78 L106 77 L122 92Z','#bcb29a');
+    for(let j=0;j<5;j++)line(c,78-2.2*j,82+2.5*j,109+1.7*j,81+2.5*j,'#776f61',1.1);
     pine(c,129,96,.54,'#49634d','#7a8964');
     path(c,'M23 94 L27 34 L34 33 L30 95Z M66 95 L61 34 L67 34 L74 95Z','#b45036','#733f31',1.6);
     path(c,'M9 22 Q48 32 85 19 L83 26 Q51 39 12 29Z','#354d49',ink,1.4);
@@ -175,18 +256,20 @@ export function printSymbol(canvas,index){
     path(c,'M83 17 L80 12 L82 7 L92 7 L94 12 L91 17Z','#b5c4b7',ink,1.2);
     line(c,87,7,87,2,ink,1.4);
     path(c,'M4 85 L19 84 L30 76 L45 78 L53 70 L71 75 L85 68 L100 75 L116 72 L132 81 L146 88 L138 96 L115 93 L94 98 L72 91 L48 96 L32 91 L8 97Z','#9a8b70','#5e6353',1.2);
+    cut(c,'M3 93 L23 86 L42 87 L53 82 L76 84 L90 77 L110 80 L102 83 L81 85 L66 89 L37 91 L24 96Z','#b3a181');
+    path(c,'M34 94 L50 90 L68 90 M85 90 L99 85 L118 84 M106 92 L119 88 L135 88',null,'#716553',1.8);
     path(c,'M3 98 Q13 86 19 88 Q14 94 27 91 Q22 99 38 94 Q52 91 53 97 L70 99 Q44 103 25 99 L7 102Z','#e9e9d2','#729399',1);
   }
   if(index>=3) travelSymbol(c,index);
   c.restore();
-  // 沿实际剪影留一圈纸白，让平放的鸟居、摩天轮也能从地图底色上辨出来。
+  // 同一剪影的压边与纤维只在印版生成时画一次。窄缝保持透明。
   const edge=document.createElement('canvas');edge.width=canvas.width;edge.height=canvas.height;
   const e=edge.getContext('2d');e.drawImage(canvas,0,0);
-  e.globalCompositeOperation='source-in';e.fillStyle='#f5ebcd';e.fillRect(0,0,edge.width,edge.height);
+  e.globalCompositeOperation='source-in';e.fillStyle='#9d8060';e.fillRect(0,0,edge.width,edge.height);
   c.save();c.globalCompositeOperation='destination-over';
-  const rim=canvas.width*.012;
-  for(let i=0;i<8;i++)c.drawImage(edge,rim*Math.cos(i*Math.PI/4),rim*Math.sin(i*Math.PI/4));
-  c.restore();
+  const rim=canvas.width/150;c.drawImage(edge,1.2*rim,1.5*rim);
+  e.fillStyle='#f5e9c9';e.fillRect(0,0,edge.width,edge.height);c.drawImage(edge,-.65*rim,-.8*rim);
+  c.globalCompositeOperation='source-atop';c.scale(rim,rim);c.fillStyle=c.createPattern(fibreSheet(),'repeat');c.fillRect(0,0,150,105);c.restore();
 }
 export function printCard(canvas,index) {
   const c=canvas.getContext('2d');
@@ -194,7 +277,12 @@ export function printCard(canvas,index) {
   c.setTransform(width/320,0,0,canvas.height/150,0,0);
   c.lineJoin='round'; c.lineCap='round';
   if(index<3)drawings[index](c);
-  else{paperSky(c,'#e8d9b5','#afc2a5');c.save();c.translate(45,-6);c.scale(1.55,1.55);travelSymbol(c,index);c.restore();}
+  else{
+    paperSky(c,'#f1e8d4','#ddd1b3');
+    const print=document.createElement('canvas');print.width=480;print.height=336;printSymbol(print,index);
+    oval(c,161,132,86,5,'#83735733');
+    c.drawImage(print,63,-2,196,138);
+  }
   let seed=139+index;
   const noise=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
   for(let i=0;i<1850;i++){
@@ -205,79 +293,548 @@ export function printCard(canvas,index) {
 }
 // 地图剪影、电视台标和详情均使用同一幅裁纸，不为每个镜头下载大图。
 function westernSymbol(c,id){
-  const paper='#efe1b9',red='#b75b43',teal='#446b75',green='#72865c',deep='#3c594c',gold='#d3a354',wood='#966c4d',stone='#ad9f80';
+  const paper='#efe1b9',red='#b75b43',teal='#446b75',green='#72865c',deep='#3c594c',gold='#d3a354',wood='#966c4d';
   const shape=(d,col,weight=1.35)=>path(c,d,col,ink,weight);
   const rect=(x,y,w,h,col)=>box(c,x,y,w,h,col);
   const dot=(x,y,rx,ry,col)=>oval(c,x,y,rx,ry,col,ink,1);
   const pen=(x,y,X,Y,col=ink,w=1.4)=>line(c,x,y,X,Y,col,w);
   function ground(col){shape('M7 93 Q25 86 46 89 L79 86 Q112 84 141 92 L130 98 L33 100Z',col);}
   function water(){shape('M6 90 Q29 82 48 86 T90 85 Q114 80 144 89 L133 96 Q92 93 65 98 Q26 101 6 94Z','#84a8a6');for(let j=0;j<5;j++)pen(19+j*23,92-j%2*3,28+j*23,91-j%2*3,'#e5e0bf',1.5);}
-  function hill(x,y,w,h,col){c.save();c.translate(x,y);c.scale(w/90,h/52);shape('M0 52 Q13 36 21 34 L39 12 Q46 8 51 0 Q58 9 65 19 L79 36 L90 52Z',col);path(c,'M48 4 L55 24 L72 46 L58 37 L49 28 L38 31Z','#69806a');c.restore();}
   function tree(x,y,size=1){pine(c,x,y,size,deep,'#88976a');}
   function roof(x,y,w,h,col){shape('M'+(x-w/2)+' '+y+' Q'+(x-w*.27)+' '+(y-3)+' '+x+' '+(y-h)+' Q'+(x+w*.25)+' '+(y-3)+' '+(x+w/2)+' '+(y-2)+' L'+(x+w*.45)+' '+(y+5)+' Q'+x+' '+(y+10)+' '+(x-w*.46)+' '+(y+6)+'Z',col);}
-  function windows(x,y,n,gap,col=teal){for(let j=0;j<n;j++){rect(x+j*gap,y,5,9,col);pen(x+j*gap+2,y,x+j*gap+2,y+9,paper,.6);}}
-  function castle(tiers,col,tiles,flag=false){
-    ground('#a9a385');shape('M22 91 L33 72 L106 69 L125 91Z',stone);
-    for(let j=0;j<tiers;j++){const w=82-j*13,y=73-j*14;rect(71-w*.41,y-13,w*.82,16,col);windows(71-w*.32,y-10,Math.floor(w/14),12,col===paper?teal:paper);roof(71,y-13,w+14,11,tiles);}
-    if(flag){pen(70,17,70,6);shape('M71 6 L88 10 L71 14Z',gold);}
-  }
-  function waterfall(n){ground(green);hill(7,20,105,70,deep);hill(46,32,89,60,green);
-    shape(n===1?'M69 34 L83 30 Q79 51 86 65 L82 86 L65 86 Q75 66 70 61Z':'M61 40 L76 33 L72 54 L64 65 L67 83 L49 88 Q58 75 55 64 L64 52Z','#c6ded1');
-    water();tree(27,85,.49);tree(120,89,.55);}
-  function arcade(name,col){ground('#b4a387');shape('M12 88 L12 45 L32 30 L119 30 L138 45 L138 88 L122 90 L122 55 L30 55 L29 91Z',col);
-    shape('M12 45 L31 27 L121 27 L138 44 L130 46 L115 37 L36 37 L21 47Z',teal);rect(41,37,67,17,paper);
-    c.fillStyle=ink;c.font='bold 12px serif';c.textAlign='center';c.fillText(name,75,50);
-    for(const x of [31,113]){rect(x,58,7,26,wood);dot(x+4,62,5,7,red);} }
-  function garden(hump){water();hill(26,hump?28:48,hump?90:58,hump?60:39,green);tree(29,85,.55);tree(117,87,.48);shape('M54 89 Q75 69 98 86 L97 89 Q74 77 57 92Z',red);}
-  function house(x,y,w,col,tiles){rect(x-w*.4,y-24,w*.8,24,col);roof(x,y-25,w,20,tiles);windows(x-w*.27,y-20,Math.max(2,Math.floor(w/14)),10);}
-  function shop(col){ground(stone);rect(19,53,109,36,paper);windows(26,63,7,13);shape('M13 54 L27 36 L119 36 L137 53 L130 58 L18 59Z',col);for(let j=0;j<7;j++)rect(25+j*14,56,7,9,j%2?paper:col);}
   switch(id){
-    case 'imou':water();for(let j=0;j<11;j++){const x=18+j*10,y=39+(j*13%29);pen(x,88,x+5,y,deep,1.6);pen(x+2,76,x-4,y+13,green,2);dot(x+5,y,2.4,7,'#a28251');}shape('M34 94 L76 74 L91 75 L54 96Z',wood);break;
-    case 'osu':arcade('大須',red);break;
-    case 'nagoya':ground(green);house(52,89,75,paper,deep);house(95,86,76,paper,'#577369');pen(39,70,39,88,red,2);dot(94,38,3,3,gold);break;
-    case 'yanagase':arcade('柳ケ瀬','#74a39a');break;
-    case 'ukai':water();shape('M14 74 Q53 85 107 68 L96 83 Q57 96 25 85Z',wood);pen(91,72,110,36,wood,3);shape('M102 39 Q96 30 106 23 L108 12 L113 26 L118 21 Q124 38 114 41Z','#d97639');dot(66,56,4,5,wood);pen(64,61,60,72,deep,5);for(let j=0;j<3;j++){const x=102+j*11;dot(x,83+j%2*3,6,3,ink);pen(x+3,81,x+6,74,ink,2);}break;
-    case 'yoro':waterfall(1);break;
-    case 'hikone':castle(3,paper,'#576b66');break;
-    case 'lacollina':ground('#91a169');shape('M12 71 Q43 56 67 29 Q82 20 96 46 L139 69 L134 74Z','#81965a');rect(23,74,104,17,paper);windows(33,78,7,13);for(let j=0;j<13;j++)pen(25+j*8,67-(6-Math.abs(j-6))*3,28+j*8,63-(6-Math.abs(j-6))*3,'#bdba75',1.6);break;
-    case 'otsu':water();hill(28,46,83,37,green);shape('M81 74 L98 38 L98 75Z',paper);pen(99,36,99,80);shape('M76 78 L113 77 L105 84 L83 84Z',wood);break;
-    case 'kiyomizu':ground(green);for(let x=25;x<110;x+=13){pen(x,67,x,94-(x%9),wood,4);pen(x,73,x+12,85,wood,2);}pen(18,68,119,68,red,5);house(72,65,92,wood,'#59665b');tree(126,91,.48);break;
-    case 'nishiki':shop(red);for(let j=0;j<6;j++)rect(30+j*15,38,8,10,[gold,teal,red][j%3]);break;
-    case 'arashiyama':ground(green);for(let i=0;i<10;i++){const x=16+i*12,top=8+(i*19)%33,sway=i%2?3:-4;pen(x,88,x+sway,top,i%2?deep:green,4);for(let j=0;j<4;j++){pen(x-2,top+8+j*11,x+3,top+8+j*11,paper,.85);pen(x,top+j*9,x+(j%2?-8:9),top-4+j*9,green,1.4);}}break;
-    case 'minoh':waterfall(2);dot(109,48,9,6,'#be7448');dot(117,54,7,5,'#ca8950');break;
-    case 'osakacastle':castle(4,paper,'#548579',true);break;
-    case 'dotonbori':water();rect(16,48,36,36,'#ad6556');rect(54,31,33,50,teal);rect(89,43,39,41,gold);windows(20,56,3,10);dot(105,59,13,8,red);for(const x of [89,120]){pen(x,55,x+(x<100?-9:10),50,red,3);pen(x,61,x+(x<100?-9:10),66,red,3);}pen(62,53,68,46,paper,2.5);pen(68,46,76,56,paper,3);dot(70,39,3,3,paper);break;
-    case 'maya':ground(green);hill(9,29,105,65,deep);shape('M84 73 L128 62 L136 69 L89 80Z',wood);pen(94,77,94,90,wood,3);pen(127,70,127,86,wood,3);break;
-    case 'harborland':water();rect(15,52,99,34,'#b97558');shape('M10 52 L34 33 L67 46 L82 32 L119 50Z',teal);windows(25,62,7,12);pen(125,85,125,35,wood,3);pen(125,35,104,46,wood,3);break;
-    case 'himeji':castle(4,'#f3e7cf','#657071');house(113,91,42,paper,'#63716c');break;
-    case 'korakuen':garden(false);break;
-    case 'kurashiki':water();house(48,82,63,paper,'#536269');house(95,79,63,paper,'#536269');tree(126,87,.43);break;
-    case 'kojima':ground(stone);pen(19,35,132,24,wood,2);for(let j=0;j<3;j++){const x=22+j*35,y=33-j*3;c.save();c.translate(x,y);shape('M0 0 L24 0 L23 19 L26 48 L15 48 L12 22 L9 47 L-1 45 L2 18Z',['#36576e','#637f8a','#3b617c'][j]);pen(4,6,21,6,paper,1);pen(12,7,12,17,paper,1);c.restore();}break;
-    case 'onomichi':water();hill(8,26,112,61,green);shape('M49 46 L111 34 L119 39 L52 52Z',paper);pen(65,49,65,62,teal,3);pen(106,40,106,56,teal,3);break;
-    case 'okonomimura':ground(stone);shape('M14 80 L37 66 L136 69 L117 88 L20 91Z',teal);dot(73,66,33,14,'#bd824b');for(let j=0;j<6;j++)pen(49+j*8,63,55+j*8,72,'#efe0a1',2);shape('M106 55 L118 58 L113 72 L100 69Z','#b6c2b7');pen(114,56,121,31,wood,4);break;
-    case 'itsukushima':water();for(const x of [46,97]){pen(x,37,x-2,88,'#9c4836',8);pen(x+6,63,x+10,87,red,4);}shape('M20 27 Q74 37 126 23 L122 31 Q76 43 24 35Z',deep);pen(30,37,119,33,red,5);pen(32,53,117,51,red,5);rect(69,34,10,17,wood);break;
-    case 'kintai':water();for(let i=0;i<5;i++){const x=8+i*26;shape('M'+x+' 73 q13 -35 26 0 l0 6 q-13 -29 -26 0Z','#b78756');rect(x+23,75,6,11,stone);}break;
-    case 'akiyoshi':ground(green);hill(12,42,117,48,'#9d9f69');for(let i=0;i<9;i++){const x=19+i*13,y=78+(i*7%11);shape('M'+x+' '+y+'l2 -11 l5 -4 l5 12 l-2 4Z','#ded8b9',.8);}break;
-    case 'karato':shop(teal);dot(78,49,17,10,'#a5b3a3');shape('M93 48 L104 40 L103 56Z','#668783');dot(68,47,2,2,ink);break;
-    case 'mojiko':water();rect(25,59,97,28,paper);rect(59,36,30,48,'#cbbf94');roof(73,37,38,19,teal);roof(40,58,42,13,teal);roof(105,58,41,12,teal);windows(31,64,7,12);dot(74,45,6,6,paper);pen(74,45,74,41);break;
-    case 'nakasu':ground(stone);rect(28,62,85,15,wood);for(const x of [32,106])pen(x,51,x,90,wood,4);shape('M17 50 L30 28 L112 25 L130 47 L120 53 L22 56Z',red);for(let j=0;j<5;j++)rect(30+j*17,51,13,12,'#e3be8d');dot(117,62,7,11,gold);for(let j=0;j<3;j++){rect(39+j*23,80,13,4,teal);pen(42+j*23,84,41+j*23,91,teal,2);}break;
-    case 'kora':ground(green);hill(9,26,115,65,green);tree(25,86,.45);pen(87,58,86,83,red,4);pen(104,58,106,81,red,4);pen(81,58,111,55,deep,4);break;
-    case 'tosu':ground(green);shape('M9 63 L40 47 L111 46 L141 60 L119 87 L39 90Z','#8faaa3');shape('M27 64 L51 56 L100 55 L123 63 L103 76 L48 78Z','#7d9a66');for(const x of [24,122]){pen(x,70,x,28,teal,2);rect(x-7,25,14,5,paper);}pen(48,77,101,75,paper,1);break;
-    case 'mitarai':waterfall(2);tree(105,85,.65);break;
-    case 'yoshinogari':ground(green);house(42,88,53,wood,'#ac8b5d');for(const x of [83,106])pen(x,57,x,90,wood,5);rect(78,48,33,15,wood);roof(94,48,48,24,'#a5875c');pen(77,75,111,75,wood,3);break;
-    case 'kumamotojo':castle(4,'#515954','#454f51');break;
-    case 'suizenji':garden(true);break;
-    case 'yatsushiro':water();shape('M13 70 L132 65 L120 84 L33 90Z','#556e78');rect(36,56,80,13,paper);rect(49,44,53,13,paper);rect(72,31,13,13,red);windows(42,57,7,10);dot(24,85,6,6,'#4e5046');break;
-    case 'izumi':ground(green);shape('M12 77 L119 68 L137 76 L138 87 L17 96Z',stone);house(82,76,64,paper,'#52645a');for(let j=0;j<8;j++)dot(22+j*14,74-j%3,6,5,green);rect(62,72,18,18,wood);roof(71,70,32,12,deep);break;
-    case 'sakurajima':water();hill(12,22,125,65,'#8b8278');shape('M31 76 L59 51 L71 44 L80 31 L91 44 L75 52 L64 66Z','#b09a85');shape('M8 90 L25 80 L40 84 L56 75 L75 85 L99 83 L127 88 L137 95Z','#686d65');break;
-    case 'tenmonkan':arcade('天文館',teal);rect(45,68,59,19,'#c19e54');windows(50,69,5,9);dot(57,89,4,4,ink);dot(92,89,4,4,ink);break;
+    case 'imou': {
+      water();
+      cut(c,'M7 84 Q23 65 43 75 L62 70 L70 77 L39 87Z M87 82 L102 67 L114 72 L131 64 L143 80 L118 84Z','#879568');
+      for(const [x,y] of [[18,56],[27,42],[36,62],[45,51],[102,45],[116,54],[125,37]]){
+        path(c,'M'+x+' 83 q5 -18 2 -'+(84-y)+' m-2 33 q-8 -12 -8 -19',null,deep,1.7);
+        oval(c,x+2,y,2.6,5.4,'#a87949');
+      }
+      cut(c,'M34 98 L63 78 L58 71 L90 54 L97 56 L67 72 L73 80 L51 98Z','#b18c60');
+      for(const [x,y] of [[48,91],[57,84],[65,76],[71,65],[80,61]])pen(x,y,x+7,y+1,'#695742',1.1);
+      for(const [x,y] of [[19,77],[31,72],[109,75]]){dot(x,y,3.2,1.7,paper);dot(x+2,y-2,1.4,2.5,paper);}
+      break;
+    }
+    case 'osu': {
+      ground('#b4a387');shape('M12 88 L12 45 L32 30 L119 30 L138 45 L138 88 L122 90 L122 55 L30 55 L29 91Z',red);
+      shape('M12 45 L31 27 L121 27 L138 44 L130 46 L115 37 L36 37 L21 47Z',teal);rect(41,37,67,17,paper);
+      for(const x of [47,61,75,89])path(c,'M'+x+' 40 l6 -1 l-2 8 l-5 1Z',x===61?red:gold);
+      for(const x of [31,113]){rect(x,58,7,26,wood);dot(x+4,62,5,7,red);}
+      cut(c,'M32 91 L35 68 L31 65 L31 54 L37 43 L42 48 L47 46 L53 42 L53 52 Q61 58 56 66 L52 69 L57 86 Q60 92 51 93Z','#eee2c2');
+      cut(c,'M35 71 Q28 66 27 56 Q23 52 24 48 Q26 44 30 47 L36 61Z',paper);
+      path(c,'M33 66 Q44 71 54 65',null,red,3);dot(45,72,3,3,gold);
+      pen(37,57,41,56,ink,1.8);pen(47,56,51,55,ink,1.8);
+      for(const [x,y,col] of [[86,63,teal],[101,69,gold]]){rect(x,y,10,14,col);pen(x+2,y+4,x+8,y+4,paper);}
+      break;
+    }
+    case 'nagoya': {
+      cut(c,'M8 88 L109 79 L143 87 L135 95 L17 99Z','#ad9672');
+      cut(c,'M20 48 L101 43 L133 54 L131 82 L23 89Z','#866648');
+      for(const [x,y] of [[26,50],[52,48],[84,47]]){cut(c,'M'+x+' '+y+' l22 -1 v32 l-22 2Z',x===52?'#e7c26d':'#d1a65a');}
+      path(c,'M34 77 Q41 65 50 69 Q64 76 71 64 Q76 58 79 63 M38 73 L36 80 M61 71 L66 76 M32 70 Q25 64 29 59',null,'#634f36',2.6);
+      for(const x of [91,96,102])pen(x,74,x-3,52,deep,1.4);
+      cut(c,'M8 51 Q29 43 46 26 L95 22 L103 28 Q115 40 143 44 L138 50 L44 57Z','#484e4a');
+      path(c,'M22 48 L49 29 L94 25 L101 31 L82 32 L44 47Z','#7a7661');
+      cut(c,'M11 89 L112 80 L132 84 L30 94Z','#c49762');
+      break;
+    }
+    case 'yanagase': {
+      cut(c,'M9 91 L40 67 L118 64 L142 83 L127 95 L31 99Z','#b09e80');
+      for(const [x,y,w] of [[72,50,44],[51,43,63],[24,36,93]]){
+        path(c,'M'+x+' 85 v-'+(85-y)+' q'+w/2+' -36 '+w+' -5 v47',null,'#467d79',3.5);
+      }
+      cut(c,'M11 92 L11 46 Q24 22 43 21 L115 19 L136 34 L137 90 L125 89 L124 45 L115 35 L39 36 Q31 37 24 49 L23 93Z','#7aa8a1');
+      path(c,'M18 48 Q37 25 52 28 L113 26',null,'#dce1ca',2);
+      for(const [x,y,color] of [[28,53,red],[98,48,gold],[106,67,teal]]){
+        cut(c,'M'+x+' '+y+' l10 -1 v14 l-10 1Z',color);pen(x+2,y+5,x+8,y+4,paper);
+      }
+      for(const x of [56,67,78])cut(c,'M'+x+' 21 l10 -1 l-2 10 l-8 1Z',x===67?paper:gold);
+      break;
+    }
+    case 'ukai': {
+      water();
+      cut(c,'M9 69 Q37 77 93 67 L110 60 L102 76 Q54 93 21 81Z','#875c3d');
+      path(c,'M14 71 Q53 82 102 66',null,'#dfaf71',2);
+      cut(c,'M46 69 L52 53 L55 49 L64 51 L68 63 L78 67 L75 71 L62 66 L57 73Z','#3d5350');
+      dot(59,47,5.3,6,'#ad8460');cut(c,'M50 45 L56 39 L63 39 L66 44Z','#453e35');
+      pen(88,69,108,37,wood,3);cut(c,'M98 37 L119 35 L115 47 L104 48Z','#53493e');
+      cut(c,'M99 37 Q95 30 104 23 L106 12 L113 24 L119 17 Q124 31 116 38Z','#d86d3c');
+      for(const [x,y] of [[106,83],[122,77],[133,86]]){
+        path(c,'M71 61 Q94 70 '+x+' '+y,null,'#7c7259',1.2);
+        dot(x,y,6.4,2.6,ink);path(c,'M'+(x+3)+' '+y+' q4 -3 3 -8 q1 -4 6 -3',null,ink,2.8);
+      }
+      break;
+    }
+    case 'yoro': {
+      water();
+      cut(c,'M12 87 L23 65 L31 59 L34 40 L49 32 L60 15 L74 21 L69 48 L57 68 L61 83Z','#486953');
+      cut(c,'M83 21 L99 29 L108 47 L123 56 L137 82 L113 88 L95 69 L86 60Z','#738366');
+      cut(c,'M70 24 Q76 19 83 24 Q81 43 81 55 Q83 69 89 82 Q79 88 67 84 Q74 69 73 54Z','#e3e8d3');
+      path(c,'M76 28 Q75 55 79 76 M82 81 Q94 77 100 84 M74 86 Q61 82 54 89',null,'#a1c7bd',2);
+      cut(c,'M10 86 L22 76 L35 79 L29 86 L17 90Z M101 92 L112 83 L124 84 L133 90 L121 94Z','#918873');
+      break;
+    }
+    case 'hikone': {
+      cut(c,'M9 92 L32 73 L103 68 L128 85 L137 93 L25 99Z','#a69a82');
+      cut(c,'M31 58 L111 54 L110 77 L31 82Z','#eae2c9');
+      roof(72,56,99,20,'#4b5654');
+      cut(c,'M43 44 L96 39 L98 55 L42 60Z','#f1e9ce');
+      roof(70,42,75,16,'#505a59');
+      cut(c,'M52 24 L85 22 L86 38 L51 41Z','#eae1c6');
+      roof(69,23,54,16,'#475653');
+      cut(c,'M42 59 Q51 57 56 50 Q62 44 69 50 Q75 55 82 55 L78 61 Q66 62 60 56 Q53 62 42 64Z','#f2e8cc');
+      for(const [x,y] of [[55,29],[73,28],[83,46],[39,65],[89,62]]){
+        path(c,'M'+x+' '+(y+8)+' v-4 q0 -3 3 -4 l2 -2 l2 2 q3 0 3 4 v4Z','#465755');
+      }
+      for(const [x,y] of [[27,85],[45,80],[76,81],[102,75]])pen(x,y,x+11,y-1,'#736e5d',1.3);
+      break;
+    }
+    case 'lacollina': {
+      cut(c,'M6 84 L70 73 L142 82 L131 93 L41 99Z','#97a069');
+      for(const x of [26,41,57,75,91,110,126]){pen(x,64,x-1,86,'#755c43',3.4);}
+      cut(c,'M12 69 Q34 55 55 40 Q70 25 82 26 Q88 34 102 42 Q118 50 141 59 L136 67 L84 73 L20 74Z','#76894f');
+      path(c,'M16 66 Q48 47 67 30 L81 27 Q64 41 55 53Z','#a0aa6b');
+      path(c,'M16 70 Q65 73 138 62',null,'#c4bd85',2.7);
+      for(const [x,y] of [[31,62],[42,56],[68,40],[78,36],[98,51],[118,57]])path(c,'M'+x+' '+y+' l-2 -5 m3 4 l3 -6',null,'#879953',1.8);
+      cut(c,'M7 87 L65 83 L93 76 L106 78 L67 89 L18 95Z','#c0a579');
+      break;
+    }
+    case 'otsu': {
+      water();
+      cut(c,'M12 72 Q28 69 44 58 L55 54 L67 55 L79 48 Q92 54 103 62 L121 65 L131 70Z','#7d957d');
+      cut(c,'M4 88 L55 78 L68 80 L14 94Z M15 95 L71 82 L81 85 L30 98Z','#baa98c');
+      path(c,'M44 83 Q60 79 76 80 M80 73 Q103 70 122 74',null,'#d6dfc6',1.8);
+      // 用横桁、布幅和贴在船侧的半圆木唤起琵琶湖的湖上运输。
+      pen(108,29,108,72,wood,2);pen(90,34,126,31,wood,2);
+      cut(c,'M91 35 L124 32 Q119 47 123 57 L94 62 Q96 48 91 35Z','#e8dac0');
+      for(const x of [99,109,117])path(c,'M'+x+' 35 q2 10 0 21',null,'#b6a688',1.3);
+      cut(c,'M82 67 Q99 71 121 64 L134 57 L127 69 Q110 79 92 76Z','#8b6047');
+      path(c,'M89 71 Q106 76 126 67',null,'#cc9f69',3);
+      path(c,'M53 72 q4 -4 8 0 q3 -5 7 -4 M73 68 q3 -4 6 -1 q3 -4 6 -3',null,'#3a5557',1.6);
+      break;
+    }
+    case 'kiyomizu': {
+      cut(c,'M9 82 L26 79 L49 87 L93 89 L122 78 L141 79 L127 92 L76 100 L22 92Z','#7c8a64');
+      for(const [x,foot] of [[25,84],[43,89],[61,93],[79,94],[97,90],[113,83]]){
+        pen(x,60,x,foot,'#76543b',4.4);pen(x+1,65,x+14,77,'#a58154',2.1);
+      }
+      path(c,'M22 73 L116 66 M29 82 L105 76',null,'#846646',2);
+      cut(c,'M12 58 L114 48 L133 54 L116 63 L19 69Z','#ad855c');
+      cut(c,'M36 38 L97 34 L108 41 L106 53 L36 59Z','#846245');
+      for(const x of [40,57,74,91]){rect(x,40,9,12,'#423f37');pen(x+2,40,x+2,52,'#d4bc8e');}
+      cut(c,'M20 40 Q39 33 46 20 L91 16 Q106 29 124 31 L117 39 L35 48Z','#525953');
+      path(c,'M16 57 L111 49 M20 55 L20 62 M40 54 L40 60 M75 50 L75 57 M109 46 L109 53',null,'#b07e4e',2);
+      break;
+    }
+    case 'nishiki': {
+      cut(c,'M9 91 L52 63 L98 61 L142 86 L128 96 L28 99Z','#bb9c72');
+      cut(c,'M12 86 L13 45 L48 31 L53 67 L35 78 L35 90Z M104 70 L106 34 L137 46 L137 88 L120 90 L119 75Z','#9a674a');
+      cut(c,'M7 47 Q25 25 54 20 L108 19 Q127 24 144 39 L137 46 L103 38 L50 40 L18 54Z','#536e6c');
+      for(const [x,y,col] of [[18,41,red],[31,32,gold],[46,27,'#57958e'],[64,24,red],[81,23,gold],[98,23,'#57958e'],[115,28,red]]){
+        cut(c,'M'+x+' '+y+' l11 -2 l10 10 l-12 1Z',col);
+      }
+      for(const [x,y] of [[19,69],[35,61],[111,61],[124,68]]){rect(x,y,10,7,paper);dot(x+4,y,4,2,x%2?red:green);}
+      path(c,'M53 61 L53 48 Q72 31 95 45 L95 61',null,'#8a7c57',2.3);
+      break;
+    }
+    case 'arashiyama': {
+      cut(c,'M7 92 L51 70 L74 58 L86 57 L66 75 L95 92 L80 98Z','#bcad82');
+      for(const [x,top,lean,foot] of [[15,7,8,91],[28,14,9,85],[41,5,4,80],[55,22,3,72],[97,18,-8,71],[112,4,-10,82],[129,11,-7,90],[139,21,-4,92]]){
+        pen(x,foot,x+lean,top,x%2?'#506d50':'#7a935f',x<35||x>105?5.2:3.6);
+        for(let y=top+10;y<foot-2;y+=14){const dx=x+lean*(foot-y)/(foot-top);pen(dx-2,y,dx+2,y-.3,'#c4c394',1.1);}
+        path(c,'M'+(x+lean)+' '+(top+16)+' q8 -12 17 -12 q-5 8 -13 10 M'+(x+lean)+' '+(top+10)+' q-5 -11 -14 -12 q4 9 12 10Z','#547b56');
+      }
+      path(c,'M9 76 L57 65 M93 65 L140 81',null,'#997d56',2.7);
+      break;
+    }
+    case 'minoh': {
+      cut(c,'M9 85 L20 58 L36 45 L47 25 L63 23 L73 16 L93 24 L105 43 L123 50 L136 80 L124 90Z','#536e59');
+      cut(c,'M10 84 L32 51 L46 45 L55 30 L61 31 L53 50 L46 64 L35 81Z','#788b65');
+      cut(c,'M65 28 Q74 24 86 27 L88 49 Q90 65 96 81 Q79 86 62 82 Q69 64 68 50Z','#e7e9d7');
+      path(c,'M72 33 Q74 57 69 76 M80 31 Q79 59 85 77',null,'#b1cbc2',1.8);
+      water();
+      path(c,'M50 84 Q61 77 70 83 Q77 77 84 81 Q91 76 106 84',null,paper,2.3);
+      pen(103,60,126,32,wood,2.5);
+      for(const [x,y,k] of [[116,42,1],[130,33,.76],[109,53,.66]]){
+        c.save();c.translate(x,y);c.scale(k,k);cut(c,'M0 5 L-9 0 L-5 -1 L-9 -7 L-2 -4 L0 -13 L3 -5 L9 -9 L7 -2 L13 -2 L6 3Z','#b96543');c.restore();
+      }
+      break;
+    }
+    case 'osakacastle': {
+      cut(c,'M17 92 L32 68 L106 66 L133 91 L118 98 L30 99Z','#9a9380');
+      for(const [x,y] of [[29,88],[43,79],[63,90],[89,80],[105,88]])path(c,'M'+x+' '+y+' l6 -4 l13 1 l4 6',null,'#696d61',1.3);
+      for(const [x,y,w] of [[73,71,91],[72,58,76],[71,45,63],[70,31,48]]){
+        rect(x-w*.39,y-9,w*.78,15,y===31?'#494a40':'#ede2bd');
+        for(let j=0;j<3;j++)rect(x-w*.29+j*w*.22,y-5,w*.11,5,y===31?gold:teal);
+        roof(x,y-9,w+12,y===31?12:9,'#4a7d72');
+        path(c,'M'+(x-w*.42)+' '+(y-5)+' q'+(w*.42)+' 5 '+(w*.84)+' -2',null,'#e0bc6d',1.7);
+      }
+      cut(c,'M48 20 L58 11 L80 10 L94 18 L90 21 L78 14 L59 15Z','#4e7168');
+      for(const [x,y] of [[58,13],[80,12]])cut(c,'M'+x+' '+y+' q-4 -5 -2 -9 l3 4 l3 -2 l-1 5 l3 2Z',gold);
+      cut(c,'M40 66 L58 52 L76 65 L70 67 L59 58 L47 69Z',paper);
+      break;
+    }
+    case 'dotonbori': {
+      water();
+      cut(c,'M11 83 L12 49 L45 46 L46 83Z','#ad6155');cut(c,'M45 81 L45 26 L85 24 L86 82Z','#486e79');cut(c,'M89 82 L89 40 L131 37 L137 78Z','#c49a61');
+      dot(65,45,11.5,10,'#ba5a43');dot(67,40,3.6,4.1,paper);
+      path(c,'M52 36 L57 46 L65 49 L72 47 L79 33 M65 48 L62 60 L54 65 L52 71 M62 58 L72 64 L75 74',null,paper,3.2);
+      dot(110,61,12,7,red);
+      for(const side of [-1,1]){const x=110+side*10;
+        for(const j of [0,1,2])path(c,'M'+x+' '+(60+j*2)+' l'+side*7+' '+(j-1)*4+' l'+side*3+' 3',null,'#8e452f',2);
+        path(c,'M'+x+' 59 q'+side*8+' -4 '+side*9+' -12 l'+(-side*3)+' -3 m'+(side*3)+' 3 l'+side*4+' -4',null,red,3.4);
+      }
+      cut(c,'M8 81 L141 76 L142 82 L10 88Z','#625f5a');
+      for(const [x,col] of [[28,red],[62,paper],[107,gold]])pen(x,91,x+8,90,col,1.8);
+      break;
+    }
+    case 'maya': {
+      cut(c,'M5 85 L14 61 L38 37 L52 39 L62 51 L94 57 L122 74 L143 84 L121 93 L49 94Z','#667f6b');
+      cut(c,'M35 68 Q65 63 92 70 L137 73 L133 83 L105 86 L79 79 L48 79Z','#516e77');
+      path(c,'M50 76 L82 73 L89 76 L71 78 M98 75 L118 75 L122 77 M119 81 L138 79',null,'#e6c585',1.8);
+      for(const [x,y] of [[41,67],[54,66],[66,69],[77,66],[84,70],[102,72],[112,71]])dot(x,y,1.9,1.4,'#efc977');
+      cut(c,'M8 87 L35 79 L61 82 L69 88 L37 96 L9 94Z','#ad9980');
+      path(c,'M13 87 v-12 l34 -6 l15 4 v12 M28 72 v12 M47 70 v12',null,'#544f45',2.8);
+      break;
+    }
+    case 'harborland': {
+      water();
+      cut(c,'M5 82 L114 72 L141 78 L127 89 L17 94Z','#ac947a');
+      cut(c,'M13 45 L40 32 L66 48 L65 78 L14 84Z','#b96f51');
+      cut(c,'M65 48 L100 30 L130 45 L130 73 L65 80Z','#a95f49');
+      cut(c,'M7 47 L37 29 L45 29 L71 44 L98 26 L104 27 L137 44 L131 48 L101 34 L70 52 L40 36 L13 52Z','#545f5b');
+      for(const [x,y] of [[21,56],[40,53],[76,52],[97,49],[114,47]]){path(c,'M'+x+' '+(y+18)+' v-11 q0 -10 11 -8 q5 1 5 7 v11Z','#4c5652','#ddab80',2);pen(x+7,y+1,x+7,y+15,'#af9d85',1.2);}
+      for(const [x,y] of [[15,73],[33,51],[53,70],[73,76],[102,41],[111,66]])pen(x,y,x+9,y-1,'#df9d74',1.4);
+      break;
+    }
+    case 'himeji': {
+      cut(c,'M9 91 L20 78 L57 74 L66 79 L84 77 L92 72 L125 73 L140 87 L133 92 L29 99Z','#a59b86');
+      // 四座天守之间保留三处真实底图，渡橹只接低处。
+      cut(c,'M29 78 L102 67 L112 70 L111 75 L29 85Z','#dfd7bc');
+      path(c,'M27 78 L102 66 L114 69',null,'#474e4d',3);
+      for(const [x,y,w,h] of [[19,57,19,23],[106,47,20,27],[129,60,13,18]]) {
+        cut(c,'M'+(x-w/2)+' '+y+' l'+w+' -1 v'+h+' l-'+w+' 2Z','#efe8d4');
+        roof(x,y-4,w+10,9,'#48504f');
+        path(c,'M'+(x-w*.56)+' '+(y+9)+' q'+w*.6+' 2 '+w*1.12+' -3 l-2 3 q-'+w*.55+' 4 -'+w+' 2Z','#434d4e');
+        cut(c,'M'+(x-5)+' '+(y+2)+' l5 -6 l6 5 l-1 3Z','#f2ecda');
+        pen(x-3,y+14,x-3,y+19,'#48514c',1.8);
+      }
+      cut(c,'M46 38 L85 35 L90 43 L90 76 L46 82Z','#f0ead5');
+      for(const [x,y,w,h] of [[68,66,61,12],[67,54,55,12],[66,43,47,12],[66,32,39,12],[66,21,32,13]]){
+        cut(c,'M'+(x-w*.36)+' '+(y-6)+' l'+(w*.72)+' -2 v13 l-'+(w*.72)+' 3Z','#f3edd9');
+        const left=x-w*.5,top=y-5;
+        path(c,'M'+left+' '+top+' q'+w*.31+' -2 '+w*.48+' -'+h+' q'+w*.25+' '+(h-2)+' '+w*.52+' '+(h-3)+' l-2 4 q-'+w*.48+' 6 -'+(w-4)+' 2Z','#414a4c','#454c49',1.1);
+        path(c,'M'+(x-8)+' '+(top+1)+' l8 -7 l8 6 l-4 1 l-4 -3 l-5 4Z','#f4eedb');
+      }
+      cut(c,'M46 59 Q55 58 61 47 L74 57 L70 60 L61 54 L53 62Z','#e8e4d1');
+      for(const [x,y] of [[61,19],[70,19],[61,32],[73,43],[50,66],[68,66],[83,64]])pen(x,y,x,y+4,'#3c494a',2.1);
+      break;
+    }
+    case 'korakuen': {
+      cut(c,'M4 83 Q23 66 54 73 Q76 76 99 64 L135 68 L144 81 Q126 95 93 91 L55 99 L17 94Z','#a5aa6f');
+      cut(c,'M36 78 Q57 63 81 72 Q109 80 129 74 Q121 91 91 88 Q68 83 43 91 L21 87Z','#759f9a');
+      cut(c,'M59 63 Q75 55 83 41 Q91 31 100 34 Q114 41 123 58 L129 65 Q110 73 85 70Z','#778b60');
+      path(c,'M123 64 Q108 58 102 54 Q91 51 98 47 Q107 43 100 38',null,'#d8c396',2.7);
+      cut(c,'M51 85 L63 78 L72 78 L78 83 L65 85Z','#a5a07b');
+      tree(31,79,.45);path(c,'M75 76 L84 73 L95 73 M27 84 L40 80',null,'#e2d3a7',1.7);
+      break;
+    }
+    case 'kurashiki': {
+      water();
+      cut(c,'M10 53 L41 31 L73 48 L73 77 L10 86Z','#ece4cd');
+      cut(c,'M62 48 L94 28 L125 44 L123 71 L62 79Z','#e4ddc3');
+      cut(c,'M4 54 L38 27 L46 27 L72 45 L93 24 L100 24 L133 43 L126 48 L96 32 L70 54 L42 35 L12 59Z','#4c5a5b');
+      cut(c,'M12 70 L123 57 L122 72 L12 86Z','#52606a');
+      c.save();const dado=new Path2D('M12 70 L123 57 L122 72 L12 86Z');c.clip(dado);
+      for(let x=-8;x<154;x+=15){pen(x,57,x+23,83,'#e5deca',2.2);pen(x,83,x+29,54,'#e5deca',2.2);}c.restore();
+      for(const [x,y] of [[28,54],[49,51],[81,47],[104,44]]){rect(x,y,9,11,'#586267');pen(x+4,y,x+4,y+11,'#d4cfb8');}
+      path(c,'M130 84 Q134 65 127 44 M128 46 Q116 28 104 37 M128 46 Q138 29 145 41',null,'#796449',3.1);
+      for(const [x,y] of [[103,36],[111,34],[122,36],[136,35],[143,39]])path(c,'M'+x+' '+y+' q-6 9 -3 24 q-2 -8 3 -15',null,'#82985e',2.8);
+      break;
+    }
+    case 'kojima': {
+      ground('#aa9a7d');
+      path(c,'M8 32 Q66 42 141 19',null,'#77634c',2.8);
+      for(const [x,y,w,h,color] of [[12,33,35,52,'#324e65'],[56,31,30,48,'#668794'],[96,24,35,59,'#355c73']]){
+        c.save();c.translate(x,y);c.scale(w/34,h/54);
+        cut(c,'M1 1 L31 0 L32 15 L36 50 L23 54 L16 29 L13 53 L0 50 L3 21Z',color);
+        path(c,'M2 8 L31 6 M9 18 L12 46 M20 16 L27 45',null,'#90a5a0',1.8);
+        path(c,'M6 10 L14 9 L13 17 L9 20 L5 17Z M21 9 L28 8 L29 15 L25 18 L21 15Z',null,'#d4aa70',1.7);
+        path(c,'M1 47 L13 50 M22 51 L35 47',null,'#c3bca5',2.5);
+        path(c,'M5 -3 L4 5 M27 -4 L27 4',null,'#b49b6a',2.7);c.restore();
+      }
+      break;
+    }
+    case 'onomichi': {
+      water();
+      cut(c,'M7 87 L15 67 L33 53 L52 45 L73 49 L94 61 L129 72 L142 80 L130 85 L74 74 L38 85Z','#728968');
+      cut(c,'M55 84 Q72 76 100 76 L137 81 L122 86 L88 84 L71 89Z','#c9bb98');
+      for(const x of [48,70,94,117])pen(x,39,x-2,59,teal,2.8);
+      cut(c,'M21 37 L118 23 L133 28 L129 33 L28 48 L18 45Z','#e3dfc7');
+      path(c,'M21 36 L119 22 L132 25 M27 37 L27 42 M115 23 L115 29',null,'#677977',1.4);
+      path(c,'M32 46 C10 47 12 55 33 55 C46 56 43 61 26 62 C14 63 14 68 28 69',null,'#5a6967',4.6);
+      path(c,'M32 44 C10 47 13 52 32 53 C47 54 42 60 26 60 C13 62 15 65 28 66',null,'#ede6ce',2.2);
+      break;
+    }
+    case 'okonomimura': {
+      cut(c,'M7 78 L37 60 L137 65 L141 75 L118 93 L19 95 L7 89Z','#535c5b');
+      cut(c,'M13 80 L38 66 L133 69 L116 87 L24 90Z','#777c71');
+      cut(c,'M32 60 Q40 48 67 48 Q96 47 107 56 L105 69 Q89 83 50 79 Q32 76 29 69Z','#d2aa64');
+      path(c,'M33 68 Q44 74 53 71 T73 72 T94 68 L104 62',null,'#8c9c63',5);
+      for(const y of [65,69,73])path(c,'M36 '+y+' q8 5 14 1 t14 1 t15 0 t16 -4',null,'#edcb80',1.9);
+      cut(c,'M29 59 Q35 45 59 43 Q84 37 101 46 Q115 52 103 61 Q89 70 58 68 Q33 69 29 59Z','#ad6641');
+      path(c,'M40 56 q5 -7 14 -6 t11 -1 t13 -1 t11 -1 M45 62 q5 -7 14 -6 t12 -1 t14 -2',null,'#e2bc83',2.5);
+      for(const [x,y] of [[44,52],[55,46],[73,44],[86,49],[65,59],[91,56]])pen(x,y,x+3,y-1,'#72834e',2.6);
+      // 切开前沿的一角，铲面托起薄饼，露出菜丝和卷面。
+      cut(c,'M16 66 L29 53 L49 58 L40 69 L25 70Z','#c7cabc');pen(19,67,8,78,'#875e43',4);
+      cut(c,'M23 51 L42 45 L52 53 L40 60 L23 58Z','#b67c4e');
+      path(c,'M24 56 L40 58 L48 54',null,'#82945d',3.5);
+      path(c,'M24 61 q3 -5 6 0 t6 0 t6 -1 M32 61 q-1 11 3 8 q2 -2 2 -7',null,'#edd38f',2);
+      cut(c,'M101 65 L108 53 L123 55 L117 68Z','#c2c6b8');pen(116,54,131,31,'#835e46',5);
+      break;
+    }
+    case 'itsukushima': {
+      water();
+      // 海上鸟居的两根主柱各有前后两根撑柱，与后方的水上回廊隔水。
+      for(const x of [94,106,117,129])pen(x,67,x,85,red,2.7);
+      cut(c,'M85 65 L116 54 L139 57 L145 62 L110 66 L90 70Z','#526563');
+      cut(c,'M86 76 L138 67 L138 73 L86 82Z','#b36549');
+      for(const x of [36,83]){
+        pen(x,35,x-2,86,'#ad4c37',7);pen(x-4,61,x-14,85,'#b85a3f',4.6);pen(x+3,60,x+12,81,'#b85a3f',4);
+        pen(x-12,64,x+11,61,'#984d38',3);
+      }
+      cut(c,'M9 24 Q50 34 105 19 L113 16 L108 25 Q59 40 13 33Z','#425952');
+      cut(c,'M13 32 Q58 38 106 24 L105 29 Q64 44 16 37Z','#c25c3e');
+      cut(c,'M20 47 L103 38 L102 45 L21 54Z','#be5d41');
+      cut(c,'M55 36 L66 34 L65 45 L56 47Z','#655c47');
+      path(c,'M22 88 L39 86 M73 90 L93 85 M105 83 L121 80',null,'#e8dfc3',1.8);
+      break;
+    }
+    case 'kintai': {
+      water();
+      // 五跨中的两端为有柱梁桥，中间三跨的拱肋由岸侧向脊顶叠进。
+      for(const x of [27,57,87,117])cut(c,'M'+(x-4)+' 66 l8 -1 l4 17 l-5 6 l-12 -1Z','#a49780');
+      for(const x of [27,57,87]){
+        cut(c,'M'+x+' 69 q15 -38 30 0 v7 q-15 -27 -30 0Z','#ad8057');
+        path(c,'M'+x+' 68 q15 -42 30 0',null,'#d5ad78',2);
+        for(const [dx,dy] of [[5,61],[10,54],[16,52],[22,57]])pen(x+dx,dy,x+dx-2,dy+5,'#73573e',1.5);
+      }
+      for(const [x,dx] of [[4,23],[117,25]]){
+        cut(c,'M'+x+' 67 q12 -10 '+dx+' -1 v5 q-12 -7 -'+dx+' 0Z','#b78c60');
+        for(const off of [6,17])pen(x+off,67,x+off,83,wood,2.4);
+      }
+      path(c,'M4 61 Q16 50 27 61 Q42 24 57 61 Q72 24 87 61 Q102 24 117 61 Q130 51 142 61',null,'#806244',2.2);
+      for(const x of [27,42,57,72,87,102,117]){const top=[42,72,102].includes(x)?43:60;pen(x,top,x,top+6,wood,1.6);}
+      break;
+    }
+    case 'akiyoshi': {
+      cut(c,'M4 76 Q19 65 34 63 Q54 60 72 50 Q92 40 110 49 Q128 57 145 56 L141 76 L109 87 L56 95 L10 91Z','#9fa46a');
+      cut(c,'M5 86 Q28 68 54 72 Q78 80 99 66 Q119 61 143 63 L142 84 L113 91 L62 98 L12 95Z','#83905e');
+      path(c,'M42 86 Q56 70 72 75 Q79 84 97 76 Q78 89 57 87Z','#687d55');
+      for(const [x,y,w,h] of [[13,87,15,23],[35,75,10,13],[52,87,12,18],[79,77,9,14],[97,86,16,25],[122,72,12,18],[131,88,10,11]]){
+        cut(c,'M'+x+' '+y+' l2 -'+h*.54+' l'+w*.32+' -'+h*.44+' l'+w*.36+' 3 l'+w*.17+' '+h*.42+' l4 '+h*.46+' l-'+w*.62+' 4Z','#e1ddc6');
+        path(c,'M'+(x+w*.61)+' '+(y-h+5)+' l1 '+h*.42+' l4 '+h*.31,null,'#93998a',1.7);
+      }
+      break;
+    }
+    case 'karato': {
+      water();
+      cut(c,'M7 80 L112 66 L141 76 L127 89 L21 96Z','#ab957c');
+      cut(c,'M12 54 L102 38 L136 52 L132 73 L13 87Z','#a9b6a8');
+      cut(c,'M7 54 Q29 34 95 29 Q120 34 142 47 L134 54 L101 43 L16 62Z','#59797a');
+      for(const x of [22,45,68,91,114]){pen(x,56,x-1,77,'#536866',2.6);}
+      pen(84,41,84,50,wood,1.8);
+      cut(c,'M60 56 Q66 44 84 44 Q102 44 108 58 L121 51 L118 67 L107 63 Q99 78 78 76 Q63 77 56 67 L51 65 L55 61 L51 60Z','#8a9990');
+      cut(c,'M56 63 Q75 65 83 58 Q94 60 106 61 Q103 73 83 75 Q66 77 57 68Z','#eadbb7');
+      dot(68,54,3,3,ink);for(const [x,y] of [[77,52],[86,49],[94,53]])dot(x,y,2.2,1.5,'#5d7068');
+      path(c,'M79 63 l7 -6 l6 9Z','#af8359');
+      break;
+    }
+    case 'mojiko': {
+      water();
+      cut(c,'M7 80 L119 65 L142 72 L135 84 L19 98Z','#ad9c85');
+      cut(c,'M15 53 L108 41 L132 48 L131 73 L14 88Z','#ad634d');
+      cut(c,'M21 53 L23 38 L44 34 L47 54 L47 82 L20 86Z M93 46 L94 30 L115 26 L122 45 L122 74 L93 78Z','#b56c51');
+      cut(c,'M7 54 L28 36 L97 25 L125 41 L130 47 L112 45 L45 54 L16 60Z','#586463');
+      cut(c,'M15 43 L26 27 L40 25 L51 36 L44 41Z M87 36 L99 19 L114 19 L127 29 L120 34Z','#5f6862');
+      for(const [x,y] of [[24,57],[36,55],[54,55],[71,53],[97,47],[110,45]]){path(c,'M'+x+' '+(y+16)+' v-11 q3 -7 9 -3 v13Z','#445b60','#dfceb0',2);}
+      path(c,'M14 80 L130 65 M21 50 L44 47 M95 42 L120 37',null,'#d6c4a4',2);
+      break;
+    }
+    case 'nakasu': {
+      cut(c,'M5 89 Q32 83 57 90 L112 80 L143 85 L135 94 L90 98 L37 97Z','#758d8a');
+      path(c,'M12 92 l17 -2 M99 94 l28 -5 M109 86 l18 -3',null,'#dab276',2.5);
+      for(const x of [35,108])pen(x,41,x-1,91,wood,3.4);
+      cut(c,'M19 44 L36 23 L105 20 L128 34 L126 41 L103 37 L32 51Z','#a14d3b');
+      for(const [x,y,h,col] of [[32,45,15,'#405962'],[53,42,14,'#516d73'],[74,39,15,'#405962'],[95,36,13,'#516d73']]){
+        cut(c,'M'+x+' '+y+' l17 -2 l-1 '+h+' q-5 4 -13 2Z',col);pen(x+2,y+3,x+14,y+1,'#bd9d6c',1.3);
+      }
+      pen(23,43,23,49,wood,1.8);cut(c,'M15 48 Q22 43 30 48 Q35 56 31 68 Q24 76 16 69 Q10 61 15 48Z','#d97643');
+      path(c,'M15 53 Q22 57 31 52 M14 64 Q22 68 32 63',null,'#f1c67e',2);
+      cut(c,'M50 68 L55 58 L59 54 L66 56 L71 65 L80 68 L76 72 L64 66 L59 74Z','#64766b');
+      dot(62,53,4.4,5,'#b28b66');pen(57,51,66,50,paper,2.8);
+      cut(c,'M25 71 L103 60 L119 65 L104 73 L29 81Z','#c39a6a');
+      for(const x of [36,102])pen(x,76,x-1,90,wood,2.6);
+      cut(c,'M65 66 Q72 68 78 63 Q76 71 69 71Z M85 64 Q92 66 99 60 Q96 68 89 69Z','#e7dcc1');
+      for(const x of [45,93]){cut(c,'M'+x+' 82 l12 -2 l4 3 l-14 4Z','#b4764c');pen(x+2,85,x,94,wood,2);pen(x+11,82,x+13,91,wood,2);}
+      dot(92,68,4.8,5,'#544b42');cut(c,'M86 72 Q93 69 99 73 L103 82 L99 86 L94 79 L84 80 L80 77Z','#657a83');
+      break;
+    }
+    case 'kora': {
+      cut(c,'M8 68 Q24 63 39 49 L51 51 L69 39 L83 45 L101 39 L117 45 L135 43 L142 51 L137 61 L63 68Z','#8c9e8e');
+      cut(c,'M8 70 Q30 56 58 60 L83 53 L102 55 L120 51 L143 56 L141 82 L111 87 L59 82 L22 89Z','#99a284');
+      cut(c,'M20 71 L56 62 L75 62 L55 71 L40 76Z M66 70 L90 60 L110 62 L89 72Z M94 72 L118 64 L133 66 L115 77Z','#b7ad74');
+      path(c,'M140 55 Q112 55 109 61 Q106 65 96 67 L78 68 Q64 70 62 74 Q62 77 48 79',null,'#7d9e9f',3.2);
+      cut(c,'M6 87 L28 70 L48 72 L62 83 L98 89 L135 84 L138 90 L105 97 L42 98Z','#718464');
+      cut(c,'M9 92 L37 80 L76 83 L59 89 L42 90 L35 96Z','#ad9e83');
+      path(c,'M18 90 L43 82 L65 84 M24 93 L47 86 L61 87',null,'#e4cfaa',2);
+      path(c,'M24 83 L24 68 L74 72 L74 83 M46 71 L46 79',null,'#735f48',2.8);
+      break;
+    }
+    case 'tosu': {
+      cut(c,'M4 86 L45 61 L120 55 L145 73 L112 90 L26 97Z','#9ba386');
+      cut(c,'M8 66 L38 45 L113 41 L141 58 L116 82 L34 88Z','#759695');
+      cut(c,'M23 65 L45 52 L107 47 L126 59 L106 73 L43 79Z','#81a670');
+      path(c,'M33 65 L49 55 L102 51 L117 60 L102 69 L48 75Z M74 53 L75 72',null,'#e4e1c0',1.4);
+      cut(c,'M7 61 L35 40 L118 34 L133 43 L48 52 L20 69Z','#c6d3c0');
+      cut(c,'M17 73 L43 81 L113 72 L139 56 L136 65 L118 84 L39 92 L18 86Z','#5f999f');
+      for(const [x,y] of [[41,81],[62,78],[85,76]]){cut(c,'M'+x+' '+y+' l13 -1 l-1 7 l-11 2Z','#65b1be');pen(x+1,y+5,x+11,y+3,'#c27892',2.8);}
+      for(const [x,y] of [[19,50],[124,35]]){pen(x,y+14,x,y-13,'#697e76',2.4);cut(c,'M'+(x-6)+' '+(y-15)+' l15 -2 l1 5 l-16 2Z',paper);}
+      break;
+    }
+    case 'mitarai': {
+      cut(c,'M7 85 L19 66 L28 61 L34 41 L50 36 L57 20 L73 23 L77 47 L64 71 L61 84Z','#526e53');
+      cut(c,'M72 27 L86 23 L95 33 L109 35 L112 49 L135 59 L141 77 L125 85 L96 67 L84 45Z','#647b60');
+      cut(c,'M56 57 L83 47 L92 54 L84 66 L68 68 L60 80 L42 84Z','#8c8a74');
+      cut(c,'M71 29 L82 28 Q83 47 89 49 L82 56 L73 55 L66 67 L57 72 L57 82 L48 84 L50 68 L62 59 L67 51 L75 48Z','#dfebdb');
+      cut(c,'M9 89 Q26 80 44 82 Q57 84 66 78 Q85 76 101 81 L125 81 L138 86 Q117 92 82 91 L47 98 L19 95Z','#709a92');
+      path(c,'M40 85 q14 7 27 -1 M48 91 q18 1 30 -4 M73 33 q0 8 3 13',null,'#d0dfc9',1.9);
+      cut(c,'M94 76 L109 70 L120 74 L114 80 L101 83Z','#787c6e');
+      break;
+    }
+    case 'yoshinogari': {
+      cut(c,'M5 90 Q30 73 67 76 L112 67 L142 78 L130 91 L73 96 L20 98Z','#9da06c');
+      path(c,'M8 91 Q36 78 60 84 Q87 88 125 76',null,'#7b7652',4);
+      for(const x of [30,48])pen(x,65,x-1,86,wood,3.6);
+      cut(c,'M22 56 L51 51 L58 56 L54 70 L23 74Z','#a17a4d');
+      cut(c,'M11 58 L26 40 L43 31 L65 53 L57 59 L20 64Z','#b29866');
+      for(const x of [83,106,118])pen(x,47,x-2,83,'#7e603f',4);
+      cut(c,'M76 46 L113 40 L126 45 L120 55 L80 61Z','#b28a5d');
+      for(const x of [80,92,105,117])pen(x,41,x,52,wood,2.5);
+      cut(c,'M67 41 L87 20 L99 12 L128 33 L135 35 L127 42 L82 48Z','#9b8157');
+      path(c,'M83 58 L99 56 L82 87 M85 64 L94 62 M82 72 L89 70 M79 80 L85 78',null,'#c49e6d',2.5);
+      for(const x of [9,17,25,33,108,116,124,132])cut(c,'M'+x+' 89 l0 -11 l2 -5 l3 3 l-1 13Z','#8b704f');
+      break;
+    }
+    case 'kumamotojo': {
+      cut(c,'M5 94 Q28 87 39 70 Q45 61 46 51 L103 47 Q103 71 128 82 L142 87 L130 93 L30 101Z','#9e9784');
+      path(c,'M20 92 Q39 85 48 65 M43 93 Q56 78 59 54 M76 89 L76 73 M102 78 L97 62 M31 85 L52 84 M49 73 L67 72 M71 80 L93 77 M105 83 L122 82',null,'#766f61',1.8);
+      cut(c,'M44 44 L83 40 L84 61 L44 68Z','#4b4f4c');
+      for(const [x,y,w,h] of [[63,51,69,13],[63,38,55,13],[63,25,42,14]]){
+        cut(c,'M'+(x-w*.35)+' '+(y-5)+' l'+(w*.70)+' -2 v14 l-'+(w*.7)+' 3Z','#504c45');
+        roof(x,y-6,w,h,'#474e51');path(c,'M'+(x-w*.47)+' '+(y-2)+' q'+w*.37+' 5 '+w*.91+' -2',null,'#dfdbcb',2.1);
+        for(const dx of [-7,2,10])pen(x+dx,y+1,x+dx,y+6,paper,1.6);
+      }
+      cut(c,'M89 52 L109 48 L116 52 L114 65 L88 70Z','#514c43');roof(101,50,40,13,'#424b4e');
+      cut(c,'M87 51 L99 38 L111 48 L106 51 L100 45 L94 53Z','#dcd7c3');
+      path(c,'M48 48 L58 38 L69 46 M46 61 L60 51 L72 58',null,'#e1d9bf',2.8);
+      break;
+    }
+    case 'suizenji': {
+      cut(c,'M5 84 Q31 70 59 75 Q85 69 111 72 L141 78 L142 85 Q123 93 93 90 L64 99 L16 94Z','#6f9e99');
+      cut(c,'M24 77 Q45 74 62 50 Q71 40 76 32 Q80 28 85 34 Q97 51 106 60 Q118 71 130 73 Q104 81 72 78Z','#8e9e5f');
+      path(c,'M30 75 Q58 68 77 34 Q78 54 63 72Z','#aab175');
+      cut(c,'M48 80 Q72 82 107 77 Q98 83 88 88 L79 93 L71 88Z','#779587');
+      path(c,'M63 84 L87 82 M75 89 L85 88 M99 86 L116 84',null,'#c6d4b4',1.7);
+      cut(c,'M6 83 L20 76 L31 76 L40 81 L28 86 L12 90Z','#a4a07a');tree(21,79,.53);
+      for(const [x,y] of [[37,89],[49,86],[58,83]])dot(x,y,4.5,1.8,'#b8b39b');
+      break;
+    }
+    case 'yatsushiro': {
+      water();
+      cut(c,'M67 59 L139 52 L131 68 L80 73Z','#657d83');
+      cut(c,'M77 47 L124 42 L133 51 L74 59Z','#eae2c8');cut(c,'M90 40 L113 37 L119 44 L87 47Z','#d9d8c1');
+      for(const x of [84,94,104,114])pen(x,49,x+4,48,teal,2);
+      cut(c,'M5 88 Q23 74 62 77 L100 67 L140 75 L135 87 L81 94 L27 98Z','#91a078');
+      for(const [x,y,k,wave] of [[85,83,.53,false],[46,88,.96,true]]){
+        c.save();c.translate(x,y);c.scale(k,k);
+        cut(c,'M-16 0 Q-17 -13 -13 -22 Q-20 -27 -17 -37 Q-14 -50 1 -50 Q18 -50 21 -38 Q23 -26 14 -21 Q21 -7 18 0Z','#373d3c');
+        dot(-13,-47,6,6,'#363c3a');dot(13,-48,6,6,'#363c3a');
+        oval(c,-8,-34,2.5,3.7,paper);oval(c,8,-34,2.5,3.7,paper);oval(c,1,-26,6,4.2,paper);
+        oval(c,-13,-27,4.2,4,'#c75d46');oval(c,14,-28,4.2,4,'#c75d46');oval(c,1,-28,2.3,1.6,ink);
+        if(wave)cut(c,'M14 -18 Q20 -20 21 -29 Q22 -35 27 -34 Q33 -30 28 -20 Q24 -9 16 -7Z','#383e3c');
+        c.restore();
+      }
+      break;
+    }
+    case 'izumi': {
+      cut(c,'M3 91 L59 70 L139 67 L145 78 L77 96 L18 99Z','#baa88a');
+      cut(c,'M8 72 L50 64 L49 83 L8 94Z M89 64 L137 58 L138 76 L90 85Z','#8e9080');
+      for(const [x,y] of [[15,80],[24,77],[34,72],[43,73],[19,86],[31,80],[96,74],[107,68],[121,67],[130,65],[115,75],[127,72]])dot(x,y,5.5,3.3,'#b5af99');
+      cut(c,'M6 73 L8 61 Q16 53 27 58 Q40 48 51 53 L51 65Z M87 64 L89 52 Q97 45 109 49 Q128 40 139 46 L140 59Z','#64805b');
+      for(const x of [50,83]){cut(c,'M'+x+' 42 l8 -1 l-1 39 l-7 3Z','#76583d');}
+      cut(c,'M42 49 Q57 44 59 31 L80 27 Q87 39 99 40 L95 46 L49 54Z','#4b5b54');
+      path(c,'M52 48 L88 41 M53 54 L87 48',null,'#a88760',2.4);
+      cut(c,'M34 97 L55 82 L75 76 L86 77 L66 87 L52 97Z','#d6bd91');
+      break;
+    }
+    case 'sakurajima': {
+      // 从西侧渡口望去，北、南侧的峰群由鞍部相接，近岸步道穿过深色熔岩。
+      cut(c,'M4 69 Q18 64 33 56 L44 45 L53 41 L60 30 L66 31 L72 24 L79 29 L84 38 L91 40 L98 36 L103 39 L110 35 L116 42 L122 47 L137 57 L145 64 L138 70 L99 70 L65 73 L20 76Z','#818a88');
+      path(c,'M16 68 L44 53 L59 35 L69 33 L62 45 L68 43 L56 57 L43 62Z M77 30 L86 44 L95 48 L89 51 L77 40Z','#a8a397');
+      path(c,'M67 39 L56 58 L32 69 M75 34 L69 56 L63 65 M105 42 L95 56 L89 64 M118 48 L126 60',null,'#646d6d',2.3);
+      cut(c,'M4 80 Q29 69 62 72 L85 73 Q65 79 42 83 L17 92 L5 89Z','#77a09e');
+      cut(c,'M5 94 L19 81 L35 78 L47 71 L61 72 L70 66 L81 71 L94 65 L113 66 L123 61 L140 66 L145 83 L132 91 L90 96 L57 94 L32 100Z','#515857');
+      cut(c,'M17 85 L27 76 L39 75 L45 70 L59 72 L54 78 L40 80 L33 87Z M94 71 L108 64 L117 65 L126 59 L136 62 L142 70 L126 74Z','#787972');
+      cut(c,'M49 98 L70 88 L101 81 L109 77 L92 76 L75 78 L67 76 L83 70 L96 69 L84 73 L102 72 L119 75 L121 80 L103 87 L80 93 L67 99Z','#d4b88b');
+      path(c,'M9 94 L21 87 L28 88 M35 92 L46 84 L53 85 M122 89 L129 82 L138 81 M64 81 L70 79',null,'#929188',2.1);
+      for(const [x,y] of [[76,90],[91,85],[109,81]])pen(x,y,x-1,y-6,'#645d4e',1.7);
+      path(c,'M7 86 Q17 82 25 81 M10 90 L19 87',null,'#e1e5d0',2);
+      break;
+    }
+    case 'tenmonkan': {
+      cut(c,'M5 87 L72 61 L140 63 L145 80 L98 94 L22 98Z','#ad9f87');
+      for(const [x,y,w] of [[67,51,49],[47,44,65],[25,37,90]]){
+        path(c,'M'+x+' 78 v-'+(78-y)+' q'+w*.5+' -26 '+w+' -7 v41',null,'#718d86',3.3);
+      }
+      cut(c,'M12 79 L12 42 Q22 22 48 21 L115 17 L135 29 L138 63 L126 66 L124 38 L114 30 L45 34 Q31 35 25 47 L24 80Z','#708e88');
+      path(c,'M20 45 Q27 28 48 28 L113 23',null,'#e1d7b9',2.2);
+      path(c,'M3 91 L138 73 M14 98 L146 81',null,'#726d65',1.9);
+      path(c,'M4 54 L139 38',null,'#655f54',1.4);
+      path(c,'M62 62 L69 53 L78 47 L85 52 L75 62 M77 47 L84 45',null,'#4b5656',1.9);
+      cut(c,'M37 63 L99 55 L108 59 L108 77 L42 87 L34 82 L34 68Z','#c3a461');
+      cut(c,'M34 76 L108 66 L108 78 L42 88 L34 83Z','#56816a');
+      for(const x of [39,51,63,75,87,98]){const y=66-(x-39)*.13;cut(c,'M'+x+' '+y+' l7 -1 v8 l-7 1Z','#91a7a4');}
+      path(c,'M34 76 L105 66',null,'#e9cc80',1.8);dot(49,86,4,2.5,ink);dot(96,79,4,2.5,ink);
+      break;
+    }
   }
 }
+// 只有直立纸景的局部细节随活动时钟运动。
+export const printMotion={
+  nakasu(c,t){
+    for(const [x,y,phase] of [[70,65,0],[90,63,1.7]]){
+      const cycle=t*.73+phase,flow=cycle-Math.floor(cycle),lift=flow*11,sway=Math.sin(t*2.2+phase)*2.2;
+      c.save();c.globalAlpha=.68*Math.sin(Math.PI*flow);
+      path(c,'M'+x+' '+(y-lift)+' q-5 -4 '+sway+' -8 q3 -4 0 -6',null,'#f5e6bd',2.3);c.restore();
+    }
+  },
+  ukai(c,t){
+    const tip=2.5*Math.sin(t*7)+1.2*Math.sin(t*13);
+    path(c,'M104 36 Q100 31 107 26 L'+(109+tip)+' 19 Q110 28 114 28 L116 24 Q120 32 113 37Z','#edb85e');
+  }
+};
 export function airplane(c,heading){
-  c.save();c.rotate(heading);c.save();c.translate(3,8);path(c,'M-42 -4 L-6 -5 L-19 -32 L-11 -36 L10 -6 L38 -5 Q53 0 38 5 L10 6 L-12 35 L-20 32 L-7 5 L-42 4Z','#4a596654');c.restore();
-  path(c,'M-43 -4 L-13 -5 L-25 -32 L-17 -35 L10 -6 L38 -5 Q55 0 38 5 L10 6 L-17 35 L-25 32 L-13 5 L-43 4 L-51 16 L-55 15 L-51 0 L-55 -14 L-51 -16Z','#eee4c6',ink,1.8);
-  path(c,'M21 -4 L31 -3 L34 0 L31 3 L21 4 L25 0Z','#486e7a');path(c,'M-42 -3 L-28 -2 L-28 2 L-42 3Z','#ad553f');
-  for(const sign of [-1,1])oval(c,-16,sign*23,3.8,3.8,'#b9624a');c.restore();
+  // 箭头沿实际航线，离纸的投影向桌面光源的反方向偏移。
+  const outline='M54 0 L-46 -29 L-31 -1 L-43 27Z';
+  c.save();c.translate(4,10);c.rotate(heading);
+  path(c,outline,'rgba(59,67,64,.32)');c.restore();
+  c.save();c.rotate(heading);
+  path(c,outline,'#e7dbb7',ink,1.8);
+  path(c,'M54 0 L-46 -29 L-19 -6Z','#f7eed7','#827762',1);
+  path(c,'M54 0 L-19 -6 L-31 -1 L-22 6Z','#baa88b','#837561',1);
+  path(c,'M54 0 L-22 6 L-43 27Z','#e9d8b3','#9b876b',1);
+  path(c,'M-35 -21 L-19 -9 L29 -2',null,'#fef4d8',1.4);c.restore();
 }
 // 模型的局部正 X 指向车头或船艏。高度单独朝屏幕上方抬起，转向时车身不会倒置。
 export function vehicle(c,boat,time,heading){

@@ -1,0 +1,128 @@
+{
+  "region": "hiroshima",
+  "phase": "after",
+  "desktop": {
+    "reads": [
+      [
+        "onomichi",
+        305,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "okonomimura",
+        315,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "itsukushima",
+        325,
+        true,
+        true,
+        "ship"
+      ]
+    ],
+    "tiles": 8,
+    "pending": 2,
+    "regions": 2,
+    "edges": [
+      [
+        310,
+        "onomichi",
+        "hiroshima"
+      ],
+      [
+        320,
+        "okonomimura",
+        "hiroshima"
+      ],
+      [
+        330,
+        "itsukushima",
+        "hiroshima"
+      ],
+      [
+        330.5,
+        "kintai",
+        "yamaguchi"
+      ],
+      [
+        331.5,
+        "kintai",
+        "yamaguchi"
+      ]
+    ]
+  },
+  "phone": {
+    "reads": [
+      [
+        "onomichi",
+        305,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "okonomimura",
+        315,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "itsukushima",
+        325,
+        true,
+        true,
+        "ship"
+      ]
+    ],
+    "tiles": 7,
+    "pending": 2,
+    "regions": 2,
+    "edges": [
+      [
+        310,
+        "okonomimura",
+        "hiroshima"
+      ],
+      [
+        320,
+        "itsukushima",
+        "hiroshima"
+      ],
+      [
+        330,
+        "kintai",
+        "yamaguchi"
+      ],
+      [
+        331.5,
+        "kintai",
+        "yamaguchi"
+      ]
+    ]
+  },
+  "native": [
+    {
+      "seconds": 330,
+      "frames": 276,
+      "median": 6.2,
+      "p95": 18.3,
+      "max": 24.8,
+      "jumpMax": 387,
+      "regions": [
+        "hiroshima",
+        "yamaguchi"
+      ],
+      "maxTiles": 6,
+      "maxPending": 2,
+      "blank": false
+    }
+  ],
+  "findings": [],
+  "errors": []
+}

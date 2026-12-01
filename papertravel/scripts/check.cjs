@@ -21,7 +21,7 @@ function controlledFrames(fallback) {
       ctx[method]=function(...args){waveDraws++;return draw.apply(this,args);};
       if(kind==='2d'){
         const picture=ctx.drawImage;
-        ctx.drawImage=function(...args){wavePictures++;return picture.apply(this,args);};
+        ctx.drawImage=function(...args){if(!args[0]?.windPrint)wavePictures++;return picture.apply(this,args);};
       }
       ctx.tripObserved=true;
     }
@@ -43,6 +43,19 @@ async function advance(page, ms, frames=1) {
   await page.evaluate(([ms, frames]) => {
     for(let i=0;i<frames;i++) window.advanceTrip(ms/frames);
   }, [ms, frames]);
+}
+async function hit(page, selector, touch) {
+  const point = await page.locator(selector).evaluate(el => {
+    const r = el.getBoundingClientRect();
+    for (const v of [.50,.68,.36,.82,.18]) for (const u of [.5,.30,.70,.12,.88]) {
+      const x=r.left+u*r.width, y=r.top+v*r.height;
+      if (el.contains(document.elementFromPoint(x,y))) return {x,y};
+    }
+    return null;
+  });
+  if (!point) throw Error(selector+' 没有可触位置');
+  if (touch) await page.touchscreen.tap(point.x,point.y);
+  else await page.mouse.click(point.x,point.y);
 }
 async function seek(page, value) {
   await page.locator('#position').evaluate((el,value) => {
@@ -68,4 +81,4 @@ async function main() {
   } finally { await browser.close(); }
 }
 if(require.main===module) main().catch(e=>{console.error(e);process.exitCode=1;});
-module.exports={controlledFrames,advance,seek,seekRoad,dismiss,portable,chrome};
+module.exports={controlledFrames,advance,seek,seekRoad,dismiss,hit,portable,chrome};

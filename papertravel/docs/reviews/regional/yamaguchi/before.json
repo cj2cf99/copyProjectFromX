@@ -1,0 +1,128 @@
+{
+  "region": "yamaguchi",
+  "phase": "before",
+  "desktop": {
+    "reads": [
+      [
+        "kintai",
+        335,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "akiyoshi",
+        345,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "karato",
+        355,
+        true,
+        true,
+        "car"
+      ]
+    ],
+    "tiles": 8,
+    "pending": 2,
+    "regions": 2,
+    "edges": [
+      [
+        340,
+        "kintai",
+        "yamaguchi"
+      ],
+      [
+        350,
+        "akiyoshi",
+        "yamaguchi"
+      ],
+      [
+        360,
+        "karato",
+        "yamaguchi"
+      ],
+      [
+        360.5,
+        "mojiko",
+        "fukuoka"
+      ],
+      [
+        361.5,
+        "mojiko",
+        "fukuoka"
+      ]
+    ]
+  },
+  "phone": {
+    "reads": [
+      [
+        "kintai",
+        335,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "akiyoshi",
+        345,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "karato",
+        355,
+        true,
+        true,
+        "car"
+      ]
+    ],
+    "tiles": 7,
+    "pending": 2,
+    "regions": 2,
+    "edges": [
+      [
+        340,
+        "akiyoshi",
+        "yamaguchi"
+      ],
+      [
+        350,
+        "karato",
+        "yamaguchi"
+      ],
+      [
+        360,
+        "mojiko",
+        "fukuoka"
+      ],
+      [
+        361.5,
+        "mojiko",
+        "fukuoka"
+      ]
+    ]
+  },
+  "native": [
+    {
+      "seconds": 360,
+      "frames": 308,
+      "median": 6.1,
+      "p95": 18.2,
+      "max": 18.4,
+      "jumpMax": 230.6,
+      "regions": [
+        "yamaguchi",
+        "fukuoka"
+      ],
+      "maxTiles": 7,
+      "maxPending": 2,
+      "blank": false
+    }
+  ],
+  "findings": [],
+  "errors": []
+}

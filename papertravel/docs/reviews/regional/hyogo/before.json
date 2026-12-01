@@ -1,0 +1,128 @@
+{
+  "region": "hyogo",
+  "phase": "before",
+  "desktop": {
+    "reads": [
+      [
+        "maya",
+        245,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "harborland",
+        255,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "himeji",
+        265,
+        true,
+        true,
+        "car"
+      ]
+    ],
+    "tiles": 6,
+    "pending": 1,
+    "regions": 2,
+    "edges": [
+      [
+        250,
+        "maya",
+        "hyogo"
+      ],
+      [
+        260,
+        "harborland",
+        "hyogo"
+      ],
+      [
+        270,
+        "himeji",
+        "hyogo"
+      ],
+      [
+        270.5,
+        "korakuen",
+        "okayama"
+      ],
+      [
+        271.5,
+        "korakuen",
+        "okayama"
+      ]
+    ]
+  },
+  "phone": {
+    "reads": [
+      [
+        "maya",
+        245,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "harborland",
+        255,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "himeji",
+        265,
+        true,
+        true,
+        "car"
+      ]
+    ],
+    "tiles": 8,
+    "pending": 2,
+    "regions": 2,
+    "edges": [
+      [
+        250,
+        "harborland",
+        "hyogo"
+      ],
+      [
+        260,
+        "himeji",
+        "hyogo"
+      ],
+      [
+        270,
+        "korakuen",
+        "okayama"
+      ],
+      [
+        271.5,
+        "korakuen",
+        "okayama"
+      ]
+    ]
+  },
+  "native": [
+    {
+      "seconds": 270,
+      "frames": 427,
+      "median": 6.1,
+      "p95": 6.3,
+      "max": 12.2,
+      "jumpMax": 200.2,
+      "regions": [
+        "hyogo",
+        "okayama"
+      ],
+      "maxTiles": 7,
+      "maxPending": 2,
+      "blank": false
+    }
+  ],
+  "findings": [],
+  "errors": []
+}

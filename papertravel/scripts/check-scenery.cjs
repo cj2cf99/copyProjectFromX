@@ -48,6 +48,23 @@ async function paintChecks(browser){
         if(Math.abs(again-edge)>.01 || item.motion.spring.p!==0 || canvases!==warm)throw Error('重新入场尺寸或纹样异常 '+kind);
         result.push(kind+' '+[edge/full,mid/full,1].map(x=>x.toFixed(2)).join('/')+' overshoot='+peak.toFixed(2));
       }
+      const mountain={kind:'ridge',id:3,x:0,y:0,size:1},view={w:640,h:360,screen:()=>[320,180],scale:24,sightKm:16,cart:[320,160],vehicle:[0,0]};
+      const target={x:320,y:154,foot:160,radius:9};
+      const imprint=targets=>{
+        g.clearRect(0,0,640,360);drawPieces(g,[mountain],view,0,targets,()=>{},[],0,true);
+        return g.getImageData(0,0,640,360).data;
+      };
+      const solid=imprint([]),local=imprint([target]),behind=imprint([{...target,foot:198}]);
+      let open=0,intact=0,backDelta=0;
+      for(let y=90;y<168;y++)for(let x=245;x<393;x++){
+        const i=(y*640+x)*4+3;if(solid[i]<240)continue;
+        const d=Math.hypot(x-target.x,y-target.y);
+        if(d<6 && solid[i]-local[i]>120)open++;
+        if(d>23 && Math.abs(solid[i]-local[i])<=3)intact++;
+        backDelta=Math.max(backDelta,Math.abs(behind[i]-solid[i]));
+      }
+      if(open<65 || intact<450 || backDelta>3)throw Error('山片局部淡化、实色坡像素、后置最大差 '+[open,intact,backDelta]);
+      result.push('局部遮挡淡化 '+open+' px / 仍实色 '+intact+' px; 后置山片保持原样');
       return result;
     },dataModule(source));
     console.log('coldDraws=0 coldTextureAllocations=0 carVisible=OK');for(const s of results)console.log(s);

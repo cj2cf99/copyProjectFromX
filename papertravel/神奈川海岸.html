@@ -2970,6 +2970,16 @@ html[data-theme="cyber"]{
   --book-paper:#182b35;--book-card:#223942;--book-ink:#f1e8ce;--book-muted:#c1c7b9;--book-rule:#526369;--book-red:#ef9a78;
 }
 html{scroll-behavior:smooth;scroll-padding-top:70px}
+/* 桌面只从纸页四周露出，地图内的岸线、比例尺和路线共用原坐标。 */
+body .edition{
+  background-color:#ba9a73;
+  background-image:repeating-linear-gradient(8deg,transparent 0 17px,#593d2120 18px,transparent 20px 33px),
+    linear-gradient(110deg,#dac6a8,#b99870 65%,#c7aa82);
+}
+body .journey{border:1px solid #928064;border-radius:3px 6px 4px 3px;
+  box-shadow:0 2px #ecddbc,0 3px #aa9776,1px 5px #ede0c2,1px 6px #988468,3px 13px 19px -7px #4c36294f}
+html[data-theme="cyber"] .edition{background-color:#394546;background-image:repeating-linear-gradient(8deg,transparent 0 21px,#b2ae8430 22px,transparent 23px 35px),linear-gradient(115deg,#405153,#2a3539)}
+html[data-theme="cyber"] .folio-footer{color:#f1e8ce}
 body[data-shell-page]{margin:0;background:var(--book-paper);color:var(--book-ink);font-family:var(--book-sans)}
 .edition{background:var(--book-paper);min-height:calc(100vh - 60px);padding:clamp(12px,1.8vw,28px) max(12px,3.2vw) 14px}
 .edition *,.detail-sheet *{box-sizing:border-box}
@@ -2979,6 +2989,7 @@ body[data-shell-page]{margin:0;background:var(--book-paper);color:var(--book-ink
 .theatre::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 65px #73562e1c;z-index:1}
 .theatre>canvas,.landmarks{position:absolute;inset:0;width:100%;height:100%;display:block}
 #scenery,.landmarks{pointer-events:none}
+#paper-fibres{position:absolute;inset:-96px;pointer-events:none;opacity:.36;will-change:transform}
 .chapter-heading{position:absolute;z-index:2;top:clamp(19px,3.2vw,53px);left:clamp(21px,3.8vw,62px);color:#1e3b4d;pointer-events:none}
 .series{display:flex;align-items:center;gap:11px;margin:0;color:#384c50;font:650 clamp(12px,1.04vw,15px)/1.15 var(--book-sans);letter-spacing:.16em}
 .series-line{background:#6d7261;width:26px;height:1px}
@@ -3081,8 +3092,9 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
     <main class="voyage">
       <section class="journey" id="journey" aria-label="东京至鹿儿岛的连续纸艺旅程">
         <div class="theatre" id="theatre">
-          <canvas id="ocean" aria-label="相模湾的小浪花不断翻落，约每分钟有一道大浪卷成北斋笔下的白色浪爪"></canvas>
+          <canvas id="ocean" aria-label="相模湾的小浪花不断翻落，约每分钟有一道大浪卷成向下弯曲的白色浪爪"></canvas>
           <canvas id="scenery" aria-label="上北下南、左西右东的东京至鹿儿岛地图。小汽车从东京向西南行驶，经关西、濑户内和九州前往鹿儿岛"></canvas>
+          <div id="paper-fibres" aria-hidden="true"></div>
           <div class="chapter-heading">
             <p class="series"><span class="seal" aria-hidden="true">旅</span>纸上日本<span class="series-line"></span>东京至鹿儿岛</p>
             <h1><b id="pref-name">东京都</b><span id="pref-roman" lang="en">Tokyo</span></h1>
@@ -3106,7 +3118,7 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
         </div>
       </section>
     </main>
-    <footer class="folio-footer"><span>地形来源 · <a href="https://maps.gsi.go.jp/development/demtile.html" target="_blank" rel="noopener noreferrer">日本国土地理院 DEM</a> ／ <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html" target="_blank" rel="noopener noreferrer">N03</a> ／ <a href="https://www.gsi.go.jp/kankyochiri/gm_jpn.html" target="_blank" rel="noopener noreferrer">地球地图日本（加工）</a> ／ <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html" target="_blank" rel="noopener noreferrer">铁路 N02</a> ／ <a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-lakes/" target="_blank" rel="noopener noreferrer">Natural Earth 湖泊</a></span><a href="https://www.metmuseum.org/art/collection/search/45434" target="_blank" rel="noopener noreferrer">海上典故 · 葛饰北斋《神奈川冲浪里》</a></footer>
+    <footer class="folio-footer"><span>地形来源 · <a href="https://maps.gsi.go.jp/development/demtile.html" target="_blank" rel="noopener noreferrer">日本国土地理院 DEM</a> ／ <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html" target="_blank" rel="noopener noreferrer">N03</a> ／ <a href="https://www.gsi.go.jp/kankyochiri/gm_jpn.html" target="_blank" rel="noopener noreferrer">地球地图日本（加工）</a> ／ <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html" target="_blank" rel="noopener noreferrer">铁路 N02</a> ／ <a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-lakes/" target="_blank" rel="noopener noreferrer">Natural Earth 湖泊</a></span><a href="https://www.metmuseum.org/art/collection/search/45434" target="_blank" rel="noopener noreferrer">海上纸景的馆藏原图 ↗</a></footer>
   </div>
   <dialog id="detail" aria-labelledby="detail-title">
     <article class="detail-sheet">
@@ -3384,14 +3396,14 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
     { "id": "imou", "region": "aichi", "town": "\u4E30\u6865", "name": "\u82C7\u6BDB\u6E7F\u539F", "roman": "IMOU MARSH", "category": "\u81EA\u7136\u98CE\u666F", "ll": [137.4502, 34.7499], "caption": "\u6728\u6808\u9053\u8D34\u7740\u6E7F\u5730\u4F38\u5C55\u5F00\u3002\u4FEF\u4E0B\u8EAB\uFF0C\u7EC6\u8349\u4E4B\u95F4\u4E5F\u6709\u4E00\u4E2A\u82B1\u56ED\u3002" },
     { "id": "osu", "region": "aichi", "town": "\u540D\u53E4\u5C4B", "name": "\u5927\u987B\u5546\u5E97\u8857", "roman": "OSU", "category": "\u73B0\u4EE3\u751F\u6D3B", "ll": [136.9025, 35.1593], "caption": "\u7A7F\u8FC7\u62F1\u5ECA\uFF0C\u4E00\u5BB6\u5356\u65E7\u8863\uFF0C\u4E0B\u4E00\u5BB6\u53EF\u80FD\u6446\u7740\u5531\u7247\u6216\u70B9\u5FC3\u3002" },
     { "id": "nagoya", "region": "aichi", "town": "\u540D\u53E4\u5C4B", "name": "\u540D\u53E4\u5C4B\u57CE\u672C\u4E38\u5FA1\u6BBF", "roman": "NAGOYA CASTLE", "category": "\u4EBA\u6587\u6C11\u4FD7", "ll": [136.8995, 35.1846], "caption": "\u4ECE\u77F3\u57A3\u8D70\u8FDB\u5FA1\u6BBF\uFF0C\u6CE8\u610F\u62C9\u95E8\u4E0A\u91D1\u8272\u7684\u5E95\u548C\u753B\u91CC\u7684\u679D\u53F6\u3002" },
-    { "id": "yanagase", "region": "gifu", "town": "\u5C90\u961C\u5E02", "name": "\u67F3\u6FD1\u5546\u5E97\u8857", "roman": "YANAGASE", "category": "\u73B0\u4EE3\u751F\u6D3B", "ll": [136.7581, 35.4185], "caption": "\u62AC\u5934\u770B\u62F1\u9876\uFF0C\u518D\u770B\u62DB\u724C\u7684\u5B57\u3002\u67F3\u6FD1\u7684\u8857\u666F\u53EF\u4EE5\u4E00\u8DEF\u8BFB\u8FC7\u53BB\u3002" },
-    { "id": "ukai", "region": "gifu", "town": "\u5C90\u961C\u5E02", "name": "\u957F\u826F\u5DDD\u9E48\u9972", "roman": "NAGARAGAWA UKAI", "category": "\u4EBA\u6587\u6C11\u4FD7", "ll": [136.7735, 35.4357], "caption": "\u7BDD\u706B\u6302\u5728\u8239\u5934\u3002\u9E48\u5320\u7528\u624B\u91CC\u7684\u7EF3\u7D22\u548C\u9E2C\u9E5A\u4E00\u8D77\u5728\u6C34\u9762\u4F5C\u4E1A\u3002" },
+    { "id": "yanagase", "region": "gifu", "town": "\u5C90\u961C\u5E02", "name": "\u67F3\u6FD1\u5546\u5E97\u8857", "roman": "YANAGASE", "category": "\u73B0\u4EE3\u751F\u6D3B", "ll": [136.7581, 35.4185], "caption": "\u62F1\u9876\u4E00\u6BB5\u6BB5\u9000\u5411\u8857\u5FC3\uFF0C\u4E24\u65C1\u5C0F\u5E97\u7684\u989C\u8272\u987A\u7740\u811A\u6B65\u6362\u8FC7\u53BB\u3002" },
+    { "id": "ukai", "region": "gifu", "town": "\u5C90\u961C\u5E02", "name": "\u957F\u826F\u5DDD\u9E48\u9972", "label": "\u957F\u826F\u5DDD\u7554", "roman": "NAGARAGAWA UKAI", "category": "\u4EBA\u6587\u6C11\u4FD7", "ll": [136.7735, 35.4357], "caption": "\u5929\u8272\u6E10\u6697\u3002\u8239\u5934\u4E00\u70B9\u6A59\u5149\u6447\u6643\uFF0C\u51E0\u6761\u7EC6\u7EBF\u4ECE\u624B\u4E2D\u7275\u5230\u6C34\u9762\u3002" },
     { "id": "yoro", "region": "gifu", "town": "\u517B\u8001\u753A", "name": "\u517B\u8001\u7011\u5E03", "roman": "YORO FALLS", "category": "\u81EA\u7136\u98CE\u666F", "ll": [136.5345, 35.2804], "caption": "\u6CBF\u5C71\u8DEF\u5411\u4E0A\uFF0C\u6C34\u58F0\u5148\u5230\u3002\u8F6C\u8FC7\u6811\u836B\uFF0C\u624D\u89C1\u6574\u675F\u767D\u6C34\u843D\u8FDB\u5CA9\u8C37\u3002" },
     { "id": "hikone", "region": "shiga", "town": "\u5F66\u6839", "name": "\u5F66\u6839\u57CE", "roman": "HIKONE CASTLE", "category": "\u4EBA\u6587\u6C11\u4FD7", "ll": [136.2517, 35.2764], "caption": "\u6CBF\u77F3\u9636\u7A7F\u8FC7\u57CE\u95E8\uFF0C\u767D\u8272\u5929\u5B88\u4ECE\u5761\u9876\u9732\u51FA\u6765\u3002" },
     { "id": "lacollina", "region": "shiga", "town": "\u8FD1\u6C5F\u516B\u5E61", "name": "\u8349\u5C4B\u9876\u751C\u70B9\u5DE5\u623F", "roman": "LA COLLINA", "category": "\u73B0\u4EE3\u751F\u6D3B", "ll": [136.0925, 35.1543], "caption": "\u5C4B\u9876\u957F\u7740\u8349\uFF0C\u5C4B\u6A90\u4E0B\u98D8\u6765\u70B9\u5FC3\u9999\u3002\u7530\u5730\u4E00\u76F4\u5EF6\u4F38\u5230\u5E97\u94FA\u65C1\u3002" },
     { "id": "otsu", "region": "shiga", "town": "\u5927\u6D25", "name": "\u7435\u7436\u6E56\u5CB8\xB7\u6E1A\u516C\u56ED", "roman": "LAKE BIWA", "category": "\u81EA\u7136\u98CE\u666F", "ll": [135.8765, 35.0102], "caption": "\u6E56\u9762\u5411\u5317\u6253\u5F00\uFF0C\u6563\u6B65\u7684\u4EBA\u6CBF\u5357\u5CB8\u6162\u6162\u8D70\uFF0C\u6C34\u9E1F\u505C\u5728\u5CB8\u8FB9\u3002" },
     { "id": "kiyomizu", "region": "kyoto", "town": "\u4E1C\u5C71", "name": "\u6E05\u6C34\u5BFA\u821E\u53F0", "roman": "KIYOMIZU-DERA", "category": "\u4EBA\u6587\u6C11\u4FD7", "ll": [135.7851, 34.9949], "caption": "\u6728\u67F1\u6258\u4F4F\u5C71\u5761\u4E0A\u7684\u821E\u53F0\u3002\u7AD9\u5230\u4FA7\u9762\uFF0C\u624D\u770B\u5F97\u6E05\u67F1\u5B50\u5982\u4F55\u5C42\u5C42\u54AC\u5408\u3002" },
-    { "id": "nishiki", "region": "kyoto", "town": "\u4EAC\u90FD\u5E02\u4E2D\u4EAC\u533A", "name": "\u9526\u5E02\u573A", "roman": "NISHIKI MARKET", "category": "\u73B0\u4EE3\u751F\u6D3B", "ll": [135.7648, 35.005], "caption": "\u9526\u5E02\u573A\u7684\u9876\u68DA\u628A\u5149\u67D3\u6210\u989C\u8272\u3002\u4E24\u8FB9\u5C0F\u5E97\u4F9D\u6B21\u6446\u51FA\u6E0D\u7269\u3001\u9C7C\u548C\u8C46\u5236\u54C1\u3002" },
+    { "id": "nishiki", "region": "kyoto", "reachKm": 1.05, "town": "\u4EAC\u90FD\u5E02\u4E2D\u4EAC\u533A", "name": "\u9526\u5E02\u573A", "roman": "NISHIKI MARKET", "category": "\u73B0\u4EE3\u751F\u6D3B", "ll": [135.7648, 35.005], "caption": "\u9526\u5E02\u573A\u7684\u9876\u68DA\u628A\u5149\u67D3\u6210\u989C\u8272\u3002\u4E24\u8FB9\u5C0F\u5E97\u4F9D\u6B21\u6446\u51FA\u6E0D\u7269\u3001\u9C7C\u548C\u8C46\u5236\u54C1\u3002" },
     { "id": "arashiyama", "region": "kyoto", "town": "\u5C9A\u5C71", "name": "\u5D6F\u5CE8\u91CE\u7AF9\u6797\u5C0F\u5F84", "roman": "ARASHIYAMA", "category": "\u81EA\u7136\u98CE\u666F", "ll": [135.6714, 35.0171], "caption": "\u7AF9\u7AFF\u4E00\u6392\u6392\u5411\u4E0A\uFF0C\u9633\u5149\u843D\u5230\u5C0F\u5F84\u4E0A\u65F6\u53EA\u5269\u7EC6\u788E\u7684\u5149\u6591\u3002" },
     { "id": "minoh", "region": "osaka", "town": "\u7B95\u9762", "name": "\u7B95\u9762\u5927\u7011\u5E03", "roman": "MINOH FALLS", "category": "\u81EA\u7136\u98CE\u666F", "ll": [135.4724, 34.8539], "caption": "\u5C71\u8C37\u7A81\u7136\u5F00\u9614\uFF0C\u4E00\u5E45\u767D\u8272\u6C34\u5E18\u4ECE\u6DF1\u8272\u5CA9\u58C1\u4E0A\u5782\u4E0B\u6765\u3002" },
     { "id": "osakacastle", "region": "osaka", "town": "\u5927\u962A\u5E02", "name": "\u5927\u962A\u57CE\u5929\u5B88\u9601", "roman": "OSAKA CASTLE", "category": "\u4EBA\u6587\u6C11\u4FD7", "ll": [135.5262, 34.6873], "caption": "\u9694\u7740\u58D5\u6C9F\u5148\u770B\u77F3\u5899\uFF0C\u518D\u5411\u4E0A\u770B\u91D1\u8272\u88C5\u9970\u548C\u5C42\u5C42\u7EFF\u74E6\u3002" },
@@ -3401,25 +3413,25 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
     { "id": "himeji", "region": "hyogo", "town": "\u59EC\u8DEF", "name": "\u59EC\u8DEF\u57CE", "roman": "HIMEJI CASTLE", "category": "\u4EBA\u6587\u6C11\u4FD7", "ll": [134.6939, 34.8394], "caption": "\u767D\u8272\u5927\u5929\u5B88\u65C1\u7C07\u7740\u5C0F\u5929\u5B88\uFF0C\u8FDE\u7EED\u7684\u5C4B\u6A90\u50CF\u5C42\u53E0\u7684\u7FBD\u7FFC\u3002" },
     { "id": "korakuen", "region": "okayama", "town": "\u5188\u5C71\u5E02", "name": "\u5188\u5C71\u540E\u4E50\u56ED", "roman": "KORAKUEN", "category": "\u81EA\u7136\u98CE\u666F", "ll": [133.936, 34.6679], "caption": "\u8349\u5730\u3001\u6C60\u6C34\u548C\u4F4E\u4E18\u8FDE\u5728\u4E00\u8D77\uFF0C\u8D70\u4E0A\u5C0F\u4E18\u4FBF\u80FD\u628A\u5EAD\u56ED\u6536\u5165\u773C\u5E95\u3002" },
     { "id": "kurashiki", "region": "okayama", "town": "\u4ED3\u6577", "name": "\u4ED3\u6577\u7F8E\u89C2\u5730\u533A", "roman": "KURASHIKI", "category": "\u4EBA\u6587\u6C11\u4FD7", "ll": [133.7714, 34.596], "caption": "\u67F3\u679D\u5782\u5230\u4ED3\u6577\u5DDD\u8FB9\uFF0C\u6CB3\u5BF9\u5CB8\u7684\u767D\u58C1\u4ED3\u623F\u4E00\u680B\u63A5\u4E00\u680B\u3002" },
-    { "id": "kojima", "region": "okayama", "town": "\u513F\u5C9B", "name": "\u513F\u5C9B\u725B\u4ED4\u88E4\u8857", "roman": "KOJIMA JEANS STREET", "category": "\u73B0\u4EE3\u751F\u6D3B", "ll": [133.8059, 34.4701], "caption": "\u5DF7\u53E3\u6302\u7740\u4E00\u6392\u725B\u4ED4\u88E4\uFF0C\u975B\u84DD\u5E03\u6599\u6210\u4E86\u8857\u5934\u6700\u597D\u8BA4\u7684\u62DB\u724C\u3002" },
+    { "id": "kojima", "region": "okayama", "town": "\u513F\u5C9B", "name": "\u513F\u5C9B\u725B\u4ED4\u88E4\u8857", "label": "\u513F\u5C9B\xB7\u5473\u91CE\u8857\u533A", "roman": "KOJIMA JEANS STREET", "category": "\u73B0\u4EE3\u751F\u6D3B", "ll": [133.8059, 34.4701], "caption": "\u8863\u7EF3\u6A2A\u8FC7\u7A84\u5DF7\u3002\u6DF1\u84DD\u7684\u5E03\u811A\u7FFB\u8D77\u4E00\u622A\uFF0C\u5185\u4FA7\u9732\u51FA\u4E00\u9053\u6D45\u8272\u7684\u7EBF\u3002" },
     { "id": "onomichi", "region": "hiroshima", "town": "\u5C3E\u9053", "name": "\u5343\u5149\u5BFA\u516C\u56ED\u5C55\u671B\u53F0", "roman": "ONOMICHI", "category": "\u81EA\u7136\u98CE\u666F", "ll": [133.1985, 34.4109], "caption": "\u7AD9\u5728\u5761\u9876\uFF0C\u5C3E\u9053\u6C34\u9053\u50CF\u4E00\u6761\u7A84\u6CB3\u4ECE\u4F4F\u5B85\u548C\u5BF9\u5CB8\u7684\u5C9B\u4E4B\u95F4\u7A7F\u8FC7\u3002" },
-    { "id": "okonomimura", "region": "hiroshima", "town": "\u5E7F\u5C9B\u5E02", "name": "\u5E7F\u5C9B\u5FA1\u597D\u70E7\u6751", "roman": "OKONOMIMURA", "category": "\u73B0\u4EE3\u751F\u6D3B", "ll": [132.461, 34.3914], "caption": "\u56F4\u7740\u94C1\u677F\u5750\u4E0B\uFF0C\u770B\u8584\u997C\u3001\u83DC\u4E1D\u548C\u9762\u6761\u4E00\u5C42\u4E00\u5C42\u53E0\u8D77\u6765\u3002" },
+    { "id": "okonomimura", "region": "hiroshima", "town": "\u5E7F\u5C9B\u5E02", "name": "\u5E7F\u5C9B\u5FA1\u597D\u70E7\u6751", "label": "\u5E7F\u5C9B\xB7\u65B0\u5929\u5730", "roman": "OKONOMIMURA", "category": "\u73B0\u4EE3\u751F\u6D3B", "ll": [132.461, 34.3914], "caption": "\u56F4\u7740\u94C1\u677F\u5750\u4E0B\uFF0C\u770B\u8584\u997C\u3001\u83DC\u4E1D\u548C\u9762\u6761\u4E00\u5C42\u4E00\u5C42\u53E0\u8D77\u6765\u3002" },
     { "id": "itsukushima", "region": "hiroshima", "town": "\u5BAB\u5C9B", "name": "\u4E25\u5C9B\u795E\u793E", "roman": "ITSUKUSHIMA", "category": "\u4EBA\u6587\u6C11\u4FD7", "ll": [132.3197, 34.2959], "caption": "\u4E58\u8239\u8D8A\u8FC7\u6D77\u5CE1\uFF0C\u6731\u8272\u56DE\u5ECA\u6CBF\u6D77\u6E7E\u5C55\u5F00\u3002\u6F6E\u4F4D\u6539\u53D8\u65F6\uFF0C\u811A\u4E0B\u7684\u666F\u8272\u4E5F\u53D8\u3002" },
-    { "id": "kintai", "region": "yamaguchi", "town": "\u5CA9\u56FD", "name": "\u9526\u5E26\u6865", "roman": "KINTAIKYO", "category": "\u4EBA\u6587\u6C11\u4FD7", "ll": [132.1783, 34.1673], "caption": "\u4E94\u9053\u6728\u62F1\u6A2A\u8DE8\u9526\u5DDD\uFF0C\u4ECE\u6CB3\u6EE9\u671B\u53BB\uFF0C\u62F1\u808B\u7684\u7EBF\u6761\u5C24\u5176\u6E05\u695A\u3002" },
+    { "id": "kintai", "region": "yamaguchi", "town": "\u5CA9\u56FD", "name": "\u9526\u5E26\u6865", "roman": "KINTAIKYO", "category": "\u4EBA\u6587\u6C11\u4FD7", "ll": [132.1783, 34.1673], "caption": "\u4ECE\u5CB8\u8FB9\u770B\uFF0C\u4E24\u5934\u5E73\u7F13\uFF0C\u4E2D\u95F4\u63A5\u8FDE\u62AC\u8D77\u4E09\u6B21\u3002\u6CBF\u6CB3\u6EE9\u8D70\u80FD\u671B\u89C1\u6865\u5E95\u7684\u6728\u5934\u3002" },
     { "id": "akiyoshi", "region": "yamaguchi", "town": "\u7F8E\u7962", "name": "\u79CB\u5409\u53F0", "roman": "AKIYOSHIDAI", "category": "\u81EA\u7136\u98CE\u666F", "ll": [131.30587, 34.23489], "caption": "\u767D\u8272\u77F3\u7070\u5CA9\u4ECE\u8349\u5730\u91CC\u5192\u51FA\uFF0C\u8FDC\u5904\u7684\u53F0\u5730\u8D77\u4F0F\u4E00\u76F4\u5EF6\u7EED\u5230\u5929\u8FB9\u3002" },
-    { "id": "karato", "region": "yamaguchi", "town": "\u4E0B\u5173", "name": "\u5510\u6237\u5E02\u573A", "roman": "KARATO MARKET", "category": "\u73B0\u4EE3\u751F\u6D3B", "ll": [130.9429, 33.9579], "caption": "\u5E02\u573A\u7684\u4E34\u6D77\u4E00\u4FA7\u6B63\u5BF9\u5173\u95E8\u6D77\u5CE1\uFF0C\u5356\u9C7C\u7684\u58F0\u97F3\u548C\u8FC7\u5F80\u8239\u58F0\u6DF7\u5728\u4E00\u8D77\u3002" },
-    { "id": "mojiko", "region": "fukuoka", "town": "\u5317\u4E5D\u5DDE", "name": "\u95E8\u53F8\u6E2F\u6000\u65E7\u8857\u533A", "roman": "MOJIKO RETRO", "category": "\u4EBA\u6587\u6C11\u4FD7", "ll": [130.9632, 33.9452], "caption": "\u8DE8\u8FC7\u5173\u95E8\u6D77\u5CE1\uFF0C\u95E8\u53F8\u6E2F\u7684\u65E7\u6D77\u5173\u548C\u7EA2\u7816\u5EFA\u7B51\u5C31\u5728\u6E2F\u6C60\u65C1\u3002" },
-    { "id": "nakasu", "region": "fukuoka", "town": "\u798F\u5188\u5E02", "name": "\u4E2D\u6D32\u5C4B\u53F0", "roman": "NAKASU YATAI", "category": "\u73B0\u4EE3\u751F\u6D3B", "ll": [130.4094, 33.5899], "caption": "\u508D\u665A\u6CB3\u8FB9\u7684\u5C0F\u644A\u4EAE\u8D77\u706F\uFF0C\u51E0\u5F20\u51F3\u5B50\u5C31\u56F4\u6210\u4E86\u4E00\u95F4\u5C0F\u98DF\u5802\u3002" },
+    { "id": "karato", "region": "yamaguchi", "reachKm": 0.62, "town": "\u4E0B\u5173", "name": "\u5510\u6237\u5E02\u573A", "roman": "KARATO MARKET", "category": "\u73B0\u4EE3\u751F\u6D3B", "ll": [130.9429, 33.9579], "caption": "\u5E02\u573A\u7684\u4E34\u6D77\u4E00\u4FA7\u6B63\u5BF9\u5173\u95E8\u6D77\u5CE1\uFF0C\u5356\u9C7C\u7684\u58F0\u97F3\u548C\u8FC7\u5F80\u8239\u58F0\u6DF7\u5728\u4E00\u8D77\u3002" },
+    { "id": "mojiko", "region": "fukuoka", "reachKm": 0.58, "town": "\u5317\u4E5D\u5DDE", "name": "\u95E8\u53F8\u6E2F\u6000\u65E7\u8857\u533A", "roman": "MOJIKO RETRO", "category": "\u4EBA\u6587\u6C11\u4FD7", "ll": [130.9632, 33.9452], "caption": "\u8DE8\u8FC7\u6D77\u5CE1\uFF0C\u7EA2\u7816\u5899\u5C31\u5728\u6E2F\u6C60\u65C1\u3002\u62AC\u5934\u770B\uFF0C\u6D45\u8272\u77F3\u8FB9\u4E00\u6247\u6247\u7ED5\u7740\u62F1\u7A97\u3002" },
+    { "id": "nakasu", "region": "fukuoka", "town": "\u798F\u5188\u5E02", "name": "\u4E2D\u6D32\u5C4B\u53F0", "label": "\u4E2D\u6D32\xB7\u90A3\u73C2\u5DDD\u7554", "roman": "NAKASU YATAI", "category": "\u73B0\u4EE3\u751F\u6D3B", "ll": [130.4094, 33.5899], "caption": "\u508D\u665A\u6CB3\u8FB9\u7684\u5C0F\u644A\u4EAE\u8D77\u706F\uFF0C\u51E0\u5F20\u51F3\u5B50\u5C31\u56F4\u6210\u4E86\u4E00\u95F4\u5C0F\u98DF\u5802\u3002" },
     { "id": "kora", "region": "fukuoka", "town": "\u4E45\u7559\u7C73", "name": "\u9AD8\u826F\u5C71\u5C55\u671B\u6240", "roman": "KORASAN", "category": "\u81EA\u7136\u98CE\u666F", "ll": [130.5692, 33.302], "caption": "\u4ECE\u5C71\u8170\u5411\u897F\u671B\uFF0C\u7B51\u540E\u5E73\u539F\u5C55\u5F00\u5728\u811A\u4E0B\uFF0C\u4E45\u7559\u7C73\u7684\u8857\u9053\u4E00\u8DEF\u4F38\u5411\u8FDC\u65B9\u3002" },
     { "id": "tosu", "region": "saga", "town": "\u9E1F\u6816", "name": "\u9E1F\u6816\u7AD9\u524D\u7403\u573A", "roman": "TOSU STADIUM", "category": "\u73B0\u4EE3\u751F\u6D3B", "ll": [130.5202, 33.3723], "caption": "\u4ECE\u7AD9\u53F0\u671B\u8FC7\u53BB\uFF0C\u7403\u573A\u9876\u68DA\u5C31\u5728\u8F68\u9053\u53E6\u4E00\u4FA7\u3002\u6BD4\u8D5B\u65E5\u7684\u4EBA\u6D41\u4ECE\u5929\u6865\u6D8C\u4E0B\u3002" },
     { "id": "mitarai", "region": "saga", "town": "\u9E1F\u6816", "name": "\u5FA1\u624B\u6D17\u7011\u5E03", "roman": "MITARAI FALLS", "category": "\u81EA\u7136\u98CE\u666F", "ll": [130.45495, 33.38125], "caption": "\u6EAA\u6C34\u4ECE\u6797\u4E0B\u8DCC\u5165\u77F3\u6F6D\uFF0C\u5CA9\u58C1\u4E0E\u6811\u836B\u628A\u7011\u5E03\u56F4\u6210\u4E00\u4E2A\u5C0F\u5C0F\u7684\u7A7A\u95F4\u3002" },
-    { "id": "yoshinogari", "region": "saga", "town": "\u5409\u91CE\u91CC", "name": "\u5409\u91CE\u91CC\u5386\u53F2\u516C\u56ED", "roman": "YOSHINOGARI", "category": "\u4EBA\u6587\u6C11\u4FD7", "ll": [130.3831, 33.3251], "caption": "\u6728\u6805\u548C\u58D5\u6C9F\u5708\u8D77\u805A\u843D\uFF0C\u767B\u4E0A\u671B\u697C\u4FBF\u80FD\u770B\u5230\u5F25\u751F\u65F6\u4EE3\u6751\u843D\u7684\u5E03\u5C40\u3002" },
+    { "id": "yoshinogari", "region": "saga", "town": "\u5409\u91CE\u91CC", "name": "\u5409\u91CE\u91CC\u5386\u53F2\u516C\u56ED", "roman": "YOSHINOGARI", "category": "\u4EBA\u6587\u6C11\u4FD7", "ll": [130.3831, 33.3251], "caption": "\u6728\u6805\u56F4\u51FA\u4E00\u5708\u7A7A\u5730\u3002\u9694\u7740\u58D5\u6C9F\u671B\u8FC7\u53BB\uFF0C\u8349\u9876\u4E0B\u6709\u67B6\u9AD8\u7684\u6728\u677F\u548C\u659C\u9760\u7684\u68AF\u5B50\u3002" },
     { "id": "kumamotojo", "region": "kumamoto", "town": "\u718A\u672C\u5E02", "name": "\u718A\u672C\u57CE", "roman": "KUMAMOTO CASTLE", "category": "\u4EBA\u6587\u6C11\u4FD7", "ll": [130.7058, 32.8062], "caption": "\u6DF1\u8272\u5929\u5B88\u7ACB\u5728\u9AD8\u77F3\u57A3\u4E0A\u3002\u6CBF\u53C2\u89C2\u901A\u9053\u8F6C\u8FC7\u5F2F\uFF0C\u57CE\u7684\u8F6E\u5ED3\u91CD\u65B0\u51FA\u73B0\u3002" },
     { "id": "suizenji", "region": "kumamoto", "town": "\u718A\u672C\u5E02", "name": "\u6C34\u524D\u5BFA\u6210\u8DA3\u56ED", "roman": "SUIZENJI", "category": "\u81EA\u7136\u98CE\u666F", "ll": [130.7347, 32.7903], "caption": "\u4E00\u5EA7\u5706\u9525\u5F62\u7684\u5C0F\u5C71\u6620\u5728\u6C60\u9762\uFF0C\u73AF\u6C60\u6B65\u9053\u8BA9\u5012\u5F71\u4E0D\u65AD\u6362\u89D2\u5EA6\u3002" },
-    { "id": "yatsushiro", "region": "kumamoto", "town": "\u516B\u4EE3", "name": "\u718A\u672C\u718A\u6E2F\u516B\u4EE3", "roman": "YATSUSHIRO PORT", "category": "\u73B0\u4EE3\u751F\u6D3B", "ll": [130.5635, 32.5186], "caption": "\u90AE\u8F6E\u7801\u5934\u65C1\u7684\u8349\u5730\u6210\u4E86\u6563\u6B65\u516C\u56ED\uFF0C\u4E00\u7FA4\u718A\u672C\u718A\u5851\u50CF\u671D\u6E38\u5BA2\u62DB\u624B\u3002" },
-    { "id": "izumi", "region": "kagoshima", "town": "\u51FA\u6C34", "name": "\u51FA\u6C34\u9E93\u6B66\u5BB6\u5C4B\u6577\u7FA4", "roman": "IZUMI FUMOTO", "category": "\u4EBA\u6587\u6C11\u4FD7", "ll": [130.3575, 32.077], "caption": "\u77F3\u5899\u3001\u7EFF\u7BF1\u548C\u95E8\u697C\u5212\u51FA\u7B14\u76F4\u8857\u5DF7\uFF0C\u8FD9\u91CC\u4FDD\u7559\u7740\u8428\u6469\u6B66\u58EB\u805A\u5C45\u5730\u7684\u5C3A\u5EA6\u3002" },
+    { "id": "yatsushiro", "region": "kumamoto", "town": "\u516B\u4EE3", "name": "\u718A\u672C\u718A\u6E2F\u516B\u4EE3", "label": "\u516B\u4EE3\u5916\u6E2F\u516C\u56ED", "roman": "YATSUSHIRO PORT", "category": "\u73B0\u4EE3\u751F\u6D3B", "ll": [130.5635, 32.5186], "caption": "\u90AE\u8F6E\u7801\u5934\u65C1\u7684\u8349\u5730\u6210\u4E86\u6563\u6B65\u516C\u56ED\uFF0C\u680F\u6746\u8FB9\u4E00\u53CC\u7EA2\u8138\u988A\u6B63\u5BF9\u7740\u4E0B\u8239\u7684\u4EBA\u3002" },
+    { "id": "izumi", "region": "kagoshima", "town": "\u51FA\u6C34", "name": "\u51FA\u6C34\u9E93\u6B66\u5BB6\u5C4B\u6577\u7FA4", "roman": "IZUMI FUMOTO", "category": "\u4EBA\u6587\u6C11\u4FD7", "ll": [130.3575, 32.077], "caption": "\u7EFF\u7BF1\u63A5\u7740\u5706\u77F3\u5792\u7684\u77EE\u5899\u3002\u5230\u4E86\u95E8\u524D\uFF0C\u77F3\u5899\u9000\u5F00\u4E00\u6B65\uFF0C\u8BA9\u51FA\u4E00\u6761\u7A84\u5DF7\u3002" },
     { "id": "sakurajima", "region": "kagoshima", "town": "\u6A31\u5C9B", "name": "\u7194\u5CA9\u6D77\u6EE8\u6B65\u9053", "roman": "SAKURAJIMA", "category": "\u81EA\u7136\u98CE\u666F", "ll": [130.5946, 31.5902], "caption": "\u6E21\u8239\u9A76\u8FC7\u9526\u6C5F\u6E7E\u3002\u4E0A\u5CB8\u540E\uFF0C\u9ED1\u8272\u7194\u5CA9\u3001\u6D77\u9762\u548C\u706B\u5C71\u5728\u540C\u4E00\u6761\u6B65\u9053\u65C1\u51FA\u73B0\u3002" },
-    { "id": "tenmonkan", "region": "kagoshima", "town": "\u9E7F\u513F\u5C9B\u5E02", "name": "\u5929\u6587\u9986\u5546\u5E97\u8857", "roman": "TENMONKAN", "category": "\u73B0\u4EE3\u751F\u6D3B", "ll": [130.5552, 31.5904], "caption": "\u5E02\u7535\u7ECF\u8FC7\u62F1\u5ECA\u5165\u53E3\uFF0C\u6696\u5E18\u548C\u5546\u5E97\u62DB\u724C\u628A\u4EBA\u5F15\u8FDB\u5357\u4E5D\u5DDE\u7684\u8857\u5934\u751F\u6D3B\u3002" }
+    { "id": "tenmonkan", "region": "kagoshima", "reachKm": 0.92, "town": "\u9E7F\u513F\u5C9B\u5E02", "name": "\u5929\u6587\u9986\u5546\u5E97\u8857", "roman": "TENMONKAN", "category": "\u73B0\u4EE3\u751F\u6D3B", "ll": [130.5552, 31.5904], "caption": "\u8F66\u9876\u7684\u83F1\u5F62\u652F\u67B6\u63A5\u7740\u8857\u4E0A\u7684\u7EC6\u7EBF\u3002\u8D8A\u8FC7\u4E24\u9053\u94A2\u8F68\uFF0C\u5C31\u662F\u5546\u5E97\u8857\u7684\u5165\u53E3\u3002" }
   ];
 
   // art.js
@@ -3461,6 +3473,34 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
   function box(ctx2, x, y, w, h, fill) {
     ctx2.fillStyle = fill;
     ctx2.fillRect(x, y, w, h);
+  }
+  function cut(c, d, color, edge = "#665345") {
+    const shape = new Path2D(d);
+    c.save();
+    c.translate(1.15, 1.9);
+    c.fillStyle = edge;
+    c.fill(shape, "evenodd");
+    c.restore();
+    c.fillStyle = color;
+    c.fill(shape, "evenodd");
+    c.strokeStyle = "#44382c69";
+    c.lineWidth = 0.65;
+    c.stroke(shape);
+  }
+  var fibres;
+  function fibreSheet() {
+    if (!fibres) {
+      fibres = document.createElement("canvas");
+      fibres.width = fibres.height = 96;
+      const g = fibres.getContext("2d");
+      let seed = 617;
+      const random = () => (seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296;
+      for (let i = 0; i < 430; i++) {
+        const x = random() * 96, y = random() * 96, size = 0.4 + random() * 3.4;
+        line(g, x, y, x + size, y + size * (random() - 0.6), i % 3 ? "#fff4d938" : "#392f2922", 0.4 + random() * 0.75);
+      }
+    }
+    return fibres;
   }
   function paperSky(ctx2, sky, bottom) {
     const g = ctx2.createLinearGradient(0, 0, 0, 150);
@@ -3599,64 +3639,98 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
       return;
     }
     if (k === 3) {
-      path(c, "M14 39 Q42 32 73 13 Q102 33 139 36 L133 44 Q78 55 18 46Z", "#425c57", ink, 1.5);
-      path(c, "M26 34 L73 17 L117 33 L82 28 L59 30Z", "#80938a");
-      box(c, 24, 46, 12, 47, "#aa4434");
-      box(c, 117, 44, 12, 49, "#aa4434");
-      box(c, 32, 49, 87, 6, "#ab5039");
-      oval(c, 77, 66, 17, 22, "#b84936", ink, 1.3);
-      box(c, 69, 45, 16, 5, "#463d34");
-      box(c, 69, 85, 16, 5, "#584837");
-      c.fillStyle = ivory;
-      c.font = "bold 16px serif";
-      c.fillText("\u96F7", 69, 67);
-      c.fillText("\u9580", 69, 82);
-      path(c, "M18 94 L134 92 L141 98 L12 100Z", "#a8a38a", ink);
+      cut(c, "M13 94 L23 89 L130 89 L142 94 L134 99 L16 99Z", "#c4b294");
+      for (const x of [26, 111]) {
+        cut(c, "M" + x + " 45 h12 v47 h-12Z", "#813d31");
+        box(c, x + 3, 50, 5, 31, "#a5573f");
+      }
+      cut(c, "M15 41 L130 38 L134 51 L13 54Z", "#944234");
+      for (const x of [17, 120]) {
+        cut(c, "M" + x + " 46 h12 l-1 45 h-11Z", "#c44f36");
+        box(c, x + 2, 52, 2, 32, "#e99b65");
+        box(c, x - 1, 88, 14, 4, "#654f3c");
+      }
+      cut(c, "M4 37 Q32 34 45 22 L48 14 Q76 16 98 12 L104 22 Q119 31 144 29 L138 39 Q87 55 10 45Z", "#384c49");
+      path(c, "M9 37 Q45 33 51 19 Q75 21 98 17 Q114 32 134 32 Q95 44 25 41Z", "#617773");
+      path(c, "M8 42 Q75 54 139 35 L137 40 Q82 56 11 46Z", "#d7ab71");
+      cut(c, "M62 42 Q74 40 83 41 L83 47 L62 48Z", "#574438");
+      cut(c, "M59 48 Q49 51 49 63 Q48 79 59 84 Q70 90 84 84 Q96 78 96 62 Q97 49 84 46 Q72 44 59 48Z", "#cf4b37", "#793c2f");
+      path(c, "M57 50 Q49 64 58 79 Q61 84 66 85 Q56 70 62 48Z", "#e77b4b");
+      path(c, "M87 48 Q98 65 86 82 L80 85 Q88 64 84 48Z", "#9f392c");
+      for (const y of [54, 61, 70, 78]) path(c, "M54 " + y + " Q73 " + (y + 3) + " 92 " + (y - 1), null, "#873e308a", 0.9);
+      path(c, "M62 53 Q72 50 83 52 L78 55 L68 57 L64 61 L61 60Z M66 62 Q73 58 83 61 L80 65 L75 66 L72 73 L66 77 L68 68 L62 69Z M77 70 L83 67 L82 76 L77 81 L73 81Z", "#44332c");
+      cut(c, "M60 84 Q72 89 84 83 L82 89 L73 93 L62 90Z", "#d4aa63");
     } else if (k === 4) {
-      path(c, "M8 58 L21 58 L22 48 L40 47 L45 57 L65 57 L75 45 L87 56 L108 56 L110 44 L130 45 L135 54 L143 56 L142 92 L9 94Z", "#ad6249", ink, 1.5);
-      for (const x of [30, 121]) {
-        path(c, "M" + (x - 12) + " 47 Q" + (x - 10) + " 35 " + x + " 29 Q" + (x + 9) + " 34 " + (x + 13) + " 46Z", "#476266", ink);
-        line(c, x, 30, x, 23, ink, 1.4);
+      cut(c, "M5 91 L142 87 L146 94 L136 98 L6 98Z", "#bdac92");
+      cut(c, "M8 62 L52 61 L59 55 L70 47 L86 55 L92 60 L140 57 L140 90 L9 94Z", "#a95842");
+      for (const x of [11, 107]) {
+        cut(c, "M" + x + " 51 l8 -10 h17 l6 9 v40 l-31 2Z", "#ba6247");
+        cut(c, "M" + (x - 3) + " 51 q2 -6 5 -8 q1 -15 14 -21 q13 5 14 20 l5 6 l-1 4 l-35 3Z", "#475e63");
+        path(c, "M" + (x + 4) + " 45 q2 -14 14 -19 q-7 10 -6 18Z", "#8c9b96");
+        line(c, x + 16, 24, x + 16, 17, "#514f46", 1.6);
+        box(c, x - 1, 54, 33, 3, "#edce9f");
+        for (const u of [4, 13, 22]) {
+          path(c, "M" + (x + u) + " 71 v-7 q3 -6 6 -1 v8Z", "#f0dbc0");
+          box(c, x + u + 1, 65, 3.5, 6, "#4c5658");
+        }
       }
-      for (let x = 18; x <= 136; x += 10) {
-        box(c, x, 63, 4, 8, ivory);
-        box(c, x, 76, 4, 10, "#567074");
+      cut(c, "M53 61 L69 46 L87 59 L86 65 L69 53 L55 66Z", "#615e56");
+      path(c, "M59 90 L59 76 Q70 58 82 74 L82 90Z", "#474e50", "#e9cda6", 3);
+      for (const x of [44, 52, 89, 97]) {
+        box(c, x, 68, 4, 7, "#f2d8af");
+        box(c, x, 80, 4, 8, "#5c6261");
       }
-      path(c, "M64 91 L64 75 Q74 58 84 75 L84 91Z", "#41585b", ivory, 1.7);
-      line(c, 10, 90, 141, 89, "#ebd7aa", 3);
+      path(c, "M9 76 L58 75 M84 73 L139 71 M9 91 L139 88", null, "#e7cda4", 2);
     } else if (k === 5) {
-      oval(c, 72, 86, 66, 12, "#7caaa4", ink);
-      path(c, "M24 86 Q44 63 65 80 Q84 74 100 88Z", "#799766");
-      path(c, "M42 63 L80 58 L83 78 L42 80Z", "#c59964", ink);
-      path(c, "M33 64 Q46 57 54 46 L64 43 L88 56 L96 58 L88 65Z", "#4a6154", ink, 1.5);
-      for (const x of [48, 60, 73]) box(c, x, 65, 4, 11, "#f2dfb5");
-      pine(c, 112, 82, 0.93, "#45694e", "#718b58");
-      path(c, "M4 89 Q21 79 43 78 L44 82 Q23 83 6 94Z", "#a76c47", ink);
+      cut(c, "M4 81 Q15 69 36 67 Q48 67 55 72 Q68 76 83 69 Q106 61 124 67 L140 75 L145 84 Q132 91 111 88 Q96 91 87 97 Q67 101 51 94 Q36 87 20 92 L5 88Z", "#648d86");
+      path(c, "M7 80 Q29 68 44 74 Q57 85 80 76 Q99 67 111 71 M31 87 Q50 84 63 91 Q75 97 90 88 M102 83 Q116 78 133 80", null, "#b9d1bb", 2.1);
+      cut(c, "M43 69 Q54 61 64 63 L79 58 L97 61 L113 70 L105 75 L83 71 L58 76Z", "#71865a");
+      pine(c, 121, 71, 0.74, "#395e49", "#82926c");
+      cut(c, "M62 51 L99 48 L99 67 L62 70Z", "#b98559");
+      for (const x of [66, 75, 84]) {
+        box(c, x, 53, 6, 12, "#e9d9ad");
+        line(c, x + 3, 54, x + 3, 65, "#9f8865", 0.9);
+      }
+      cut(c, "M55 50 L66 44 L74 33 L82 30 L94 41 L106 45 L101 51 L61 55Z", "#465c52");
+      path(c, "M60 50 L78 35 L80 34 L71 48Z", "#85907c");
+      for (const [x, y] of [[12, 83], [28, 80], [42, 84], [58, 74]]) line(c, x, y, x, y + 8, "#69533c", 2);
+      cut(c, "M6 80 L27 73 L41 78 L57 66 L66 67 L43 85 L28 80 L9 87Z", "#d1a875");
+      path(c, "M8 78 L27 71 L41 76 L58 64", null, "#795b43", 1.7);
     } else if (k === 6) {
-      path(c, "M39 98 Q62 78 61 63 Q51 58 44 43 L51 42 L67 56 L78 31 L87 29 L81 60 Q93 61 111 46 L113 51 L88 73 Q86 84 107 94 L90 94 L79 88 L74 98 L62 96 L65 85Z", "#866348", ink, 1.5);
-      for (const [x, y, r] of [[37, 47, 19], [52, 34, 25], [82, 25, 22], [102, 36, 22], [115, 50, 20], [72, 44, 25]]) {
-        oval(c, x, y, r, r * 0.72, "#527555", ink, 0.9);
-        oval(c, x - 3, y - 4, r * 0.73, r * 0.42, "#769367");
-      }
-      path(c, "M54 73 Q73 82 96 68", null, "#d9bb73", 3);
-      for (let j = 0; j < 4; j++) path(c, "M" + (63 + j * 8) + " 76 l-1 6 l4 -2 l-2 5", null, ivory, 1.5);
+      cut(c, "M8 54 Q3 40 14 36 Q14 22 32 24 Q41 10 55 18 Q62 7 74 12 Q93 1 101 18 Q117 12 120 28 Q140 25 139 43 Q146 55 133 60 L104 54 L81 46 L62 51 L39 54 L22 60Z", "#425e49");
+      cut(c, "M13 42 Q19 27 33 30 Q41 16 51 23 Q64 17 65 32 Q52 33 45 44 Q29 40 17 49Z", "#86a072");
+      cut(c, "M78 22 Q88 12 99 20 Q113 20 116 32 Q131 30 136 42 L118 47 Q106 39 92 40Z", "#70895c");
+      cut(c, "M20 97 Q40 86 49 78 L58 58 L42 45 L49 42 L65 49 L67 25 L76 22 L77 51 L94 32 L102 33 L89 60 L113 48 L119 51 L91 72 Q89 88 114 96 L95 96 L79 84 L75 94 L61 97 L64 83 L50 94Z", "#89623e");
+      path(c, "M30 94 Q63 77 67 54 L70 36 M78 83 Q82 65 100 58 M93 91 L82 79", null, "#c09762", 3);
+      path(c, "M49 67 Q75 78 99 59", null, "#d6ad69", 4);
+      for (const [x, y] of [[56, 70], [68, 72], [81, 70], [91, 66]]) cut(c, "M" + x + " " + y + " l3 1 l-1 4 l3 0 l-4 6 l-2 -2 l1 -4 l-2 -1Z", ivory);
     } else if (k === 7) {
-      path(c, "M10 80 Q40 58 75 65 Q109 61 136 75 L143 91 Q85 104 12 96Z", "#75a29b", ink, 1.4);
-      for (const [x, y] of [[25, 88], [49, 83], [72, 77], [96, 75], [117, 77]]) {
-        oval(c, x, y, 10, 4, "#687b71", ink, 0.8);
-        oval(c, x, y - 2, 9, 3, "#c6bc99");
+      cut(c, "M5 81 Q22 68 45 66 L65 56 Q90 45 115 53 L143 62 Q122 68 104 69 Q88 72 82 84 Q62 99 30 98Z", "#6b9e91");
+      path(c, "M9 83 Q32 71 57 70 T100 59 M18 90 Q54 83 66 77 Q83 68 119 63", null, "#bed4b7", 1.9);
+      pine(c, 125, 59, 0.58, "#48674e", "#839464");
+      for (const [x, y, r] of [[23, 91, 11], [45, 84, 10], [65, 77, 9], [84, 69, 8], [105, 62, 7]]) {
+        cut(c, "M" + (x - r) + " " + y + " l3 -5 l" + r + " -2 l" + (r - 3) + " 4 l-3 5 l-" + r + " 2Z", "#b7b393", "#566f65");
+        line(c, x - r, y + 6, x + 4, y + 6, "#e5e3c7", 1.2);
       }
-      path(c, "M14 70 Q51 39 91 58 L91 64 Q49 49 16 77Z", "#956e49", ink);
-      for (const [x, y] of [[19, 68], [43, 56], [69, 54], [89, 59]]) line(c, x, y, x, y + 14, "#795a40", 2.5);
-      pine(c, 118, 73, 0.8, "#446a52", "#739567");
+      cut(c, "M11 69 L46 48 L68 43 L72 46 L48 54 L15 77Z", "#a47a50");
+      for (const [x, y] of [[16, 69], [34, 59], [54, 49]]) line(c, x, y, x, y + 12, "#6d5640", 2.3);
     } else {
-      path(c, "M7 91 L141 87 L145 96 L10 99Z", "#71979c", ink);
-      path(c, "M12 60 L99 54 L122 62 L122 82 L13 88Z", "#d9c297", ink, 1.4);
-      path(c, "M6 62 L32 44 L56 53 L82 38 L110 49 L135 59 L117 65 L84 54 L55 61 L31 56Z", "#506f75", ink);
-      for (let x = 24; x < 103; x += 17) box(c, x, 66, 10, 15, "#68837d");
-      path(c, "M66 86 L137 81 L128 92 L80 95Z", "#ae5943", ink);
-      box(c, 98, 72, 20, 9, "#f3e4bc");
-      line(c, 115, 73, 115, 51, ink, 1.5);
+      cut(c, "M5 86 L120 77 L145 86 L142 95 L13 99Z", "#749799");
+      cut(c, "M11 59 L103 54 L114 60 L114 83 L12 88Z", "#d9c49c");
+      cut(c, "M6 60 L25 42 L48 52 L71 35 L92 46 L119 54 L114 61 L74 49 L51 60 L26 52 L11 66Z", "#536d72");
+      for (const x of [19, 38, 57, 76]) {
+        box(c, x, 64, 13, 16, "#4e6a67");
+        box(c, x + 1, 62, 12, 5, x % 2 ? "#ab5f43" : "#768e78");
+      }
+      cut(c, "M62 85 L137 77 L127 92 L80 97Z", "#ac563f");
+      cut(c, "M94 69 L114 68 L121 79 L92 81Z", "#ece1be");
+      box(c, 98, 71, 10, 5, "#476b76");
+      line(c, 120, 78, 120, 44, ink, 2);
+      path(c, "M89 72 L120 46 L134 75", null, "#867764", 1.1);
+      for (const x of [17, 29, 40]) {
+        box(c, x, 83, 11, 5, "#b38554");
+        line(c, x + 1, 84, x + 8, 84, ivory, 1);
+      }
     }
   }
   function printSymbol(canvas, index) {
@@ -3682,13 +3756,16 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
       line(c, 82, 93, x, y, "#3d5359", 4);
       line(c, 115, 93, x, y, "#3d5359", 4);
       oval(c, x, y, 3, 3, ivory, ink);
-      path(c, "M4 96 L127 93 L139 96 L131 100 L7 101Z", "#84978c", ink, 1);
+      cut(c, "M4 94 L125 89 L141 94 L132 99 L7 101Z", "#88988c");
+      path(c, "M12 93 L16 84 L45 82 L54 90 L81 88 L88 92 M16 84 L26 92 L33 83 L42 91 L45 83", null, "#536b65", 2.4);
     } else if (index === 1) {
       box(c, 71, 65, 51, 24, "#b55e41");
       box(c, 77, 68, 40, 20, "#e0bd88");
       for (let x = 73; x <= 121; x += 12) box(c, x, 66, 3, 23, "#88412d");
       path(c, "M62 65 Q83 61 94 44 L100 38 Q117 57 137 59 L144 56 L138 66 Q94 73 62 68Z", "#3b5750", ink, 1.5);
       path(c, "M70 64 Q87 59 100 43 Q112 58 131 62 Q102 58 90 64Z", "#8e9a83");
+      cut(c, "M64 95 L81 78 L106 77 L122 92Z", "#bcb29a");
+      for (let j = 0; j < 5; j++) line(c, 78 - 2.2 * j, 82 + 2.5 * j, 109 + 1.7 * j, 81 + 2.5 * j, "#776f61", 1.1);
       pine(c, 129, 96, 0.54, "#49634d", "#7a8964");
       path(c, "M23 94 L27 34 L34 33 L30 95Z M66 95 L61 34 L67 34 L74 95Z", "#b45036", "#733f31", 1.6);
       path(c, "M9 22 Q48 32 85 19 L83 26 Q51 39 12 29Z", "#354d49", ink, 1.4);
@@ -3703,6 +3780,8 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
       path(c, "M83 17 L80 12 L82 7 L92 7 L94 12 L91 17Z", "#b5c4b7", ink, 1.2);
       line(c, 87, 7, 87, 2, ink, 1.4);
       path(c, "M4 85 L19 84 L30 76 L45 78 L53 70 L71 75 L85 68 L100 75 L116 72 L132 81 L146 88 L138 96 L115 93 L94 98 L72 91 L48 96 L32 91 L8 97Z", "#9a8b70", "#5e6353", 1.2);
+      cut(c, "M3 93 L23 86 L42 87 L53 82 L76 84 L90 77 L110 80 L102 83 L81 85 L66 89 L37 91 L24 96Z", "#b3a181");
+      path(c, "M34 94 L50 90 L68 90 M85 90 L99 85 L118 84 M106 92 L119 88 L135 88", null, "#716553", 1.8);
       path(c, "M3 98 Q13 86 19 88 Q14 94 27 91 Q22 99 38 94 Q52 91 53 97 L70 99 Q44 103 25 99 L7 102Z", "#e9e9d2", "#729399", 1);
     }
     if (index >= 3) travelSymbol(c, index);
@@ -3713,12 +3792,19 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
     const e = edge.getContext("2d");
     e.drawImage(canvas, 0, 0);
     e.globalCompositeOperation = "source-in";
-    e.fillStyle = "#f5ebcd";
+    e.fillStyle = "#9d8060";
     e.fillRect(0, 0, edge.width, edge.height);
     c.save();
     c.globalCompositeOperation = "destination-over";
-    const rim = canvas.width * 0.012;
-    for (let i = 0; i < 8; i++) c.drawImage(edge, rim * Math.cos(i * Math.PI / 4), rim * Math.sin(i * Math.PI / 4));
+    const rim = canvas.width / 150;
+    c.drawImage(edge, 1.2 * rim, 1.5 * rim);
+    e.fillStyle = "#f5e9c9";
+    e.fillRect(0, 0, edge.width, edge.height);
+    c.drawImage(edge, -0.65 * rim, -0.8 * rim);
+    c.globalCompositeOperation = "source-atop";
+    c.scale(rim, rim);
+    c.fillStyle = c.createPattern(fibreSheet(), "repeat");
+    c.fillRect(0, 0, 150, 105);
     c.restore();
   }
   function printCard(canvas, index) {
@@ -3729,12 +3815,13 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
     c.lineCap = "round";
     if (index < 3) drawings[index](c);
     else {
-      paperSky(c, "#e8d9b5", "#afc2a5");
-      c.save();
-      c.translate(45, -6);
-      c.scale(1.55, 1.55);
-      travelSymbol(c, index);
-      c.restore();
+      paperSky(c, "#f1e8d4", "#ddd1b3");
+      const print = document.createElement("canvas");
+      print.width = 480;
+      print.height = 336;
+      printSymbol(print, index);
+      oval(c, 161, 132, 86, 5, "#83735733");
+      c.drawImage(print, 63, -2, 196, 138);
     }
     let seed = 139 + index;
     const noise3 = () => {
@@ -3748,7 +3835,7 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
     }
   }
   function westernSymbol(c, id) {
-    const paper = "#efe1b9", red = "#b75b43", teal = "#446b75", green = "#72865c", deep = "#3c594c", gold = "#d3a354", wood = "#966c4d", stone = "#ad9f80";
+    const paper = "#efe1b9", red = "#b75b43", teal = "#446b75", green = "#72865c", deep = "#3c594c", gold = "#d3a354", wood = "#966c4d";
     const shape = (d, col, weight = 1.35) => path(c, d, col, ink, weight);
     const rect = (x, y, w, h, col) => box(c, x, y, w, h, col);
     const dot = (x, y, rx, ry, col) => oval(c, x, y, rx, ry, col, ink, 1);
@@ -3760,378 +3847,643 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
       shape("M6 90 Q29 82 48 86 T90 85 Q114 80 144 89 L133 96 Q92 93 65 98 Q26 101 6 94Z", "#84a8a6");
       for (let j = 0; j < 5; j++) pen(19 + j * 23, 92 - j % 2 * 3, 28 + j * 23, 91 - j % 2 * 3, "#e5e0bf", 1.5);
     }
-    function hill(x, y, w, h, col) {
-      c.save();
-      c.translate(x, y);
-      c.scale(w / 90, h / 52);
-      shape("M0 52 Q13 36 21 34 L39 12 Q46 8 51 0 Q58 9 65 19 L79 36 L90 52Z", col);
-      path(c, "M48 4 L55 24 L72 46 L58 37 L49 28 L38 31Z", "#69806a");
-      c.restore();
-    }
     function tree(x, y, size = 1) {
       pine(c, x, y, size, deep, "#88976a");
     }
     function roof(x, y, w, h, col) {
       shape("M" + (x - w / 2) + " " + y + " Q" + (x - w * 0.27) + " " + (y - 3) + " " + x + " " + (y - h) + " Q" + (x + w * 0.25) + " " + (y - 3) + " " + (x + w / 2) + " " + (y - 2) + " L" + (x + w * 0.45) + " " + (y + 5) + " Q" + x + " " + (y + 10) + " " + (x - w * 0.46) + " " + (y + 6) + "Z", col);
     }
-    function windows(x, y, n, gap, col = teal) {
-      for (let j = 0; j < n; j++) {
-        rect(x + j * gap, y, 5, 9, col);
-        pen(x + j * gap + 2, y, x + j * gap + 2, y + 9, paper, 0.6);
-      }
-    }
-    function castle(tiers, col, tiles2, flag = false) {
-      ground("#a9a385");
-      shape("M22 91 L33 72 L106 69 L125 91Z", stone);
-      for (let j = 0; j < tiers; j++) {
-        const w = 82 - j * 13, y = 73 - j * 14;
-        rect(71 - w * 0.41, y - 13, w * 0.82, 16, col);
-        windows(71 - w * 0.32, y - 10, Math.floor(w / 14), 12, col === paper ? teal : paper);
-        roof(71, y - 13, w + 14, 11, tiles2);
-      }
-      if (flag) {
-        pen(70, 17, 70, 6);
-        shape("M71 6 L88 10 L71 14Z", gold);
-      }
-    }
-    function waterfall(n) {
-      ground(green);
-      hill(7, 20, 105, 70, deep);
-      hill(46, 32, 89, 60, green);
-      shape(n === 1 ? "M69 34 L83 30 Q79 51 86 65 L82 86 L65 86 Q75 66 70 61Z" : "M61 40 L76 33 L72 54 L64 65 L67 83 L49 88 Q58 75 55 64 L64 52Z", "#c6ded1");
-      water2();
-      tree(27, 85, 0.49);
-      tree(120, 89, 0.55);
-    }
-    function arcade(name, col) {
-      ground("#b4a387");
-      shape("M12 88 L12 45 L32 30 L119 30 L138 45 L138 88 L122 90 L122 55 L30 55 L29 91Z", col);
-      shape("M12 45 L31 27 L121 27 L138 44 L130 46 L115 37 L36 37 L21 47Z", teal);
-      rect(41, 37, 67, 17, paper);
-      c.fillStyle = ink;
-      c.font = "bold 12px serif";
-      c.textAlign = "center";
-      c.fillText(name, 75, 50);
-      for (const x of [31, 113]) {
-        rect(x, 58, 7, 26, wood);
-        dot(x + 4, 62, 5, 7, red);
-      }
-    }
-    function garden(hump) {
-      water2();
-      hill(26, hump ? 28 : 48, hump ? 90 : 58, hump ? 60 : 39, green);
-      tree(29, 85, 0.55);
-      tree(117, 87, 0.48);
-      shape("M54 89 Q75 69 98 86 L97 89 Q74 77 57 92Z", red);
-    }
-    function house2(x, y, w, col, tiles2) {
-      rect(x - w * 0.4, y - 24, w * 0.8, 24, col);
-      roof(x, y - 25, w, 20, tiles2);
-      windows(x - w * 0.27, y - 20, Math.max(2, Math.floor(w / 14)), 10);
-    }
-    function shop(col) {
-      ground(stone);
-      rect(19, 53, 109, 36, paper);
-      windows(26, 63, 7, 13);
-      shape("M13 54 L27 36 L119 36 L137 53 L130 58 L18 59Z", col);
-      for (let j = 0; j < 7; j++) rect(25 + j * 14, 56, 7, 9, j % 2 ? paper : col);
-    }
     switch (id) {
-      case "imou":
+      case "imou": {
         water2();
-        for (let j = 0; j < 11; j++) {
-          const x = 18 + j * 10, y = 39 + j * 13 % 29;
-          pen(x, 88, x + 5, y, deep, 1.6);
-          pen(x + 2, 76, x - 4, y + 13, green, 2);
-          dot(x + 5, y, 2.4, 7, "#a28251");
+        cut(c, "M7 84 Q23 65 43 75 L62 70 L70 77 L39 87Z M87 82 L102 67 L114 72 L131 64 L143 80 L118 84Z", "#879568");
+        for (const [x, y] of [[18, 56], [27, 42], [36, 62], [45, 51], [102, 45], [116, 54], [125, 37]]) {
+          path(c, "M" + x + " 83 q5 -18 2 -" + (84 - y) + " m-2 33 q-8 -12 -8 -19", null, deep, 1.7);
+          oval(c, x + 2, y, 2.6, 5.4, "#a87949");
         }
-        shape("M34 94 L76 74 L91 75 L54 96Z", wood);
-        break;
-      case "osu":
-        arcade("\u5927\u9808", red);
-        break;
-      case "nagoya":
-        ground(green);
-        house2(52, 89, 75, paper, deep);
-        house2(95, 86, 76, paper, "#577369");
-        pen(39, 70, 39, 88, red, 2);
-        dot(94, 38, 3, 3, gold);
-        break;
-      case "yanagase":
-        arcade("\u67F3\u30B1\u702C", "#74a39a");
-        break;
-      case "ukai":
-        water2();
-        shape("M14 74 Q53 85 107 68 L96 83 Q57 96 25 85Z", wood);
-        pen(91, 72, 110, 36, wood, 3);
-        shape("M102 39 Q96 30 106 23 L108 12 L113 26 L118 21 Q124 38 114 41Z", "#d97639");
-        dot(66, 56, 4, 5, wood);
-        pen(64, 61, 60, 72, deep, 5);
-        for (let j = 0; j < 3; j++) {
-          const x = 102 + j * 11;
-          dot(x, 83 + j % 2 * 3, 6, 3, ink);
-          pen(x + 3, 81, x + 6, 74, ink, 2);
+        cut(c, "M34 98 L63 78 L58 71 L90 54 L97 56 L67 72 L73 80 L51 98Z", "#b18c60");
+        for (const [x, y] of [[48, 91], [57, 84], [65, 76], [71, 65], [80, 61]]) pen(x, y, x + 7, y + 1, "#695742", 1.1);
+        for (const [x, y] of [[19, 77], [31, 72], [109, 75]]) {
+          dot(x, y, 3.2, 1.7, paper);
+          dot(x + 2, y - 2, 1.4, 2.5, paper);
         }
         break;
-      case "yoro":
-        waterfall(1);
-        break;
-      case "hikone":
-        castle(3, paper, "#576b66");
-        break;
-      case "lacollina":
-        ground("#91a169");
-        shape("M12 71 Q43 56 67 29 Q82 20 96 46 L139 69 L134 74Z", "#81965a");
-        rect(23, 74, 104, 17, paper);
-        windows(33, 78, 7, 13);
-        for (let j = 0; j < 13; j++) pen(25 + j * 8, 67 - (6 - Math.abs(j - 6)) * 3, 28 + j * 8, 63 - (6 - Math.abs(j - 6)) * 3, "#bdba75", 1.6);
-        break;
-      case "otsu":
-        water2();
-        hill(28, 46, 83, 37, green);
-        shape("M81 74 L98 38 L98 75Z", paper);
-        pen(99, 36, 99, 80);
-        shape("M76 78 L113 77 L105 84 L83 84Z", wood);
-        break;
-      case "kiyomizu":
-        ground(green);
-        for (let x = 25; x < 110; x += 13) {
-          pen(x, 67, x, 94 - x % 9, wood, 4);
-          pen(x, 73, x + 12, 85, wood, 2);
+      }
+      case "osu": {
+        ground("#b4a387");
+        shape("M12 88 L12 45 L32 30 L119 30 L138 45 L138 88 L122 90 L122 55 L30 55 L29 91Z", red);
+        shape("M12 45 L31 27 L121 27 L138 44 L130 46 L115 37 L36 37 L21 47Z", teal);
+        rect(41, 37, 67, 17, paper);
+        for (const x of [47, 61, 75, 89]) path(c, "M" + x + " 40 l6 -1 l-2 8 l-5 1Z", x === 61 ? red : gold);
+        for (const x of [31, 113]) {
+          rect(x, 58, 7, 26, wood);
+          dot(x + 4, 62, 5, 7, red);
         }
-        pen(18, 68, 119, 68, red, 5);
-        house2(72, 65, 92, wood, "#59665b");
-        tree(126, 91, 0.48);
+        cut(c, "M32 91 L35 68 L31 65 L31 54 L37 43 L42 48 L47 46 L53 42 L53 52 Q61 58 56 66 L52 69 L57 86 Q60 92 51 93Z", "#eee2c2");
+        cut(c, "M35 71 Q28 66 27 56 Q23 52 24 48 Q26 44 30 47 L36 61Z", paper);
+        path(c, "M33 66 Q44 71 54 65", null, red, 3);
+        dot(45, 72, 3, 3, gold);
+        pen(37, 57, 41, 56, ink, 1.8);
+        pen(47, 56, 51, 55, ink, 1.8);
+        for (const [x, y, col] of [[86, 63, teal], [101, 69, gold]]) {
+          rect(x, y, 10, 14, col);
+          pen(x + 2, y + 4, x + 8, y + 4, paper);
+        }
         break;
-      case "nishiki":
-        shop(red);
-        for (let j = 0; j < 6; j++) rect(30 + j * 15, 38, 8, 10, [gold, teal, red][j % 3]);
+      }
+      case "nagoya": {
+        cut(c, "M8 88 L109 79 L143 87 L135 95 L17 99Z", "#ad9672");
+        cut(c, "M20 48 L101 43 L133 54 L131 82 L23 89Z", "#866648");
+        for (const [x, y] of [[26, 50], [52, 48], [84, 47]]) {
+          cut(c, "M" + x + " " + y + " l22 -1 v32 l-22 2Z", x === 52 ? "#e7c26d" : "#d1a65a");
+        }
+        path(c, "M34 77 Q41 65 50 69 Q64 76 71 64 Q76 58 79 63 M38 73 L36 80 M61 71 L66 76 M32 70 Q25 64 29 59", null, "#634f36", 2.6);
+        for (const x of [91, 96, 102]) pen(x, 74, x - 3, 52, deep, 1.4);
+        cut(c, "M8 51 Q29 43 46 26 L95 22 L103 28 Q115 40 143 44 L138 50 L44 57Z", "#484e4a");
+        path(c, "M22 48 L49 29 L94 25 L101 31 L82 32 L44 47Z", "#7a7661");
+        cut(c, "M11 89 L112 80 L132 84 L30 94Z", "#c49762");
         break;
-      case "arashiyama":
-        ground(green);
-        for (let i = 0; i < 10; i++) {
-          const x = 16 + i * 12, top = 8 + i * 19 % 33, sway = i % 2 ? 3 : -4;
-          pen(x, 88, x + sway, top, i % 2 ? deep : green, 4);
-          for (let j = 0; j < 4; j++) {
-            pen(x - 2, top + 8 + j * 11, x + 3, top + 8 + j * 11, paper, 0.85);
-            pen(x, top + j * 9, x + (j % 2 ? -8 : 9), top - 4 + j * 9, green, 1.4);
+      }
+      case "yanagase": {
+        cut(c, "M9 91 L40 67 L118 64 L142 83 L127 95 L31 99Z", "#b09e80");
+        for (const [x, y, w] of [[72, 50, 44], [51, 43, 63], [24, 36, 93]]) {
+          path(c, "M" + x + " 85 v-" + (85 - y) + " q" + w / 2 + " -36 " + w + " -5 v47", null, "#467d79", 3.5);
+        }
+        cut(c, "M11 92 L11 46 Q24 22 43 21 L115 19 L136 34 L137 90 L125 89 L124 45 L115 35 L39 36 Q31 37 24 49 L23 93Z", "#7aa8a1");
+        path(c, "M18 48 Q37 25 52 28 L113 26", null, "#dce1ca", 2);
+        for (const [x, y, color] of [[28, 53, red], [98, 48, gold], [106, 67, teal]]) {
+          cut(c, "M" + x + " " + y + " l10 -1 v14 l-10 1Z", color);
+          pen(x + 2, y + 5, x + 8, y + 4, paper);
+        }
+        for (const x of [56, 67, 78]) cut(c, "M" + x + " 21 l10 -1 l-2 10 l-8 1Z", x === 67 ? paper : gold);
+        break;
+      }
+      case "ukai": {
+        water2();
+        cut(c, "M9 69 Q37 77 93 67 L110 60 L102 76 Q54 93 21 81Z", "#875c3d");
+        path(c, "M14 71 Q53 82 102 66", null, "#dfaf71", 2);
+        cut(c, "M46 69 L52 53 L55 49 L64 51 L68 63 L78 67 L75 71 L62 66 L57 73Z", "#3d5350");
+        dot(59, 47, 5.3, 6, "#ad8460");
+        cut(c, "M50 45 L56 39 L63 39 L66 44Z", "#453e35");
+        pen(88, 69, 108, 37, wood, 3);
+        cut(c, "M98 37 L119 35 L115 47 L104 48Z", "#53493e");
+        cut(c, "M99 37 Q95 30 104 23 L106 12 L113 24 L119 17 Q124 31 116 38Z", "#d86d3c");
+        for (const [x, y] of [[106, 83], [122, 77], [133, 86]]) {
+          path(c, "M71 61 Q94 70 " + x + " " + y, null, "#7c7259", 1.2);
+          dot(x, y, 6.4, 2.6, ink);
+          path(c, "M" + (x + 3) + " " + y + " q4 -3 3 -8 q1 -4 6 -3", null, ink, 2.8);
+        }
+        break;
+      }
+      case "yoro": {
+        water2();
+        cut(c, "M12 87 L23 65 L31 59 L34 40 L49 32 L60 15 L74 21 L69 48 L57 68 L61 83Z", "#486953");
+        cut(c, "M83 21 L99 29 L108 47 L123 56 L137 82 L113 88 L95 69 L86 60Z", "#738366");
+        cut(c, "M70 24 Q76 19 83 24 Q81 43 81 55 Q83 69 89 82 Q79 88 67 84 Q74 69 73 54Z", "#e3e8d3");
+        path(c, "M76 28 Q75 55 79 76 M82 81 Q94 77 100 84 M74 86 Q61 82 54 89", null, "#a1c7bd", 2);
+        cut(c, "M10 86 L22 76 L35 79 L29 86 L17 90Z M101 92 L112 83 L124 84 L133 90 L121 94Z", "#918873");
+        break;
+      }
+      case "hikone": {
+        cut(c, "M9 92 L32 73 L103 68 L128 85 L137 93 L25 99Z", "#a69a82");
+        cut(c, "M31 58 L111 54 L110 77 L31 82Z", "#eae2c9");
+        roof(72, 56, 99, 20, "#4b5654");
+        cut(c, "M43 44 L96 39 L98 55 L42 60Z", "#f1e9ce");
+        roof(70, 42, 75, 16, "#505a59");
+        cut(c, "M52 24 L85 22 L86 38 L51 41Z", "#eae1c6");
+        roof(69, 23, 54, 16, "#475653");
+        cut(c, "M42 59 Q51 57 56 50 Q62 44 69 50 Q75 55 82 55 L78 61 Q66 62 60 56 Q53 62 42 64Z", "#f2e8cc");
+        for (const [x, y] of [[55, 29], [73, 28], [83, 46], [39, 65], [89, 62]]) {
+          path(c, "M" + x + " " + (y + 8) + " v-4 q0 -3 3 -4 l2 -2 l2 2 q3 0 3 4 v4Z", "#465755");
+        }
+        for (const [x, y] of [[27, 85], [45, 80], [76, 81], [102, 75]]) pen(x, y, x + 11, y - 1, "#736e5d", 1.3);
+        break;
+      }
+      case "lacollina": {
+        cut(c, "M6 84 L70 73 L142 82 L131 93 L41 99Z", "#97a069");
+        for (const x of [26, 41, 57, 75, 91, 110, 126]) {
+          pen(x, 64, x - 1, 86, "#755c43", 3.4);
+        }
+        cut(c, "M12 69 Q34 55 55 40 Q70 25 82 26 Q88 34 102 42 Q118 50 141 59 L136 67 L84 73 L20 74Z", "#76894f");
+        path(c, "M16 66 Q48 47 67 30 L81 27 Q64 41 55 53Z", "#a0aa6b");
+        path(c, "M16 70 Q65 73 138 62", null, "#c4bd85", 2.7);
+        for (const [x, y] of [[31, 62], [42, 56], [68, 40], [78, 36], [98, 51], [118, 57]]) path(c, "M" + x + " " + y + " l-2 -5 m3 4 l3 -6", null, "#879953", 1.8);
+        cut(c, "M7 87 L65 83 L93 76 L106 78 L67 89 L18 95Z", "#c0a579");
+        break;
+      }
+      case "otsu": {
+        water2();
+        cut(c, "M12 72 Q28 69 44 58 L55 54 L67 55 L79 48 Q92 54 103 62 L121 65 L131 70Z", "#7d957d");
+        cut(c, "M4 88 L55 78 L68 80 L14 94Z M15 95 L71 82 L81 85 L30 98Z", "#baa98c");
+        path(c, "M44 83 Q60 79 76 80 M80 73 Q103 70 122 74", null, "#d6dfc6", 1.8);
+        pen(108, 29, 108, 72, wood, 2);
+        pen(90, 34, 126, 31, wood, 2);
+        cut(c, "M91 35 L124 32 Q119 47 123 57 L94 62 Q96 48 91 35Z", "#e8dac0");
+        for (const x of [99, 109, 117]) path(c, "M" + x + " 35 q2 10 0 21", null, "#b6a688", 1.3);
+        cut(c, "M82 67 Q99 71 121 64 L134 57 L127 69 Q110 79 92 76Z", "#8b6047");
+        path(c, "M89 71 Q106 76 126 67", null, "#cc9f69", 3);
+        path(c, "M53 72 q4 -4 8 0 q3 -5 7 -4 M73 68 q3 -4 6 -1 q3 -4 6 -3", null, "#3a5557", 1.6);
+        break;
+      }
+      case "kiyomizu": {
+        cut(c, "M9 82 L26 79 L49 87 L93 89 L122 78 L141 79 L127 92 L76 100 L22 92Z", "#7c8a64");
+        for (const [x, foot] of [[25, 84], [43, 89], [61, 93], [79, 94], [97, 90], [113, 83]]) {
+          pen(x, 60, x, foot, "#76543b", 4.4);
+          pen(x + 1, 65, x + 14, 77, "#a58154", 2.1);
+        }
+        path(c, "M22 73 L116 66 M29 82 L105 76", null, "#846646", 2);
+        cut(c, "M12 58 L114 48 L133 54 L116 63 L19 69Z", "#ad855c");
+        cut(c, "M36 38 L97 34 L108 41 L106 53 L36 59Z", "#846245");
+        for (const x of [40, 57, 74, 91]) {
+          rect(x, 40, 9, 12, "#423f37");
+          pen(x + 2, 40, x + 2, 52, "#d4bc8e");
+        }
+        cut(c, "M20 40 Q39 33 46 20 L91 16 Q106 29 124 31 L117 39 L35 48Z", "#525953");
+        path(c, "M16 57 L111 49 M20 55 L20 62 M40 54 L40 60 M75 50 L75 57 M109 46 L109 53", null, "#b07e4e", 2);
+        break;
+      }
+      case "nishiki": {
+        cut(c, "M9 91 L52 63 L98 61 L142 86 L128 96 L28 99Z", "#bb9c72");
+        cut(c, "M12 86 L13 45 L48 31 L53 67 L35 78 L35 90Z M104 70 L106 34 L137 46 L137 88 L120 90 L119 75Z", "#9a674a");
+        cut(c, "M7 47 Q25 25 54 20 L108 19 Q127 24 144 39 L137 46 L103 38 L50 40 L18 54Z", "#536e6c");
+        for (const [x, y, col] of [[18, 41, red], [31, 32, gold], [46, 27, "#57958e"], [64, 24, red], [81, 23, gold], [98, 23, "#57958e"], [115, 28, red]]) {
+          cut(c, "M" + x + " " + y + " l11 -2 l10 10 l-12 1Z", col);
+        }
+        for (const [x, y] of [[19, 69], [35, 61], [111, 61], [124, 68]]) {
+          rect(x, y, 10, 7, paper);
+          dot(x + 4, y, 4, 2, x % 2 ? red : green);
+        }
+        path(c, "M53 61 L53 48 Q72 31 95 45 L95 61", null, "#8a7c57", 2.3);
+        break;
+      }
+      case "arashiyama": {
+        cut(c, "M7 92 L51 70 L74 58 L86 57 L66 75 L95 92 L80 98Z", "#bcad82");
+        for (const [x, top, lean, foot] of [[15, 7, 8, 91], [28, 14, 9, 85], [41, 5, 4, 80], [55, 22, 3, 72], [97, 18, -8, 71], [112, 4, -10, 82], [129, 11, -7, 90], [139, 21, -4, 92]]) {
+          pen(x, foot, x + lean, top, x % 2 ? "#506d50" : "#7a935f", x < 35 || x > 105 ? 5.2 : 3.6);
+          for (let y = top + 10; y < foot - 2; y += 14) {
+            const dx = x + lean * (foot - y) / (foot - top);
+            pen(dx - 2, y, dx + 2, y - 0.3, "#c4c394", 1.1);
           }
+          path(c, "M" + (x + lean) + " " + (top + 16) + " q8 -12 17 -12 q-5 8 -13 10 M" + (x + lean) + " " + (top + 10) + " q-5 -11 -14 -12 q4 9 12 10Z", "#547b56");
         }
+        path(c, "M9 76 L57 65 M93 65 L140 81", null, "#997d56", 2.7);
         break;
-      case "minoh":
-        waterfall(2);
-        dot(109, 48, 9, 6, "#be7448");
-        dot(117, 54, 7, 5, "#ca8950");
-        break;
-      case "osakacastle":
-        castle(4, paper, "#548579", true);
-        break;
-      case "dotonbori":
+      }
+      case "minoh": {
+        cut(c, "M9 85 L20 58 L36 45 L47 25 L63 23 L73 16 L93 24 L105 43 L123 50 L136 80 L124 90Z", "#536e59");
+        cut(c, "M10 84 L32 51 L46 45 L55 30 L61 31 L53 50 L46 64 L35 81Z", "#788b65");
+        cut(c, "M65 28 Q74 24 86 27 L88 49 Q90 65 96 81 Q79 86 62 82 Q69 64 68 50Z", "#e7e9d7");
+        path(c, "M72 33 Q74 57 69 76 M80 31 Q79 59 85 77", null, "#b1cbc2", 1.8);
         water2();
-        rect(16, 48, 36, 36, "#ad6556");
-        rect(54, 31, 33, 50, teal);
-        rect(89, 43, 39, 41, gold);
-        windows(20, 56, 3, 10);
-        dot(105, 59, 13, 8, red);
-        for (const x of [89, 120]) {
-          pen(x, 55, x + (x < 100 ? -9 : 10), 50, red, 3);
-          pen(x, 61, x + (x < 100 ? -9 : 10), 66, red, 3);
-        }
-        pen(62, 53, 68, 46, paper, 2.5);
-        pen(68, 46, 76, 56, paper, 3);
-        dot(70, 39, 3, 3, paper);
-        break;
-      case "maya":
-        ground(green);
-        hill(9, 29, 105, 65, deep);
-        shape("M84 73 L128 62 L136 69 L89 80Z", wood);
-        pen(94, 77, 94, 90, wood, 3);
-        pen(127, 70, 127, 86, wood, 3);
-        break;
-      case "harborland":
-        water2();
-        rect(15, 52, 99, 34, "#b97558");
-        shape("M10 52 L34 33 L67 46 L82 32 L119 50Z", teal);
-        windows(25, 62, 7, 12);
-        pen(125, 85, 125, 35, wood, 3);
-        pen(125, 35, 104, 46, wood, 3);
-        break;
-      case "himeji":
-        castle(4, "#f3e7cf", "#657071");
-        house2(113, 91, 42, paper, "#63716c");
-        break;
-      case "korakuen":
-        garden(false);
-        break;
-      case "kurashiki":
-        water2();
-        house2(48, 82, 63, paper, "#536269");
-        house2(95, 79, 63, paper, "#536269");
-        tree(126, 87, 0.43);
-        break;
-      case "kojima":
-        ground(stone);
-        pen(19, 35, 132, 24, wood, 2);
-        for (let j = 0; j < 3; j++) {
-          const x = 22 + j * 35, y = 33 - j * 3;
+        path(c, "M50 84 Q61 77 70 83 Q77 77 84 81 Q91 76 106 84", null, paper, 2.3);
+        pen(103, 60, 126, 32, wood, 2.5);
+        for (const [x, y, k] of [[116, 42, 1], [130, 33, 0.76], [109, 53, 0.66]]) {
           c.save();
           c.translate(x, y);
-          shape("M0 0 L24 0 L23 19 L26 48 L15 48 L12 22 L9 47 L-1 45 L2 18Z", ["#36576e", "#637f8a", "#3b617c"][j]);
-          pen(4, 6, 21, 6, paper, 1);
-          pen(12, 7, 12, 17, paper, 1);
+          c.scale(k, k);
+          cut(c, "M0 5 L-9 0 L-5 -1 L-9 -7 L-2 -4 L0 -13 L3 -5 L9 -9 L7 -2 L13 -2 L6 3Z", "#b96543");
           c.restore();
         }
         break;
-      case "onomichi":
-        water2();
-        hill(8, 26, 112, 61, green);
-        shape("M49 46 L111 34 L119 39 L52 52Z", paper);
-        pen(65, 49, 65, 62, teal, 3);
-        pen(106, 40, 106, 56, teal, 3);
-        break;
-      case "okonomimura":
-        ground(stone);
-        shape("M14 80 L37 66 L136 69 L117 88 L20 91Z", teal);
-        dot(73, 66, 33, 14, "#bd824b");
-        for (let j = 0; j < 6; j++) pen(49 + j * 8, 63, 55 + j * 8, 72, "#efe0a1", 2);
-        shape("M106 55 L118 58 L113 72 L100 69Z", "#b6c2b7");
-        pen(114, 56, 121, 31, wood, 4);
-        break;
-      case "itsukushima":
-        water2();
-        for (const x of [46, 97]) {
-          pen(x, 37, x - 2, 88, "#9c4836", 8);
-          pen(x + 6, 63, x + 10, 87, red, 4);
+      }
+      case "osakacastle": {
+        cut(c, "M17 92 L32 68 L106 66 L133 91 L118 98 L30 99Z", "#9a9380");
+        for (const [x, y] of [[29, 88], [43, 79], [63, 90], [89, 80], [105, 88]]) path(c, "M" + x + " " + y + " l6 -4 l13 1 l4 6", null, "#696d61", 1.3);
+        for (const [x, y, w] of [[73, 71, 91], [72, 58, 76], [71, 45, 63], [70, 31, 48]]) {
+          rect(x - w * 0.39, y - 9, w * 0.78, 15, y === 31 ? "#494a40" : "#ede2bd");
+          for (let j = 0; j < 3; j++) rect(x - w * 0.29 + j * w * 0.22, y - 5, w * 0.11, 5, y === 31 ? gold : teal);
+          roof(x, y - 9, w + 12, y === 31 ? 12 : 9, "#4a7d72");
+          path(c, "M" + (x - w * 0.42) + " " + (y - 5) + " q" + w * 0.42 + " 5 " + w * 0.84 + " -2", null, "#e0bc6d", 1.7);
         }
-        shape("M20 27 Q74 37 126 23 L122 31 Q76 43 24 35Z", deep);
-        pen(30, 37, 119, 33, red, 5);
-        pen(32, 53, 117, 51, red, 5);
-        rect(69, 34, 10, 17, wood);
+        cut(c, "M48 20 L58 11 L80 10 L94 18 L90 21 L78 14 L59 15Z", "#4e7168");
+        for (const [x, y] of [[58, 13], [80, 12]]) cut(c, "M" + x + " " + y + " q-4 -5 -2 -9 l3 4 l3 -2 l-1 5 l3 2Z", gold);
+        cut(c, "M40 66 L58 52 L76 65 L70 67 L59 58 L47 69Z", paper);
         break;
-      case "kintai":
+      }
+      case "dotonbori": {
         water2();
-        for (let i = 0; i < 5; i++) {
-          const x = 8 + i * 26;
-          shape("M" + x + " 73 q13 -35 26 0 l0 6 q-13 -29 -26 0Z", "#b78756");
-          rect(x + 23, 75, 6, 11, stone);
+        cut(c, "M11 83 L12 49 L45 46 L46 83Z", "#ad6155");
+        cut(c, "M45 81 L45 26 L85 24 L86 82Z", "#486e79");
+        cut(c, "M89 82 L89 40 L131 37 L137 78Z", "#c49a61");
+        dot(65, 45, 11.5, 10, "#ba5a43");
+        dot(67, 40, 3.6, 4.1, paper);
+        path(c, "M52 36 L57 46 L65 49 L72 47 L79 33 M65 48 L62 60 L54 65 L52 71 M62 58 L72 64 L75 74", null, paper, 3.2);
+        dot(110, 61, 12, 7, red);
+        for (const side of [-1, 1]) {
+          const x = 110 + side * 10;
+          for (const j of [0, 1, 2]) path(c, "M" + x + " " + (60 + j * 2) + " l" + side * 7 + " " + (j - 1) * 4 + " l" + side * 3 + " 3", null, "#8e452f", 2);
+          path(c, "M" + x + " 59 q" + side * 8 + " -4 " + side * 9 + " -12 l" + -side * 3 + " -3 m" + side * 3 + " 3 l" + side * 4 + " -4", null, red, 3.4);
+        }
+        cut(c, "M8 81 L141 76 L142 82 L10 88Z", "#625f5a");
+        for (const [x, col] of [[28, red], [62, paper], [107, gold]]) pen(x, 91, x + 8, 90, col, 1.8);
+        break;
+      }
+      case "maya": {
+        cut(c, "M5 85 L14 61 L38 37 L52 39 L62 51 L94 57 L122 74 L143 84 L121 93 L49 94Z", "#667f6b");
+        cut(c, "M35 68 Q65 63 92 70 L137 73 L133 83 L105 86 L79 79 L48 79Z", "#516e77");
+        path(c, "M50 76 L82 73 L89 76 L71 78 M98 75 L118 75 L122 77 M119 81 L138 79", null, "#e6c585", 1.8);
+        for (const [x, y] of [[41, 67], [54, 66], [66, 69], [77, 66], [84, 70], [102, 72], [112, 71]]) dot(x, y, 1.9, 1.4, "#efc977");
+        cut(c, "M8 87 L35 79 L61 82 L69 88 L37 96 L9 94Z", "#ad9980");
+        path(c, "M13 87 v-12 l34 -6 l15 4 v12 M28 72 v12 M47 70 v12", null, "#544f45", 2.8);
+        break;
+      }
+      case "harborland": {
+        water2();
+        cut(c, "M5 82 L114 72 L141 78 L127 89 L17 94Z", "#ac947a");
+        cut(c, "M13 45 L40 32 L66 48 L65 78 L14 84Z", "#b96f51");
+        cut(c, "M65 48 L100 30 L130 45 L130 73 L65 80Z", "#a95f49");
+        cut(c, "M7 47 L37 29 L45 29 L71 44 L98 26 L104 27 L137 44 L131 48 L101 34 L70 52 L40 36 L13 52Z", "#545f5b");
+        for (const [x, y] of [[21, 56], [40, 53], [76, 52], [97, 49], [114, 47]]) {
+          path(c, "M" + x + " " + (y + 18) + " v-11 q0 -10 11 -8 q5 1 5 7 v11Z", "#4c5652", "#ddab80", 2);
+          pen(x + 7, y + 1, x + 7, y + 15, "#af9d85", 1.2);
+        }
+        for (const [x, y] of [[15, 73], [33, 51], [53, 70], [73, 76], [102, 41], [111, 66]]) pen(x, y, x + 9, y - 1, "#df9d74", 1.4);
+        break;
+      }
+      case "himeji": {
+        cut(c, "M9 91 L20 78 L57 74 L66 79 L84 77 L92 72 L125 73 L140 87 L133 92 L29 99Z", "#a59b86");
+        cut(c, "M29 78 L102 67 L112 70 L111 75 L29 85Z", "#dfd7bc");
+        path(c, "M27 78 L102 66 L114 69", null, "#474e4d", 3);
+        for (const [x, y, w, h] of [[19, 57, 19, 23], [106, 47, 20, 27], [129, 60, 13, 18]]) {
+          cut(c, "M" + (x - w / 2) + " " + y + " l" + w + " -1 v" + h + " l-" + w + " 2Z", "#efe8d4");
+          roof(x, y - 4, w + 10, 9, "#48504f");
+          path(c, "M" + (x - w * 0.56) + " " + (y + 9) + " q" + w * 0.6 + " 2 " + w * 1.12 + " -3 l-2 3 q-" + w * 0.55 + " 4 -" + w + " 2Z", "#434d4e");
+          cut(c, "M" + (x - 5) + " " + (y + 2) + " l5 -6 l6 5 l-1 3Z", "#f2ecda");
+          pen(x - 3, y + 14, x - 3, y + 19, "#48514c", 1.8);
+        }
+        cut(c, "M46 38 L85 35 L90 43 L90 76 L46 82Z", "#f0ead5");
+        for (const [x, y, w, h] of [[68, 66, 61, 12], [67, 54, 55, 12], [66, 43, 47, 12], [66, 32, 39, 12], [66, 21, 32, 13]]) {
+          cut(c, "M" + (x - w * 0.36) + " " + (y - 6) + " l" + w * 0.72 + " -2 v13 l-" + w * 0.72 + " 3Z", "#f3edd9");
+          const left = x - w * 0.5, top = y - 5;
+          path(c, "M" + left + " " + top + " q" + w * 0.31 + " -2 " + w * 0.48 + " -" + h + " q" + w * 0.25 + " " + (h - 2) + " " + w * 0.52 + " " + (h - 3) + " l-2 4 q-" + w * 0.48 + " 6 -" + (w - 4) + " 2Z", "#414a4c", "#454c49", 1.1);
+          path(c, "M" + (x - 8) + " " + (top + 1) + " l8 -7 l8 6 l-4 1 l-4 -3 l-5 4Z", "#f4eedb");
+        }
+        cut(c, "M46 59 Q55 58 61 47 L74 57 L70 60 L61 54 L53 62Z", "#e8e4d1");
+        for (const [x, y] of [[61, 19], [70, 19], [61, 32], [73, 43], [50, 66], [68, 66], [83, 64]]) pen(x, y, x, y + 4, "#3c494a", 2.1);
+        break;
+      }
+      case "korakuen": {
+        cut(c, "M4 83 Q23 66 54 73 Q76 76 99 64 L135 68 L144 81 Q126 95 93 91 L55 99 L17 94Z", "#a5aa6f");
+        cut(c, "M36 78 Q57 63 81 72 Q109 80 129 74 Q121 91 91 88 Q68 83 43 91 L21 87Z", "#759f9a");
+        cut(c, "M59 63 Q75 55 83 41 Q91 31 100 34 Q114 41 123 58 L129 65 Q110 73 85 70Z", "#778b60");
+        path(c, "M123 64 Q108 58 102 54 Q91 51 98 47 Q107 43 100 38", null, "#d8c396", 2.7);
+        cut(c, "M51 85 L63 78 L72 78 L78 83 L65 85Z", "#a5a07b");
+        tree(31, 79, 0.45);
+        path(c, "M75 76 L84 73 L95 73 M27 84 L40 80", null, "#e2d3a7", 1.7);
+        break;
+      }
+      case "kurashiki": {
+        water2();
+        cut(c, "M10 53 L41 31 L73 48 L73 77 L10 86Z", "#ece4cd");
+        cut(c, "M62 48 L94 28 L125 44 L123 71 L62 79Z", "#e4ddc3");
+        cut(c, "M4 54 L38 27 L46 27 L72 45 L93 24 L100 24 L133 43 L126 48 L96 32 L70 54 L42 35 L12 59Z", "#4c5a5b");
+        cut(c, "M12 70 L123 57 L122 72 L12 86Z", "#52606a");
+        c.save();
+        const dado = new Path2D("M12 70 L123 57 L122 72 L12 86Z");
+        c.clip(dado);
+        for (let x = -8; x < 154; x += 15) {
+          pen(x, 57, x + 23, 83, "#e5deca", 2.2);
+          pen(x, 83, x + 29, 54, "#e5deca", 2.2);
+        }
+        c.restore();
+        for (const [x, y] of [[28, 54], [49, 51], [81, 47], [104, 44]]) {
+          rect(x, y, 9, 11, "#586267");
+          pen(x + 4, y, x + 4, y + 11, "#d4cfb8");
+        }
+        path(c, "M130 84 Q134 65 127 44 M128 46 Q116 28 104 37 M128 46 Q138 29 145 41", null, "#796449", 3.1);
+        for (const [x, y] of [[103, 36], [111, 34], [122, 36], [136, 35], [143, 39]]) path(c, "M" + x + " " + y + " q-6 9 -3 24 q-2 -8 3 -15", null, "#82985e", 2.8);
+        break;
+      }
+      case "kojima": {
+        ground("#aa9a7d");
+        path(c, "M8 32 Q66 42 141 19", null, "#77634c", 2.8);
+        for (const [x, y, w, h, color] of [[12, 33, 35, 52, "#324e65"], [56, 31, 30, 48, "#668794"], [96, 24, 35, 59, "#355c73"]]) {
+          c.save();
+          c.translate(x, y);
+          c.scale(w / 34, h / 54);
+          cut(c, "M1 1 L31 0 L32 15 L36 50 L23 54 L16 29 L13 53 L0 50 L3 21Z", color);
+          path(c, "M2 8 L31 6 M9 18 L12 46 M20 16 L27 45", null, "#90a5a0", 1.8);
+          path(c, "M6 10 L14 9 L13 17 L9 20 L5 17Z M21 9 L28 8 L29 15 L25 18 L21 15Z", null, "#d4aa70", 1.7);
+          path(c, "M1 47 L13 50 M22 51 L35 47", null, "#c3bca5", 2.5);
+          path(c, "M5 -3 L4 5 M27 -4 L27 4", null, "#b49b6a", 2.7);
+          c.restore();
         }
         break;
-      case "akiyoshi":
-        ground(green);
-        hill(12, 42, 117, 48, "#9d9f69");
-        for (let i = 0; i < 9; i++) {
-          const x = 19 + i * 13, y = 78 + i * 7 % 11;
-          shape("M" + x + " " + y + "l2 -11 l5 -4 l5 12 l-2 4Z", "#ded8b9", 0.8);
+      }
+      case "onomichi": {
+        water2();
+        cut(c, "M7 87 L15 67 L33 53 L52 45 L73 49 L94 61 L129 72 L142 80 L130 85 L74 74 L38 85Z", "#728968");
+        cut(c, "M55 84 Q72 76 100 76 L137 81 L122 86 L88 84 L71 89Z", "#c9bb98");
+        for (const x of [48, 70, 94, 117]) pen(x, 39, x - 2, 59, teal, 2.8);
+        cut(c, "M21 37 L118 23 L133 28 L129 33 L28 48 L18 45Z", "#e3dfc7");
+        path(c, "M21 36 L119 22 L132 25 M27 37 L27 42 M115 23 L115 29", null, "#677977", 1.4);
+        path(c, "M32 46 C10 47 12 55 33 55 C46 56 43 61 26 62 C14 63 14 68 28 69", null, "#5a6967", 4.6);
+        path(c, "M32 44 C10 47 13 52 32 53 C47 54 42 60 26 60 C13 62 15 65 28 66", null, "#ede6ce", 2.2);
+        break;
+      }
+      case "okonomimura": {
+        cut(c, "M7 78 L37 60 L137 65 L141 75 L118 93 L19 95 L7 89Z", "#535c5b");
+        cut(c, "M13 80 L38 66 L133 69 L116 87 L24 90Z", "#777c71");
+        cut(c, "M32 60 Q40 48 67 48 Q96 47 107 56 L105 69 Q89 83 50 79 Q32 76 29 69Z", "#d2aa64");
+        path(c, "M33 68 Q44 74 53 71 T73 72 T94 68 L104 62", null, "#8c9c63", 5);
+        for (const y of [65, 69, 73]) path(c, "M36 " + y + " q8 5 14 1 t14 1 t15 0 t16 -4", null, "#edcb80", 1.9);
+        cut(c, "M29 59 Q35 45 59 43 Q84 37 101 46 Q115 52 103 61 Q89 70 58 68 Q33 69 29 59Z", "#ad6641");
+        path(c, "M40 56 q5 -7 14 -6 t11 -1 t13 -1 t11 -1 M45 62 q5 -7 14 -6 t12 -1 t14 -2", null, "#e2bc83", 2.5);
+        for (const [x, y] of [[44, 52], [55, 46], [73, 44], [86, 49], [65, 59], [91, 56]]) pen(x, y, x + 3, y - 1, "#72834e", 2.6);
+        cut(c, "M16 66 L29 53 L49 58 L40 69 L25 70Z", "#c7cabc");
+        pen(19, 67, 8, 78, "#875e43", 4);
+        cut(c, "M23 51 L42 45 L52 53 L40 60 L23 58Z", "#b67c4e");
+        path(c, "M24 56 L40 58 L48 54", null, "#82945d", 3.5);
+        path(c, "M24 61 q3 -5 6 0 t6 0 t6 -1 M32 61 q-1 11 3 8 q2 -2 2 -7", null, "#edd38f", 2);
+        cut(c, "M101 65 L108 53 L123 55 L117 68Z", "#c2c6b8");
+        pen(116, 54, 131, 31, "#835e46", 5);
+        break;
+      }
+      case "itsukushima": {
+        water2();
+        for (const x of [94, 106, 117, 129]) pen(x, 67, x, 85, red, 2.7);
+        cut(c, "M85 65 L116 54 L139 57 L145 62 L110 66 L90 70Z", "#526563");
+        cut(c, "M86 76 L138 67 L138 73 L86 82Z", "#b36549");
+        for (const x of [36, 83]) {
+          pen(x, 35, x - 2, 86, "#ad4c37", 7);
+          pen(x - 4, 61, x - 14, 85, "#b85a3f", 4.6);
+          pen(x + 3, 60, x + 12, 81, "#b85a3f", 4);
+          pen(x - 12, 64, x + 11, 61, "#984d38", 3);
+        }
+        cut(c, "M9 24 Q50 34 105 19 L113 16 L108 25 Q59 40 13 33Z", "#425952");
+        cut(c, "M13 32 Q58 38 106 24 L105 29 Q64 44 16 37Z", "#c25c3e");
+        cut(c, "M20 47 L103 38 L102 45 L21 54Z", "#be5d41");
+        cut(c, "M55 36 L66 34 L65 45 L56 47Z", "#655c47");
+        path(c, "M22 88 L39 86 M73 90 L93 85 M105 83 L121 80", null, "#e8dfc3", 1.8);
+        break;
+      }
+      case "kintai": {
+        water2();
+        for (const x of [27, 57, 87, 117]) cut(c, "M" + (x - 4) + " 66 l8 -1 l4 17 l-5 6 l-12 -1Z", "#a49780");
+        for (const x of [27, 57, 87]) {
+          cut(c, "M" + x + " 69 q15 -38 30 0 v7 q-15 -27 -30 0Z", "#ad8057");
+          path(c, "M" + x + " 68 q15 -42 30 0", null, "#d5ad78", 2);
+          for (const [dx, dy] of [[5, 61], [10, 54], [16, 52], [22, 57]]) pen(x + dx, dy, x + dx - 2, dy + 5, "#73573e", 1.5);
+        }
+        for (const [x, dx] of [[4, 23], [117, 25]]) {
+          cut(c, "M" + x + " 67 q12 -10 " + dx + " -1 v5 q-12 -7 -" + dx + " 0Z", "#b78c60");
+          for (const off of [6, 17]) pen(x + off, 67, x + off, 83, wood, 2.4);
+        }
+        path(c, "M4 61 Q16 50 27 61 Q42 24 57 61 Q72 24 87 61 Q102 24 117 61 Q130 51 142 61", null, "#806244", 2.2);
+        for (const x of [27, 42, 57, 72, 87, 102, 117]) {
+          const top = [42, 72, 102].includes(x) ? 43 : 60;
+          pen(x, top, x, top + 6, wood, 1.6);
         }
         break;
-      case "karato":
-        shop(teal);
-        dot(78, 49, 17, 10, "#a5b3a3");
-        shape("M93 48 L104 40 L103 56Z", "#668783");
-        dot(68, 47, 2, 2, ink);
-        break;
-      case "mojiko":
-        water2();
-        rect(25, 59, 97, 28, paper);
-        rect(59, 36, 30, 48, "#cbbf94");
-        roof(73, 37, 38, 19, teal);
-        roof(40, 58, 42, 13, teal);
-        roof(105, 58, 41, 12, teal);
-        windows(31, 64, 7, 12);
-        dot(74, 45, 6, 6, paper);
-        pen(74, 45, 74, 41);
-        break;
-      case "nakasu":
-        ground(stone);
-        rect(28, 62, 85, 15, wood);
-        for (const x of [32, 106]) pen(x, 51, x, 90, wood, 4);
-        shape("M17 50 L30 28 L112 25 L130 47 L120 53 L22 56Z", red);
-        for (let j = 0; j < 5; j++) rect(30 + j * 17, 51, 13, 12, "#e3be8d");
-        dot(117, 62, 7, 11, gold);
-        for (let j = 0; j < 3; j++) {
-          rect(39 + j * 23, 80, 13, 4, teal);
-          pen(42 + j * 23, 84, 41 + j * 23, 91, teal, 2);
+      }
+      case "akiyoshi": {
+        cut(c, "M4 76 Q19 65 34 63 Q54 60 72 50 Q92 40 110 49 Q128 57 145 56 L141 76 L109 87 L56 95 L10 91Z", "#9fa46a");
+        cut(c, "M5 86 Q28 68 54 72 Q78 80 99 66 Q119 61 143 63 L142 84 L113 91 L62 98 L12 95Z", "#83905e");
+        path(c, "M42 86 Q56 70 72 75 Q79 84 97 76 Q78 89 57 87Z", "#687d55");
+        for (const [x, y, w, h] of [[13, 87, 15, 23], [35, 75, 10, 13], [52, 87, 12, 18], [79, 77, 9, 14], [97, 86, 16, 25], [122, 72, 12, 18], [131, 88, 10, 11]]) {
+          cut(c, "M" + x + " " + y + " l2 -" + h * 0.54 + " l" + w * 0.32 + " -" + h * 0.44 + " l" + w * 0.36 + " 3 l" + w * 0.17 + " " + h * 0.42 + " l4 " + h * 0.46 + " l-" + w * 0.62 + " 4Z", "#e1ddc6");
+          path(c, "M" + (x + w * 0.61) + " " + (y - h + 5) + " l1 " + h * 0.42 + " l4 " + h * 0.31, null, "#93998a", 1.7);
         }
         break;
-      case "kora":
-        ground(green);
-        hill(9, 26, 115, 65, green);
-        tree(25, 86, 0.45);
-        pen(87, 58, 86, 83, red, 4);
-        pen(104, 58, 106, 81, red, 4);
-        pen(81, 58, 111, 55, deep, 4);
-        break;
-      case "tosu":
-        ground(green);
-        shape("M9 63 L40 47 L111 46 L141 60 L119 87 L39 90Z", "#8faaa3");
-        shape("M27 64 L51 56 L100 55 L123 63 L103 76 L48 78Z", "#7d9a66");
-        for (const x of [24, 122]) {
-          pen(x, 70, x, 28, teal, 2);
-          rect(x - 7, 25, 14, 5, paper);
+      }
+      case "karato": {
+        water2();
+        cut(c, "M7 80 L112 66 L141 76 L127 89 L21 96Z", "#ab957c");
+        cut(c, "M12 54 L102 38 L136 52 L132 73 L13 87Z", "#a9b6a8");
+        cut(c, "M7 54 Q29 34 95 29 Q120 34 142 47 L134 54 L101 43 L16 62Z", "#59797a");
+        for (const x of [22, 45, 68, 91, 114]) {
+          pen(x, 56, x - 1, 77, "#536866", 2.6);
         }
-        pen(48, 77, 101, 75, paper, 1);
+        pen(84, 41, 84, 50, wood, 1.8);
+        cut(c, "M60 56 Q66 44 84 44 Q102 44 108 58 L121 51 L118 67 L107 63 Q99 78 78 76 Q63 77 56 67 L51 65 L55 61 L51 60Z", "#8a9990");
+        cut(c, "M56 63 Q75 65 83 58 Q94 60 106 61 Q103 73 83 75 Q66 77 57 68Z", "#eadbb7");
+        dot(68, 54, 3, 3, ink);
+        for (const [x, y] of [[77, 52], [86, 49], [94, 53]]) dot(x, y, 2.2, 1.5, "#5d7068");
+        path(c, "M79 63 l7 -6 l6 9Z", "#af8359");
         break;
-      case "mitarai":
-        waterfall(2);
-        tree(105, 85, 0.65);
-        break;
-      case "yoshinogari":
-        ground(green);
-        house2(42, 88, 53, wood, "#ac8b5d");
-        for (const x of [83, 106]) pen(x, 57, x, 90, wood, 5);
-        rect(78, 48, 33, 15, wood);
-        roof(94, 48, 48, 24, "#a5875c");
-        pen(77, 75, 111, 75, wood, 3);
-        break;
-      case "kumamotojo":
-        castle(4, "#515954", "#454f51");
-        break;
-      case "suizenji":
-        garden(true);
-        break;
-      case "yatsushiro":
+      }
+      case "mojiko": {
         water2();
-        shape("M13 70 L132 65 L120 84 L33 90Z", "#556e78");
-        rect(36, 56, 80, 13, paper);
-        rect(49, 44, 53, 13, paper);
-        rect(72, 31, 13, 13, red);
-        windows(42, 57, 7, 10);
-        dot(24, 85, 6, 6, "#4e5046");
+        cut(c, "M7 80 L119 65 L142 72 L135 84 L19 98Z", "#ad9c85");
+        cut(c, "M15 53 L108 41 L132 48 L131 73 L14 88Z", "#ad634d");
+        cut(c, "M21 53 L23 38 L44 34 L47 54 L47 82 L20 86Z M93 46 L94 30 L115 26 L122 45 L122 74 L93 78Z", "#b56c51");
+        cut(c, "M7 54 L28 36 L97 25 L125 41 L130 47 L112 45 L45 54 L16 60Z", "#586463");
+        cut(c, "M15 43 L26 27 L40 25 L51 36 L44 41Z M87 36 L99 19 L114 19 L127 29 L120 34Z", "#5f6862");
+        for (const [x, y] of [[24, 57], [36, 55], [54, 55], [71, 53], [97, 47], [110, 45]]) {
+          path(c, "M" + x + " " + (y + 16) + " v-11 q3 -7 9 -3 v13Z", "#445b60", "#dfceb0", 2);
+        }
+        path(c, "M14 80 L130 65 M21 50 L44 47 M95 42 L120 37", null, "#d6c4a4", 2);
         break;
-      case "izumi":
-        ground(green);
-        shape("M12 77 L119 68 L137 76 L138 87 L17 96Z", stone);
-        house2(82, 76, 64, paper, "#52645a");
-        for (let j = 0; j < 8; j++) dot(22 + j * 14, 74 - j % 3, 6, 5, green);
-        rect(62, 72, 18, 18, wood);
-        roof(71, 70, 32, 12, deep);
+      }
+      case "nakasu": {
+        cut(c, "M5 89 Q32 83 57 90 L112 80 L143 85 L135 94 L90 98 L37 97Z", "#758d8a");
+        path(c, "M12 92 l17 -2 M99 94 l28 -5 M109 86 l18 -3", null, "#dab276", 2.5);
+        for (const x of [35, 108]) pen(x, 41, x - 1, 91, wood, 3.4);
+        cut(c, "M19 44 L36 23 L105 20 L128 34 L126 41 L103 37 L32 51Z", "#a14d3b");
+        for (const [x, y, h, col] of [[32, 45, 15, "#405962"], [53, 42, 14, "#516d73"], [74, 39, 15, "#405962"], [95, 36, 13, "#516d73"]]) {
+          cut(c, "M" + x + " " + y + " l17 -2 l-1 " + h + " q-5 4 -13 2Z", col);
+          pen(x + 2, y + 3, x + 14, y + 1, "#bd9d6c", 1.3);
+        }
+        pen(23, 43, 23, 49, wood, 1.8);
+        cut(c, "M15 48 Q22 43 30 48 Q35 56 31 68 Q24 76 16 69 Q10 61 15 48Z", "#d97643");
+        path(c, "M15 53 Q22 57 31 52 M14 64 Q22 68 32 63", null, "#f1c67e", 2);
+        cut(c, "M50 68 L55 58 L59 54 L66 56 L71 65 L80 68 L76 72 L64 66 L59 74Z", "#64766b");
+        dot(62, 53, 4.4, 5, "#b28b66");
+        pen(57, 51, 66, 50, paper, 2.8);
+        cut(c, "M25 71 L103 60 L119 65 L104 73 L29 81Z", "#c39a6a");
+        for (const x of [36, 102]) pen(x, 76, x - 1, 90, wood, 2.6);
+        cut(c, "M65 66 Q72 68 78 63 Q76 71 69 71Z M85 64 Q92 66 99 60 Q96 68 89 69Z", "#e7dcc1");
+        for (const x of [45, 93]) {
+          cut(c, "M" + x + " 82 l12 -2 l4 3 l-14 4Z", "#b4764c");
+          pen(x + 2, 85, x, 94, wood, 2);
+          pen(x + 11, 82, x + 13, 91, wood, 2);
+        }
+        dot(92, 68, 4.8, 5, "#544b42");
+        cut(c, "M86 72 Q93 69 99 73 L103 82 L99 86 L94 79 L84 80 L80 77Z", "#657a83");
         break;
-      case "sakurajima":
+      }
+      case "kora": {
+        cut(c, "M8 68 Q24 63 39 49 L51 51 L69 39 L83 45 L101 39 L117 45 L135 43 L142 51 L137 61 L63 68Z", "#8c9e8e");
+        cut(c, "M8 70 Q30 56 58 60 L83 53 L102 55 L120 51 L143 56 L141 82 L111 87 L59 82 L22 89Z", "#99a284");
+        cut(c, "M20 71 L56 62 L75 62 L55 71 L40 76Z M66 70 L90 60 L110 62 L89 72Z M94 72 L118 64 L133 66 L115 77Z", "#b7ad74");
+        path(c, "M140 55 Q112 55 109 61 Q106 65 96 67 L78 68 Q64 70 62 74 Q62 77 48 79", null, "#7d9e9f", 3.2);
+        cut(c, "M6 87 L28 70 L48 72 L62 83 L98 89 L135 84 L138 90 L105 97 L42 98Z", "#718464");
+        cut(c, "M9 92 L37 80 L76 83 L59 89 L42 90 L35 96Z", "#ad9e83");
+        path(c, "M18 90 L43 82 L65 84 M24 93 L47 86 L61 87", null, "#e4cfaa", 2);
+        path(c, "M24 83 L24 68 L74 72 L74 83 M46 71 L46 79", null, "#735f48", 2.8);
+        break;
+      }
+      case "tosu": {
+        cut(c, "M4 86 L45 61 L120 55 L145 73 L112 90 L26 97Z", "#9ba386");
+        cut(c, "M8 66 L38 45 L113 41 L141 58 L116 82 L34 88Z", "#759695");
+        cut(c, "M23 65 L45 52 L107 47 L126 59 L106 73 L43 79Z", "#81a670");
+        path(c, "M33 65 L49 55 L102 51 L117 60 L102 69 L48 75Z M74 53 L75 72", null, "#e4e1c0", 1.4);
+        cut(c, "M7 61 L35 40 L118 34 L133 43 L48 52 L20 69Z", "#c6d3c0");
+        cut(c, "M17 73 L43 81 L113 72 L139 56 L136 65 L118 84 L39 92 L18 86Z", "#5f999f");
+        for (const [x, y] of [[41, 81], [62, 78], [85, 76]]) {
+          cut(c, "M" + x + " " + y + " l13 -1 l-1 7 l-11 2Z", "#65b1be");
+          pen(x + 1, y + 5, x + 11, y + 3, "#c27892", 2.8);
+        }
+        for (const [x, y] of [[19, 50], [124, 35]]) {
+          pen(x, y + 14, x, y - 13, "#697e76", 2.4);
+          cut(c, "M" + (x - 6) + " " + (y - 15) + " l15 -2 l1 5 l-16 2Z", paper);
+        }
+        break;
+      }
+      case "mitarai": {
+        cut(c, "M7 85 L19 66 L28 61 L34 41 L50 36 L57 20 L73 23 L77 47 L64 71 L61 84Z", "#526e53");
+        cut(c, "M72 27 L86 23 L95 33 L109 35 L112 49 L135 59 L141 77 L125 85 L96 67 L84 45Z", "#647b60");
+        cut(c, "M56 57 L83 47 L92 54 L84 66 L68 68 L60 80 L42 84Z", "#8c8a74");
+        cut(c, "M71 29 L82 28 Q83 47 89 49 L82 56 L73 55 L66 67 L57 72 L57 82 L48 84 L50 68 L62 59 L67 51 L75 48Z", "#dfebdb");
+        cut(c, "M9 89 Q26 80 44 82 Q57 84 66 78 Q85 76 101 81 L125 81 L138 86 Q117 92 82 91 L47 98 L19 95Z", "#709a92");
+        path(c, "M40 85 q14 7 27 -1 M48 91 q18 1 30 -4 M73 33 q0 8 3 13", null, "#d0dfc9", 1.9);
+        cut(c, "M94 76 L109 70 L120 74 L114 80 L101 83Z", "#787c6e");
+        break;
+      }
+      case "yoshinogari": {
+        cut(c, "M5 90 Q30 73 67 76 L112 67 L142 78 L130 91 L73 96 L20 98Z", "#9da06c");
+        path(c, "M8 91 Q36 78 60 84 Q87 88 125 76", null, "#7b7652", 4);
+        for (const x of [30, 48]) pen(x, 65, x - 1, 86, wood, 3.6);
+        cut(c, "M22 56 L51 51 L58 56 L54 70 L23 74Z", "#a17a4d");
+        cut(c, "M11 58 L26 40 L43 31 L65 53 L57 59 L20 64Z", "#b29866");
+        for (const x of [83, 106, 118]) pen(x, 47, x - 2, 83, "#7e603f", 4);
+        cut(c, "M76 46 L113 40 L126 45 L120 55 L80 61Z", "#b28a5d");
+        for (const x of [80, 92, 105, 117]) pen(x, 41, x, 52, wood, 2.5);
+        cut(c, "M67 41 L87 20 L99 12 L128 33 L135 35 L127 42 L82 48Z", "#9b8157");
+        path(c, "M83 58 L99 56 L82 87 M85 64 L94 62 M82 72 L89 70 M79 80 L85 78", null, "#c49e6d", 2.5);
+        for (const x of [9, 17, 25, 33, 108, 116, 124, 132]) cut(c, "M" + x + " 89 l0 -11 l2 -5 l3 3 l-1 13Z", "#8b704f");
+        break;
+      }
+      case "kumamotojo": {
+        cut(c, "M5 94 Q28 87 39 70 Q45 61 46 51 L103 47 Q103 71 128 82 L142 87 L130 93 L30 101Z", "#9e9784");
+        path(c, "M20 92 Q39 85 48 65 M43 93 Q56 78 59 54 M76 89 L76 73 M102 78 L97 62 M31 85 L52 84 M49 73 L67 72 M71 80 L93 77 M105 83 L122 82", null, "#766f61", 1.8);
+        cut(c, "M44 44 L83 40 L84 61 L44 68Z", "#4b4f4c");
+        for (const [x, y, w, h] of [[63, 51, 69, 13], [63, 38, 55, 13], [63, 25, 42, 14]]) {
+          cut(c, "M" + (x - w * 0.35) + " " + (y - 5) + " l" + w * 0.7 + " -2 v14 l-" + w * 0.7 + " 3Z", "#504c45");
+          roof(x, y - 6, w, h, "#474e51");
+          path(c, "M" + (x - w * 0.47) + " " + (y - 2) + " q" + w * 0.37 + " 5 " + w * 0.91 + " -2", null, "#dfdbcb", 2.1);
+          for (const dx of [-7, 2, 10]) pen(x + dx, y + 1, x + dx, y + 6, paper, 1.6);
+        }
+        cut(c, "M89 52 L109 48 L116 52 L114 65 L88 70Z", "#514c43");
+        roof(101, 50, 40, 13, "#424b4e");
+        cut(c, "M87 51 L99 38 L111 48 L106 51 L100 45 L94 53Z", "#dcd7c3");
+        path(c, "M48 48 L58 38 L69 46 M46 61 L60 51 L72 58", null, "#e1d9bf", 2.8);
+        break;
+      }
+      case "suizenji": {
+        cut(c, "M5 84 Q31 70 59 75 Q85 69 111 72 L141 78 L142 85 Q123 93 93 90 L64 99 L16 94Z", "#6f9e99");
+        cut(c, "M24 77 Q45 74 62 50 Q71 40 76 32 Q80 28 85 34 Q97 51 106 60 Q118 71 130 73 Q104 81 72 78Z", "#8e9e5f");
+        path(c, "M30 75 Q58 68 77 34 Q78 54 63 72Z", "#aab175");
+        cut(c, "M48 80 Q72 82 107 77 Q98 83 88 88 L79 93 L71 88Z", "#779587");
+        path(c, "M63 84 L87 82 M75 89 L85 88 M99 86 L116 84", null, "#c6d4b4", 1.7);
+        cut(c, "M6 83 L20 76 L31 76 L40 81 L28 86 L12 90Z", "#a4a07a");
+        tree(21, 79, 0.53);
+        for (const [x, y] of [[37, 89], [49, 86], [58, 83]]) dot(x, y, 4.5, 1.8, "#b8b39b");
+        break;
+      }
+      case "yatsushiro": {
         water2();
-        hill(12, 22, 125, 65, "#8b8278");
-        shape("M31 76 L59 51 L71 44 L80 31 L91 44 L75 52 L64 66Z", "#b09a85");
-        shape("M8 90 L25 80 L40 84 L56 75 L75 85 L99 83 L127 88 L137 95Z", "#686d65");
+        cut(c, "M67 59 L139 52 L131 68 L80 73Z", "#657d83");
+        cut(c, "M77 47 L124 42 L133 51 L74 59Z", "#eae2c8");
+        cut(c, "M90 40 L113 37 L119 44 L87 47Z", "#d9d8c1");
+        for (const x of [84, 94, 104, 114]) pen(x, 49, x + 4, 48, teal, 2);
+        cut(c, "M5 88 Q23 74 62 77 L100 67 L140 75 L135 87 L81 94 L27 98Z", "#91a078");
+        for (const [x, y, k, wave] of [[85, 83, 0.53, false], [46, 88, 0.96, true]]) {
+          c.save();
+          c.translate(x, y);
+          c.scale(k, k);
+          cut(c, "M-16 0 Q-17 -13 -13 -22 Q-20 -27 -17 -37 Q-14 -50 1 -50 Q18 -50 21 -38 Q23 -26 14 -21 Q21 -7 18 0Z", "#373d3c");
+          dot(-13, -47, 6, 6, "#363c3a");
+          dot(13, -48, 6, 6, "#363c3a");
+          oval(c, -8, -34, 2.5, 3.7, paper);
+          oval(c, 8, -34, 2.5, 3.7, paper);
+          oval(c, 1, -26, 6, 4.2, paper);
+          oval(c, -13, -27, 4.2, 4, "#c75d46");
+          oval(c, 14, -28, 4.2, 4, "#c75d46");
+          oval(c, 1, -28, 2.3, 1.6, ink);
+          if (wave) cut(c, "M14 -18 Q20 -20 21 -29 Q22 -35 27 -34 Q33 -30 28 -20 Q24 -9 16 -7Z", "#383e3c");
+          c.restore();
+        }
         break;
-      case "tenmonkan":
-        arcade("\u5929\u6587\u9928", teal);
-        rect(45, 68, 59, 19, "#c19e54");
-        windows(50, 69, 5, 9);
-        dot(57, 89, 4, 4, ink);
-        dot(92, 89, 4, 4, ink);
+      }
+      case "izumi": {
+        cut(c, "M3 91 L59 70 L139 67 L145 78 L77 96 L18 99Z", "#baa88a");
+        cut(c, "M8 72 L50 64 L49 83 L8 94Z M89 64 L137 58 L138 76 L90 85Z", "#8e9080");
+        for (const [x, y] of [[15, 80], [24, 77], [34, 72], [43, 73], [19, 86], [31, 80], [96, 74], [107, 68], [121, 67], [130, 65], [115, 75], [127, 72]]) dot(x, y, 5.5, 3.3, "#b5af99");
+        cut(c, "M6 73 L8 61 Q16 53 27 58 Q40 48 51 53 L51 65Z M87 64 L89 52 Q97 45 109 49 Q128 40 139 46 L140 59Z", "#64805b");
+        for (const x of [50, 83]) {
+          cut(c, "M" + x + " 42 l8 -1 l-1 39 l-7 3Z", "#76583d");
+        }
+        cut(c, "M42 49 Q57 44 59 31 L80 27 Q87 39 99 40 L95 46 L49 54Z", "#4b5b54");
+        path(c, "M52 48 L88 41 M53 54 L87 48", null, "#a88760", 2.4);
+        cut(c, "M34 97 L55 82 L75 76 L86 77 L66 87 L52 97Z", "#d6bd91");
         break;
+      }
+      case "sakurajima": {
+        cut(c, "M4 69 Q18 64 33 56 L44 45 L53 41 L60 30 L66 31 L72 24 L79 29 L84 38 L91 40 L98 36 L103 39 L110 35 L116 42 L122 47 L137 57 L145 64 L138 70 L99 70 L65 73 L20 76Z", "#818a88");
+        path(c, "M16 68 L44 53 L59 35 L69 33 L62 45 L68 43 L56 57 L43 62Z M77 30 L86 44 L95 48 L89 51 L77 40Z", "#a8a397");
+        path(c, "M67 39 L56 58 L32 69 M75 34 L69 56 L63 65 M105 42 L95 56 L89 64 M118 48 L126 60", null, "#646d6d", 2.3);
+        cut(c, "M4 80 Q29 69 62 72 L85 73 Q65 79 42 83 L17 92 L5 89Z", "#77a09e");
+        cut(c, "M5 94 L19 81 L35 78 L47 71 L61 72 L70 66 L81 71 L94 65 L113 66 L123 61 L140 66 L145 83 L132 91 L90 96 L57 94 L32 100Z", "#515857");
+        cut(c, "M17 85 L27 76 L39 75 L45 70 L59 72 L54 78 L40 80 L33 87Z M94 71 L108 64 L117 65 L126 59 L136 62 L142 70 L126 74Z", "#787972");
+        cut(c, "M49 98 L70 88 L101 81 L109 77 L92 76 L75 78 L67 76 L83 70 L96 69 L84 73 L102 72 L119 75 L121 80 L103 87 L80 93 L67 99Z", "#d4b88b");
+        path(c, "M9 94 L21 87 L28 88 M35 92 L46 84 L53 85 M122 89 L129 82 L138 81 M64 81 L70 79", null, "#929188", 2.1);
+        for (const [x, y] of [[76, 90], [91, 85], [109, 81]]) pen(x, y, x - 1, y - 6, "#645d4e", 1.7);
+        path(c, "M7 86 Q17 82 25 81 M10 90 L19 87", null, "#e1e5d0", 2);
+        break;
+      }
+      case "tenmonkan": {
+        cut(c, "M5 87 L72 61 L140 63 L145 80 L98 94 L22 98Z", "#ad9f87");
+        for (const [x, y, w] of [[67, 51, 49], [47, 44, 65], [25, 37, 90]]) {
+          path(c, "M" + x + " 78 v-" + (78 - y) + " q" + w * 0.5 + " -26 " + w + " -7 v41", null, "#718d86", 3.3);
+        }
+        cut(c, "M12 79 L12 42 Q22 22 48 21 L115 17 L135 29 L138 63 L126 66 L124 38 L114 30 L45 34 Q31 35 25 47 L24 80Z", "#708e88");
+        path(c, "M20 45 Q27 28 48 28 L113 23", null, "#e1d7b9", 2.2);
+        path(c, "M3 91 L138 73 M14 98 L146 81", null, "#726d65", 1.9);
+        path(c, "M4 54 L139 38", null, "#655f54", 1.4);
+        path(c, "M62 62 L69 53 L78 47 L85 52 L75 62 M77 47 L84 45", null, "#4b5656", 1.9);
+        cut(c, "M37 63 L99 55 L108 59 L108 77 L42 87 L34 82 L34 68Z", "#c3a461");
+        cut(c, "M34 76 L108 66 L108 78 L42 88 L34 83Z", "#56816a");
+        for (const x of [39, 51, 63, 75, 87, 98]) {
+          const y = 66 - (x - 39) * 0.13;
+          cut(c, "M" + x + " " + y + " l7 -1 v8 l-7 1Z", "#91a7a4");
+        }
+        path(c, "M34 76 L105 66", null, "#e9cc80", 1.8);
+        dot(49, 86, 4, 2.5, ink);
+        dot(96, 79, 4, 2.5, ink);
+        break;
+      }
     }
   }
+  var printMotion = {
+    nakasu(c, t) {
+      for (const [x, y, phase] of [[70, 65, 0], [90, 63, 1.7]]) {
+        const cycle = t * 0.73 + phase, flow = cycle - Math.floor(cycle), lift = flow * 11, sway = Math.sin(t * 2.2 + phase) * 2.2;
+        c.save();
+        c.globalAlpha = 0.68 * Math.sin(Math.PI * flow);
+        path(c, "M" + x + " " + (y - lift) + " q-5 -4 " + sway + " -8 q3 -4 0 -6", null, "#f5e6bd", 2.3);
+        c.restore();
+      }
+    },
+    ukai(c, t) {
+      const tip = 2.5 * Math.sin(t * 7) + 1.2 * Math.sin(t * 13);
+      path(c, "M104 36 Q100 31 107 26 L" + (109 + tip) + " 19 Q110 28 114 28 L116 24 Q120 32 113 37Z", "#edb85e");
+    }
+  };
   function airplane(c, heading) {
+    const outline = "M54 0 L-46 -29 L-31 -1 L-43 27Z";
+    c.save();
+    c.translate(4, 10);
+    c.rotate(heading);
+    path(c, outline, "rgba(59,67,64,.32)");
+    c.restore();
     c.save();
     c.rotate(heading);
-    c.save();
-    c.translate(3, 8);
-    path(c, "M-42 -4 L-6 -5 L-19 -32 L-11 -36 L10 -6 L38 -5 Q53 0 38 5 L10 6 L-12 35 L-20 32 L-7 5 L-42 4Z", "#4a596654");
-    c.restore();
-    path(c, "M-43 -4 L-13 -5 L-25 -32 L-17 -35 L10 -6 L38 -5 Q55 0 38 5 L10 6 L-17 35 L-25 32 L-13 5 L-43 4 L-51 16 L-55 15 L-51 0 L-55 -14 L-51 -16Z", "#eee4c6", ink, 1.8);
-    path(c, "M21 -4 L31 -3 L34 0 L31 3 L21 4 L25 0Z", "#486e7a");
-    path(c, "M-42 -3 L-28 -2 L-28 2 L-42 3Z", "#ad553f");
-    for (const sign of [-1, 1]) oval(c, -16, sign * 23, 3.8, 3.8, "#b9624a");
+    path(c, outline, "#e7dbb7", ink, 1.8);
+    path(c, "M54 0 L-46 -29 L-19 -6Z", "#f7eed7", "#827762", 1);
+    path(c, "M54 0 L-19 -6 L-31 -1 L-22 6Z", "#baa88b", "#837561", 1);
+    path(c, "M54 0 L-22 6 L-43 27Z", "#e9d8b3", "#9b876b", 1);
+    path(c, "M-35 -21 L-19 -9 L29 -2", null, "#fef4d8", 1.4);
     c.restore();
   }
   function vehicle(c, boat, time, heading) {
@@ -4261,18 +4613,16 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
       period: 2.4 + 2.8 * n(6),
       froth: 0.19 + 0.81 * n(7),
       split: n(8),
-      echo: n(9)
+      echo: n(9),
+      variant: i % 8
     };
   });
-  function drawWavelet(g, v, cell, water2, wx, wy, time) {
-    const clock = time / cell.period + cell.phase, p = clock - Math.floor(clock), s = waveletMotion(p);
-    const len = Math.min(94, Math.max(13, cell.length * v.scale * 1.15)), h = Math.min(6.8, Math.max(1.8, cell.rise * v.scale * 1.1));
+  function inkWavelet(g, cell, p) {
+    const s = waveletMotion(p), len = 64, h = 5, water2 = 1;
     const life = smooth(0, 0.16, p) * (1 - smooth(0.72, 1, p)), amplitude = h * s.shoulder;
     const phase = cell.split * 6.28, travel = (0.5 - p) * len * 0.31;
     const y = (u) => len * 0.063 * Math.sin(Math.PI * u) * Math.sin(phase + 2.6 * u);
     g.save();
-    g.translate(...v.screen(wx, wy));
-    g.rotate(-0.32 + cell.angle * 0.82);
     function ridge2(from, to, offset, height) {
       for (let i = 0; i <= 7; i++) {
         const u = mix(from, to, i / 7), x = (u - 0.5) * len, yy = y(u) + offset - height * Math.sin(Math.PI * u);
@@ -4280,60 +4630,81 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
         else g.lineTo(x, yy);
       }
     }
+    const shoulder = (u) => y(u) + travel - amplitude * Math.sin(Math.PI * u);
+    const roll = smooth(0.22, 0.59, p), toe = 0.48 + 0.24 * roll;
+    const lipY = travel + y(toe) - h * s.lipLift;
     if (life > 0.01) {
-      const back = Math.min(len * 0.115, 2.4 + amplitude * 0.84);
-      g.globalAlpha = life * water2;
       g.beginPath();
       ridge2(0, 1, travel, amplitude);
-      g.quadraticCurveTo(len * 0.22, travel + back, -len * 0.03, travel + back * 0.92);
-      g.quadraticCurveTo(-len * 0.3, travel + back * 0.6, -len * 0.5, travel);
-      g.fillStyle = "#49788a";
-      g.globalAlpha *= 0.22;
+      g.quadraticCurveTo(len * 0.18, travel + h * 0.65, -len * 0.14, travel + h * 0.38);
+      g.quadraticCurveTo(-len * 0.42, travel + h * 0.22, -len * 0.5, travel);
+      g.fillStyle = "#346c81";
+      g.globalAlpha = life * water2 * (0.18 + 0.19 * s.shoulder);
       g.fill();
       g.beginPath();
-      ridge2(0.04, 0.94, travel + 1.12, amplitude * 0.96);
-      g.strokeStyle = "#bed3c9";
-      g.lineWidth = 1.05;
+      ridge2(0.07, 0.87, travel + 0.5, amplitude * 0.91);
+      g.strokeStyle = "#b6d0c5";
+      g.lineWidth = 0.9;
       g.stroke();
-      g.globalAlpha = life * 0.24;
-      g.beginPath();
-      ridge2(0.13, 0.8, travel + back * 0.52, amplitude * 0.39);
-      g.strokeStyle = "#396d80";
-      g.lineWidth = 1.1;
-      g.stroke();
-      const froth = smooth(0.16, 0.34, p) * (1 - smooth(0.51, 0.67, p));
+      const froth = smooth(0.16, 0.36, p) * (1 - smooth(0.54, 0.68, p));
       if (froth > 0) {
-        const fore = 0.24 + 0.21 * p, tip = travel - (0.8 - s.lipLift) * h * 0.76;
+        const root = -len * 0.18, tip = (toe - 0.5) * len;
         g.beginPath();
-        ridge2(fore, 0.83, tip, h * s.lipLift);
-        g.strokeStyle = "#f4efdc";
-        g.lineWidth = (0.95 + h * 0.17) * (0.7 + 0.5 * cell.froth);
-        g.globalAlpha = froth * (0.48 + 0.52 * cell.froth);
-        g.stroke();
-        if (cell.froth > 0.63 && p > 0.34) {
-          const t = clamp((p - 0.34) / 0.3), u = 0.65 + 0.07 * t;
-          g.beginPath();
-          g.ellipse((u - 0.5) * len, y(u) + tip - h * (1 - t * t) - 1, 0.8, 0.68, 0, 0, 2 * Math.PI);
-          g.fillStyle = "#f3edda";
-          g.fill();
-        }
+        g.moveTo(root, shoulder(0.32));
+        g.bezierCurveTo(-len * 0.03, shoulder(0.48) - 0.9, tip - h * 0.45, lipY - h * 0.47, tip, lipY);
+        g.quadraticCurveTo(tip - h * 0.42, lipY - 0.08 * h, tip - h * 0.65, lipY + 0.24 * h);
+        g.bezierCurveTo(tip - h * 0.52, lipY - 0.35 * h, -len * 0.04, shoulder(0.46) + 0.65, root, shoulder(0.32));
+        g.globalAlpha = water2 * froth * (0.55 + 0.37 * cell.froth);
+        g.fillStyle = "#f7f2d9";
+        g.fill();
       }
     }
-    if (s.wash > 0) {
-      const hit = (0.5 - 0.63) * len * 0.31 - h * 0.76;
-      const front = hit - (s.washX - (0.57 + 0.105 * 0.63 + 0.105)) * len * 0.58;
-      g.globalAlpha = s.wash * (0.52 + 0.35 * cell.froth);
-      g.strokeStyle = "#eaf0d8";
-      g.lineWidth = 1.2 - 0.5 * s.wake;
-      g.beginPath();
-      ridge2(0.18 - 0.07 * s.wake, 0.39, front, 0);
-      ridge2(0.43, 0.69 + 0.08 * s.wake, front - 0.6, 0);
-      g.stroke();
-      g.globalAlpha *= 0.52;
-      g.beginPath();
-      ridge2(0.35, 0.63, front + 1.4 + 2.7 * s.wake, 0);
-      g.stroke();
+    if (p >= 0.59) {
+      const wake = clamp((p - 0.63) / 0.37), foam2 = smooth(0.59, 0.665, p) * (1 - smooth(0.7, 1, p));
+      const hitU = 0.72, front = (0.5 - 0.63) * len * 0.31 + y(hitU) - wake * len * 0.13;
+      const centre = (hitU - 0.5) * len + len * 0.045 * wake;
+      for (let j = 0; j < 5; j++) {
+        const spread = (j - 2) * (0.7 + len * 0.063 * wake), breath = j % 2 ? 1 : -1;
+        const x = centre + spread, yy = front + breath * (0.3 + j % 3 * wake * 0.8);
+        const r = (0.8 + cell.froth) * (1 + 0.65 * wake) * (1 - 0.47 * wake);
+        g.globalAlpha = water2 * foam2 * (0.81 - 0.08 * Math.abs(j - 2));
+        g.strokeStyle = j % 3 ? "#e7edda" : "#c3dbce";
+        g.lineWidth = 1 - 0.55 * wake;
+        g.beginPath();
+        g.moveTo(x - r, yy);
+        g.quadraticCurveTo(x, yy - r * 0.8, x + r, yy + 0.1);
+        g.stroke();
+      }
     }
+    g.restore();
+  }
+  var windFrames = 48;
+  var windSheets = [];
+  function windSheet(kind) {
+    if (windSheets[kind]) return windSheets[kind];
+    const sheet = typeof OffscreenCanvas === "function" ? new OffscreenCanvas(960, 192) : surface(960, 192);
+    const brush = sheet.getContext("2d", { willReadFrequently: true });
+    brush.lineCap = "round";
+    for (let frame2 = 0; frame2 < windFrames; frame2++) {
+      brush.save();
+      brush.translate(frame2 % 12 * 80 + 40, Math.floor(frame2 / 12) * 48 + 24);
+      inkWavelet(brush, wavelets[kind], (frame2 + 0.5) / windFrames);
+      brush.restore();
+    }
+    const image = sheet.transferToImageBitmap?.() ?? sheet;
+    image.windPrint = true;
+    windSheets[kind] = image;
+    return image;
+  }
+  function drawWavelet(g, v, cell, water2, wx, wy, time) {
+    const t = time / cell.period + cell.phase, frame2 = Math.floor((t - Math.floor(t)) * windFrames);
+    const sx = frame2 % 12 * 80, sy = Math.floor(frame2 / 12) * 48;
+    const len = Math.min(94, Math.max(13, cell.length * v.scale * 1.15)), h = Math.min(6.8, Math.max(1.8, cell.rise * v.scale * 1.1));
+    g.save();
+    g.translate(...v.screen(wx, wy));
+    g.rotate(-0.32 + cell.angle * 0.82);
+    g.globalAlpha = water2;
+    g.drawImage(windSheet(cell.variant), sx, sy, 80, 48, -len * 0.625, -h * 4.8, len * 1.25, h * 9.6);
     g.restore();
   }
   function paintWindSea(g, v, waterAt, time) {
@@ -4374,9 +4745,9 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
     [-82, -193, -40, -224, 0, -220],
     [22, -220, 47, -211, 58, -190],
     [64, -171, 91, -168, 101, -137],
-    [83, -147, 72, -122, 48, -143],
-    [13, -170, 0, -119, 14, -85],
-    [37, -31, 91, -4, 132, 0]
+    [82, -150, 71, -121, 46, -142],
+    [8, -169, -13, -119, 5, -85],
+    [26, -34, 87, -4, 132, 0]
   ];
   var plunge = [
     [-164, -65],
@@ -4454,7 +4825,9 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
     for (let j = 0; j < 8; j++) for (let i = 0; i < 12; i++) {
       const left = v.w * (0.2 + i * 0.052), top = v.h * (0.38 + j * 0.067);
       const [x, y] = v.gridAt(left, top);
-      if (waterAt(x, y) < 0.36) continue;
+      const angle = 40 * Math.PI / 180, east2 = -Math.cos(angle) * x - Math.sin(angle) * y, north = -Math.sin(angle) * x + Math.cos(angle) * y;
+      const lon = 139.36 + east2 / 90.7, lat = 35.42 + north / 111.1;
+      if (lon < 139.07 || lon > 139.59 || lat < 35.035 || lat > 35.325 || waterAt(x, y) < 0.36) continue;
       let clear = 0;
       for (const [px, py] of probes) {
         const sx = left + px * unit, sy = top + py * unit;
@@ -4737,6 +5110,31 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
       g.restore();
     }
     g.restore();
+    const fingers = smooth(1.38, 1.99, age) * (1 - smooth(2.65, 3.55, age));
+    if (fingers > 0) {
+      g.save();
+      g.translate(tx, ty);
+      g.scale(fingers, fingers);
+      g.fillStyle = "#f3efd9";
+      g.strokeStyle = "#476981";
+      g.lineWidth = 0.85;
+      for (const [x, y, k] of [[-34, -37, 0.78], [-20, -27, 0.95], [-7, -17, 1.08], [1, -5, 0.79], [-29, -3, 0.64]]) {
+        g.save();
+        g.translate(x, y);
+        g.scale(k, k);
+        g.beginPath();
+        g.moveTo(-7, -6);
+        g.bezierCurveTo(1, -11, 9, -5, 11, 2);
+        g.bezierCurveTo(15, 4, 16, 10, 12, 16);
+        g.bezierCurveTo(12, 10, 8, 8, 6, 9);
+        g.bezierCurveTo(6, 5, 3, 2, -1, 2);
+        g.quadraticCurveTo(1, -1, -7, -6);
+        g.fill();
+        g.stroke();
+        g.restore();
+      }
+      g.restore();
+    }
   }
   var threads = Array.from({ length: 39 }, (_, i) => ({
     along: noise(4 * i + 13),
@@ -4762,9 +5160,9 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
       for (let i = 0; i < 26; i++) {
         const t = threads[i], phase = (t.along + dt * (0.46 + 0.27 * t.length)) % 1;
         const x = front - 15 - 36 * t.lag + (t.across + 0.45) * 16 + phase * 10;
-        const cross2 = Math.sin(Math.PI * phase), radius = (2.6 + 5.7 * t.length) * (0.42 + 0.58 * cross2);
-        const y = 1.4 - cross2 * (4 + 11 * t.lag) + t.across * 3;
-        g.globalAlpha = churn * cross2 * (0.58 + 0.36 * t.length);
+        const cross = Math.sin(Math.PI * phase), radius = (2.6 + 5.7 * t.length) * (0.42 + 0.58 * cross);
+        const y = 1.4 - cross * (4 + 11 * t.lag) + t.across * 3;
+        g.globalAlpha = churn * cross * (0.58 + 0.36 * t.length);
         g.fillStyle = i % 4 ? "#e6e8d5" : "#aec8c2";
         g.beginPath();
         g.moveTo(x - radius * 1.8, y + radius * 0.4);
@@ -4797,7 +5195,7 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
   }
   var swells = [
     { start: -2.1, crest: 0.9, release: 1.93, hit: 3.04, end: 5.95, x: 161, y: -23, h: 63, w: 126 },
-    { start: -1.12, crest: 2.04, release: 2.84, hit: 4.3, end: 7.7, x: -20, y: 38, h: 99, w: 146 }
+    { start: -1.12, crest: 2.04, release: 2.84, hit: 4.3, end: 7.7, x: -52, y: 37, h: 99, w: 175 }
   ];
   function ensembleAt(time) {
     if (time < firstBreak + swells[0].start) return null;
@@ -4826,6 +5224,7 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
     const { h, w, tipX, tipY } = p;
     g.save();
     g.translate(p.x, p.y);
+    g.transform(1, index ? -0.115 : 0.045, 0, 1, 0, 0);
     g.globalAlpha = p.alpha;
     if (h > 1) {
       g.save();
@@ -4835,17 +5234,17 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
       g.bezierCurveTo(-w * 0.63, -h * 0.05, -w * 0.26, -h * 0.48, -8, -h * 0.93);
       g.quadraticCurveTo(0, -h * 1.07, 8, -h * 0.96);
       g.bezierCurveTo(23, -h * 0.86, tipX - 7, tipY - 3, tipX, tipY);
-      g.bezierCurveTo(tipX + 15, tipY * 0.67, w * 0.64, -h * 0.05, w * 1.18, 3);
-      g.bezierCurveTo(w * 0.45, 13, -w * 0.55, 11, -w, 1);
+      g.bezierCurveTo(tipX + 18, tipY * 0.64, w * 0.55, h * 0.1, w * (index ? 1.48 : 1.15), 3);
+      g.bezierCurveTo(w * 0.48, index ? 24 : 12, -w * 0.62, 12, -w, 1);
       g.closePath();
       g.clip();
       const tone = g.createLinearGradient(0, -h, 0, 12);
       tone.addColorStop(0, index ? "#e9e7cd" : "#c6dbd3");
       tone.addColorStop(0.39, index ? "#d9dfca" : "#91b6b5");
-      tone.addColorStop(0.7, index ? "#729ca9" : "#578c9a");
+      tone.addColorStop(0.7, index ? "#698c9b" : "#578c9a");
       tone.addColorStop(1, "#68939b00");
       g.fillStyle = tone;
-      g.fillRect(-w, -h - 3, 2.3 * w, h + 18);
+      g.fillRect(-w, -h - 3, 2.5 * w, h + 30);
       for (let j = 0; j < 10; j++) {
         const u = j / 9, n = noise(41 + j), x0 = -w * 0.68 + j * w * 0.125 + 9 * n, y0 = -h * (0.1 + (0.55 + 0.2 * n) * Math.sin(Math.PI * (0.03 + u * 0.87)));
         g.beginPath();
@@ -4856,6 +5255,24 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
         g.fill();
       }
       g.restore();
+      if (index) {
+        g.save();
+        g.globalAlpha = p.alpha * smooth(1, 60, h);
+        for (let j = 0; j < 3; j++) {
+          const k = j * 5;
+          g.beginPath();
+          g.moveTo(-w * 0.95, 6 + k);
+          g.bezierCurveTo(-w * 0.52, -h * 0.04, -w * 0.25, -h * 0.45, -20, -h * (0.57 - 0.05 * j));
+          g.bezierCurveTo(1, -h * 0.18, 38, 20 + k, 108, 17 + k);
+          g.bezierCurveTo(160, 17 + k, 214, -14 + k, 255, -27 + k);
+          g.bezierCurveTo(196, -3 + k, 157, 28 + k, 95, 25 + k);
+          g.bezierCurveTo(33, 25 + k, -4, -h * 0.14, -22, -h * (0.43 - 0.05 * j));
+          g.bezierCurveTo(-w * 0.4, -h * 0.16, -w * 0.74, 7 + k, -w * 0.95, 6 + k);
+          g.fillStyle = ["#376783", "#85abae", "#e3e3c9"][j];
+          g.fill();
+        }
+        g.restore();
+      }
       g.strokeStyle = index ? "#ecedda" : "#d0dfd3";
       g.lineWidth = 1.8;
       g.beginPath();
@@ -5126,8 +5543,8 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
     return grain;
   }
   var art = /* @__PURE__ */ new Map();
-  var shades = /* @__PURE__ */ new Map();
-  var distant = /* @__PURE__ */ new Map();
+  var shades = /* @__PURE__ */ new WeakMap();
+  var distant = /* @__PURE__ */ new WeakMap();
   function sprite(kind, n) {
     n = n % 4;
     const key = kind + n;
@@ -5222,11 +5639,11 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
     motion.age = snap ? 0.36 : Math.min(0.36, motion.age + dt);
     const growing = seed + (1 - seed) * ease(motion.age / 0.36);
     const grow = Math.min(atEdge, growing) * inRange;
-    const near = grow > 0.88 && distance <= reach;
+    const near = grow > 0.88 && reach > 0 && distance <= reach;
     if (snap) motion.spring.reset(Number(near));
     else motion.spring.set(Number(near));
     const fold = motion.spring.step(dt), angle = fold * Math.PI / 2, ground = Math.cos(angle), lift = Math.sin(angle);
-    const shear = -0.63 * ground, rise = 0.37 * ground + 0.97 * lift;
+    const shear = -0.6 * ground, rise = 0.27 * ground + 0.97 * lift;
     return {
       x,
       y,
@@ -5244,9 +5661,15 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
     };
   }
   function landmarkPose(mark, v, dt, snap) {
-    const width = (v.w < 600 ? 77 : Math.max(89, Math.min(115, v.w * 0.087))) * 0.7;
+    const distance = Math.hypot(v.vehicle[0] - mark.x, v.vehicle[1] - mark.y);
+    const reach = mark.reachKm;
+    const inbound = v.seconds >= mark.stop.showAt && v.seconds < mark.stop.arrival;
+    const unfoldReach = inbound ? Math.min(3.5, reach * 1.85) : reach;
+    const approach = ease((reach + 2.4 - distance) / 2.4);
+    const width = (v.w < 600 ? 85 : Math.min(146, Math.max(124, v.w * 0.12))) * (0.4 + 0.6 * approach);
     const [x, y] = v.screen(mark.x, mark.y), foot = [x + 4.2, y - (v.w < 600 ? 17 : 23)];
-    const pose = foldInView(mark, v, foot, width, width * 0.7, mark.reachKm, 0.43, dt, snap);
+    const passed = mark.stop.at < v.featureAt;
+    const pose = foldInView(mark, v, foot, width, width * 0.7, passed ? 0 : unfoldReach, 0.43, dt, snap);
     if (!pose) return null;
     pose.mark = mark;
     pose.paper = mark.print();
@@ -5265,11 +5688,43 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
     pose.ridge = ridge2;
     return pose;
   }
-  function paintPaper(g, p, shadow) {
+  var ridgeMask;
+  function visibleRidge(p) {
+    if (!ridgeMask) {
+      ridgeMask = document.createElement("canvas");
+      ridgeMask.width = 278;
+      ridgeMask.height = 198;
+    }
+    const c = ridgeMask.getContext("2d"), { width, height } = ridgeMask;
+    c.clearRect(0, 0, width, height);
+    if (p.sheet) c.drawImage(p.sheet, p.variant * 200, p.distant ? 284 : 0, 200, 142, 0, 0, width, height);
+    else c.drawImage(p.distant ? paperLayer(p.paper, "distant") : p.paper, 0, 0, width, height);
+    const [x, y, w, h] = p.rect;
+    const screen = new DOMMatrix([0.98, 0.085, p.shear, p.rise, p.x, p.y]).translate(x, y).scale(w / width, h / height);
+    c.save();
+    c.setTransform(screen.inverse());
+    c.globalCompositeOperation = "destination-out";
+    for (const target of p.covered) {
+      const radius = target.radius * 1.5 + 4;
+      const wash = c.createRadialGradient(target.x, target.y, radius * 0.42, target.x, target.y, radius);
+      wash.addColorStop(0, "rgba(0,0,0," + (1 - target.alpha) + ")");
+      wash.addColorStop(1, "transparent");
+      c.fillStyle = wash;
+      c.fillRect(target.x - radius, target.y - radius, 2 * radius, 2 * radius);
+    }
+    c.restore();
+    return ridgeMask;
+  }
+  function paintPaper(g, p, shadow, time) {
     g.save();
     g.translate(p.x + (shadow ? 1.1 * p.grow : 0), p.y + (shadow ? 1.2 * p.grow : 0));
-    g.transform(0.98, 0.085, shadow ? -0.63 * p.ground - 0.46 * p.lift : p.shear, shadow ? 0.37 * p.ground - 0.24 * p.lift : p.rise, 0, 0);
-    g.globalAlpha = p.alpha * (shadow ? 0.29 - 0.06 * p.lift : 1);
+    g.transform(0.98, 0.085, shadow ? -0.6 * p.ground - 0.4 * p.lift : p.shear, shadow ? 0.27 * p.ground - 0.22 * p.lift : p.rise, 0, 0);
+    g.globalAlpha = (p.covered ? 1 : p.alpha) * (shadow ? 0.29 - 0.06 * p.lift : 1);
+    if (!shadow && p.covered) {
+      g.drawImage(visibleRidge(p), ...p.rect);
+      g.restore();
+      return;
+    }
     if (p.sheet) {
       const row = shadow ? 1 : p.distant ? 2 : 0;
       g.drawImage(p.sheet, p.variant * 200, row * 142, 200, 142, ...p.rect);
@@ -5278,6 +5733,12 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
     }
     const ink2 = shadow ? paperLayer(p.paper, "shadow") : p.distant ? paperLayer(p.paper, "distant") : p.paper;
     g.drawImage(ink2, ...p.rect);
+    const detail = !shadow && p.lift > 0.7 && p.mark?.animate;
+    if (detail) {
+      g.translate(p.rect[0], p.rect[1]);
+      g.scale(p.rect[2] / 150, p.rect[3] / 105);
+      detail(g, time);
+    }
     g.restore();
   }
   function drawPieces(g, items, v, time, targets, drawCar, landmarks, dt, snap, sheets) {
@@ -5287,7 +5748,9 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
       const p = sceneryPose(item, v, dt, snap);
       if (!p) continue;
       if (item.kind === "tree" || item.kind === "pine") p.shear += 0.013 * p.lift * Math.sin(time * 1.06 + item.id);
-      p.alpha = mountainOpacity(p.x, p.y, p.w / 2, p.h * p.rise, targets, p.shear / p.rise, p.depth);
+      const opacity = (nearby) => mountainOpacity(p.x, p.y, p.w / 2, p.h * p.rise, nearby, p.shear / p.rise, p.depth);
+      p.alpha = opacity(targets);
+      if (p.ridge && p.alpha < 1) p.covered = targets.map((t) => ({ ...t, alpha: opacity([t]) })).filter((t) => t.alpha < 1);
       if (sheets) {
         p.sheet = sheets.get(item.kind);
         if (p.sheet === void 0) {
@@ -5300,100 +5763,32 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
       p.distant = Math.abs(p.y - v.cart[1]) > v.h * 0.38;
       list.push(p);
     }
-    for (const p of list) paintPaper(g, p, true);
+    for (const p of list) {
+      paintPaper(g, p, true);
+      if (p.mark && p.lift > 0.1) {
+        g.save();
+        g.translate(p.x, p.y);
+        g.transform(0.98, 0.085, 0, 1, 0, 0);
+        g.globalAlpha = 0.85 * p.lift;
+        face(g, [[-p.w * 0.19, -1], [p.w * 0.2, -1], [p.w * 0.24, 2.6], [-p.w * 0.15, 2.6]], "#e6d8b4", "#97846c", 0.65);
+        stroke(g, -p.w * 0.18, 0.2, p.w * 0.19, 0.2, "#76634e", 0.85);
+        g.restore();
+      }
+    }
     list.sort((a, b) => a.depth - b.depth);
     const raised = [];
     for (const p of list) {
       if (p.mark && (p.near || p.fold > 0.05)) raised.push(p);
-      else paintPaper(g, p, false);
+      else paintPaper(g, p, false, time);
     }
-    for (const p of raised) paintPaper(g, p, false);
+    for (const p of raised) paintPaper(g, p, false, time);
     drawCar();
     return list.filter((p) => p.ridge && p.alpha < 0.98).length;
   }
 
-  // stops.js
+  // route-track.js
   var start = -0.625;
   var finish = extension.at(-1)[0];
-  var slotSeconds = 10;
-  var regions = {
-    tokyo: { name: "\u4E1C\u4EAC\u90FD", roman: "Tokyo", towns: "\u6D45\u8349 \uFF0F \u4E38\u4E4B\u5185 \uFF0F \u6C50\u7559", from: start, to: 0.0682 },
-    kanagawa: { name: "\u795E\u5948\u5DDD", roman: "Kanagawa", towns: "\u6A2A\u6EE8 \uFF0F \u9570\u4ED3 \uFF0F \u6C5F\u4E4B\u5C9B", from: 0.0682, to: 0.9894 },
-    shizuoka: { name: "\u9759\u5188\u53BF", roman: "Shizuoka", towns: "\u70ED\u6D77 \uFF0F \u4E09\u5C9B \uFF0F \u6CBC\u6D25", from: 0.9894, to: borderAt.imou },
-    ...westernRegions
-  };
-  var entries = [
-    ["asakusa", "tokyo", "\u6D45\u8349", "\u6D45\u8349\u5BFA\xB7\u96F7\u95E8", "\u96F7\u95E8", "ASAKUSA", "\u4EBA\u6587\u6C11\u4FD7", "#ae4938", -0.57, 1.25, "\u5927\u706F\u7B3C\u60AC\u5728\u96F7\u95E8\u4E0B\u3002\u7A7F\u8FC7\u95E8\u6D1E\uFF0C\u5C31\u662F\u6D45\u8349\u7684\u4EF2\u89C1\u4E16\u3002"],
-    ["marunouchi", "tokyo", "\u4E38\u4E4B\u5185", "\u4E1C\u4EAC\u7AD9\u4E38\u4E4B\u5185\u7AD9\u820D", "\u4E38\u4E4B\u5185\u7AD9\u820D", "MARUNOUCHI", "\u73B0\u4EE3\u751F\u6D3B", "#995738", -0.365, 0.94, "\u7EA2\u7816\u3001\u5706\u9876\u548C\u6765\u5F80\u7684\u65C5\u5BA2\uFF0C\u5728\u7AD9\u524D\u5E7F\u573A\u540C\u6846\u3002"],
-    ["hamarikyu", "tokyo", "\u6C50\u7559", "\u6EE8\u79BB\u5BAB\u6069\u8D50\u5EAD\u56ED", "\u6EE8\u79BB\u5BAB", "HAMA-RIKYU", "\u81EA\u7136\u98CE\u666F", "#427661", -0.19, 1.2, "\u6D77\u6C34\u7A7F\u8FC7\u6C34\u95F8\uFF0C\u4E1C\u4EAC\u6E7E\u7684\u6F6E\u6C50\u4E5F\u8FDB\u5165\u4E86\u5EAD\u56ED\u3002"],
-    ["yokohama", "kanagawa", "\u6A2A\u6EE8", "\u6A2A\u6EE8\u6E2F\u672A\u6765", "\u6E2F\u672A\u6765", "YOKOHAMA", "\u73B0\u4EE3\u751F\u6D3B", "#286f78", 0.265, 1.8, "\u6CBF\u65E7\u94C1\u8F68\u8D70\u5411\u6E2F\u6E7E\uFF0C\u6469\u5929\u8F6E\u4ECE\u94C1\u6865\u7684\u53E6\u4E00\u4FA7\u5347\u8D77\u3002"],
-    ["kamakura", "kanagawa", "\u9570\u4ED3", "\u9E64\u5188\u516B\u5E61\u5BAB", "\u9E64\u5188\u516B\u5E61\u5BAB", "KAMAKURA", "\u4EBA\u6587\u6C11\u4FD7", "#a64835", 0.476, 1.8, "\u987A\u7740\u6731\u7EA2\u9E1F\u5C45\u5411\u5185\u770B\uFF0C\u53C2\u9053\u3001\u821E\u6BBF\u548C\u77F3\u9636\u843D\u5728\u540C\u4E00\u6761\u8F74\u7EBF\u4E0A\u3002"],
-    ["enoshima", "kanagawa", "\u85E4\u6CFD", "\u6C5F\u4E4B\u5C9B\xB7\u7A1A\u513F\u4E4B\u6E0A", "\u7A1A\u513F\u4E4B\u6E0A", "ENOSHIMA", "\u81EA\u7136\u98CE\u666F", "#34634c", 0.674, 0.52, "\u6E21\u8239\u7ED5\u5411\u5C9B\u897F\u3002\u6D6A\u82B1\u9000\u4E0B\u53BB\uFF0C\u5CA9\u53F0\u7684\u7EB9\u7406\u624D\u9732\u51FA\u6765\u3002"],
-    ["kinomiya", "shizuoka", "\u70ED\u6D77", "\u6765\u5BAB\u795E\u793E", "\u6765\u5BAB\u795E\u793E", "KINOMIYA", "\u4EBA\u6587\u6C11\u4FD7", "#97633c", 1.045, 1.25, "\u7ED5\u8FC7\u793E\u6BBF\uFF0C\u5DE8\u5927\u7684\u6A1F\u6811\u76D8\u7740\u6811\u6839\uFF0C\u6491\u8D77\u4E00\u7247\u6D53\u836B\u3002"],
-    ["genbei", "shizuoka", "\u4E09\u5C9B", "\u6E90\u5175\u536B\u5DDD", "\u6E90\u5175\u536B\u5DDD", "GENBEI RIVER", "\u81EA\u7136\u98CE\u666F", "#39796c", 1.34, 1.25, "\u6E05\u6F88\u7684\u6CC9\u6C34\u6D41\u8FC7\u5E02\u8857\uFF0C\u4E00\u5217\u8E0F\u77F3\u628A\u4EBA\u5E26\u5230\u6C34\u4E2D\u592E\u3002"],
-    ["numazu", "shizuoka", "\u6CBC\u6D25", "\u6CBC\u6D25\u6E2F\xB7\u6E2F\u53E3\u5E02\u573A", "\u6CBC\u6D25\u6E2F", "NUMAZU PORT", "\u73B0\u4EE3\u751F\u6D3B", "#496e88", 1.59, 1.3, "\u9C7C\u5E02\u3001\u98DF\u5802\u548C\u7801\u5934\u6328\u5728\u4E00\u8D77\u3002\u6CBF\u6728\u5E73\u53F0\u8D70\uFF0C\u773C\u524D\u5C31\u662F\u6E14\u6E2F\u3002"]
-  ];
-  var east = entries.map(([id, region, town, name, short, roman, category, ink2, at, reachKm, caption], art2) => ({ id, region, town, name, short, roman, category, ink: ink2, at, reachKm, caption, art: [3, 4, 5, 0, 1, 2, 6, 7, 8][art2] }));
-  var west = westernStops.map((s, i) => ({ ...s, short: s.name, art: i + 9, at: visitAt[s.id], reachKm: 1.8, ink: { "\u4EBA\u6587\u6C11\u4FD7": "#a44d37", "\u81EA\u7136\u98CE\u666F": "#49765f", "\u73B0\u4EE3\u751F\u6D3B": "#326d78" }[s.category] }));
-  var stops = [...east, ...west].sort((a, b) => a.at - b.at);
-  var duration = stops.length * slotSeconds;
-  for (const [id, r] of Object.entries(regions)) {
-    const places2 = stops.filter((s) => s.region === id);
-    r.towns ??= [...new Set(places2.map((s) => s.town))].join(" \uFF0F ");
-    r.first = stops.indexOf(places2[0]) * slotSeconds;
-  }
-  var boundaries = { yokohama: regions.tokyo.to, kinomiya: regions.kanagawa.to, ...borderAt };
-  var anchors = [[0, start], [duration, finish]];
-  for (const [i, s] of stops.entries()) {
-    const mid = (i + 0.5) * slotSeconds;
-    anchors.push([mid, s.at]);
-    if (boundaries[s.id] !== void 0) anchors.push([i * slotSeconds, boundaries[s.id]]);
-    if (["karato", "mojiko"].includes(s.id)) anchors.push([mid - 0.95, s.at - 65e-5], [mid + 0.95, s.at + 65e-5]);
-    else if (!["enoshima", "itsukushima", "sakurajima"].includes(s.id)) {
-      const room = Math.min(s.at - (stops[i - 1]?.at ?? start), (stops[i + 1]?.at ?? finish) - s.at);
-      const step = Math.min(s.at < 1.625 ? 2e-3 : 4e-3, room * 0.1);
-      anchors.push([mid - 0.95, s.at - step], [mid + 0.95, s.at + step]);
-    }
-  }
-  var center = (id) => (stops.findIndex((s) => s.id === id) + 0.5) * slotSeconds;
-  anchors.push([center("enoshima") - 3, 0.605], [center("enoshima") + 3, 0.735]);
-  for (const [id, label] of [["itsukushima", "\u5BAB\u5C9B\u53E3"], ["sakurajima", "\u9E7F\u513F\u5C9B\u6E2F"]]) {
-    const out = passages.find((v) => v[3].startsWith(label + " \u2192")), back = passages.find((v) => v[3].endsWith("\u2192 " + label));
-    anchors.push([center(id) - 3, out[0]], [center(id) + 3, back[1]]);
-  }
-  var flight = passages.find((x) => x[2] === "plane");
-  var cross = center("mojiko") - 5;
-  anchors.push([cross - 2, flight[0]], [cross + 2, flight[1]]);
-  anchors.sort((a, b) => a[0] - b[0]);
-  function interpolate(x, input, output) {
-    let lo = 0, hi = anchors.length - 1;
-    while (hi - lo > 1) {
-      const mid = lo + hi >> 1;
-      if (anchors[mid][input] <= x) lo = mid;
-      else hi = mid;
-    }
-    const a = anchors[lo], b = anchors[hi], f = Math.max(0, Math.min(1, (x - a[input]) / (b[input] - a[input])));
-    return a[output] + f * (b[output] - a[output]);
-  }
-  var positionAt = (seconds) => interpolate(seconds, 0, 1);
-  var guideAtTime = (seconds) => stops[Math.max(0, Math.min(stops.length - 1, Math.floor(seconds / slotSeconds)))];
-  function nearbyAt(seconds) {
-    const region = guideAtTime(seconds).region, back = guideAtTime(seconds - 3).region, next = guideAtTime(seconds + 3).region;
-    return [.../* @__PURE__ */ new Set([region, back, next])];
-  }
-  function entryTime(id) {
-    if (id === "shonan") return center("enoshima") - 7.2;
-    if (id === "kamakura") return center("kamakura") - 3;
-    if (Object.hasOwn(regions, id)) return regions[id].first;
-    const n = stops.findIndex((s) => s.id === id);
-    return n < 0 ? 0 : n * slotSeconds;
-  }
-
-  // scene.js
-  var rad = 40 * Math.PI / 180;
-  var A = Math.cos(rad);
-  var B = Math.sin(rad);
-  var clamp3 = (x) => Math.max(0, Math.min(1, x));
   var route = [
     [0, 139.71, 35.601],
     [0.045, 139.681, 35.592],
@@ -5443,6 +5838,42 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
   var fullRoute = [...tokyoRoad.slice(0, -1), ...route, ...shizuokaRoad.slice(1), ...extension.slice(1)];
   var crossings = [[0.605, 0.674, "ship", "\u7247\u6FD1\u7801\u5934 \u2192 \u6C5F\u4E4B\u5C9B"], [0.674, 0.735, "ship", "\u6C5F\u4E4B\u5C9B \u2192 \u7247\u6FD1\u7801\u5934"], ...passages];
   var passageAt = (p) => crossings.find(([from, to]) => p >= from && p < to);
+  var km = 0;
+  var distances = fullRoute.map(([p, lon, lat], i) => {
+    if (i) km += Math.hypot((lon - fullRoute[i - 1][1]) * 90.7, (lat - fullRoute[i - 1][2]) * 111.1);
+    return [p, km];
+  });
+  function floorIndex(rows, x, column = 0) {
+    let lo = 0, hi = rows.length;
+    while (hi - lo > 1) {
+      const mid = lo + hi >> 1;
+      if (rows[mid][column] <= x) lo = mid;
+      else hi = mid;
+    }
+    return lo;
+  }
+  function interpolate(rows, x, input, output) {
+    const i = floorIndex(rows, x, input), a = rows[i], b = rows[i + 1];
+    if (!b || x <= a[input]) return a[output];
+    return a[output] + (b[output] - a[output]) * (x - a[input]) / (b[input] - a[input]);
+  }
+  var distanceAt = (p) => interpolate(distances, p, 0, 1);
+  var parameterAtKm = (km2) => interpolate(distances, km2, 1, 0);
+  function routeHeading(p) {
+    const i = Math.min(floorIndex(fullRoute, p), fullRoute.length - 2), a = fullRoute[i], b = fullRoute[i + 1];
+    return Math.atan2(-(b[2] - a[2]) * 111.1, (b[1] - a[1]) * 90.7);
+  }
+  function routePosition(p) {
+    const i = Math.min(floorIndex(fullRoute, p), fullRoute.length - 2), a = fullRoute[i], b = fullRoute[i + 1];
+    const u = Math.max(0, Math.min(1, (p - a[0]) / (b[0] - a[0])));
+    return [a[1] + u * (b[1] - a[1]), a[2] + u * (b[2] - a[2])];
+  }
+
+  // scene.js
+  var rad = 40 * Math.PI / 180;
+  var A = Math.cos(rad);
+  var B = Math.sin(rad);
+  var clamp3 = (x) => Math.max(0, Math.min(1, x));
   function project(lon, lat) {
     const e = (lon - 139.36) * 90.7, n = (lat - 35.42) * 111.1;
     return [-A * e - B * n, -B * e + A * n];
@@ -5456,24 +5887,6 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
       return [-A * east2 - B * north, -B * east2 + A * north];
     }
     return { matrix: [a, b, c, d, ox, oy], screen, point, gridAt };
-  }
-  function routeSegment(p) {
-    let lo = 0, hi = fullRoute.length - 1;
-    while (hi - lo > 1) {
-      const i = lo + hi >> 1;
-      if (fullRoute[i][0] <= p) lo = i;
-      else hi = i;
-    }
-    return hi;
-  }
-  function routeHeading(p) {
-    const i = routeSegment(p), from = fullRoute[i - 1], to = fullRoute[i];
-    return Math.atan2(-(to[2] - from[2]) * 111.1, (to[1] - from[1]) * 90.7);
-  }
-  function routePosition(p) {
-    const i = routeSegment(p);
-    const [t0, x0, y0] = fullRoute[i - 1], [t1, x1, y1] = fullRoute[i], k = clamp3((p - t0) / (t1 - t0));
-    return [x0 + k * (x1 - x0), y0 + k * (y1 - y0)];
   }
   function landscapeView(w, h, p) {
     const ramp = (v) => {
@@ -5541,9 +5954,9 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
     g.lineJoin = "round";
     g.lineCap = "round";
     stroke2(paths2.trunk, "#937e5c", mobile ? 1.3 : 1.9, [4, 3]);
-    stroke2(paths2.road, "#a38c69", mobile ? 7.7 : 11.2);
-    stroke2(paths2.road, "#ecd5ac", mobile ? 6 : 9);
-    stroke2(paths2.road, "#fff1d7", 1, [5, 7]);
+    stroke2(paths2.road, "#ac9674", mobile ? 5.7 : 8);
+    stroke2(paths2.road, "#ead7b4", mobile ? 4.3 : 6.3);
+    stroke2(paths2.road, "#fff0d1", 0.75, [4, 6]);
     stroke2(paths2.ship, "#285674", 1.8, [2, 4]);
     stroke2(paths2.plane, "#86513a", 2, [6, 4]);
     g.restore();
@@ -5588,16 +6001,16 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
     g.textAlign = "center";
     lettering(g, "N", 0, -13, 10, "#334f50");
     g.restore();
-    const km = v.local > 0.3 ? 1 : 2;
+    const km2 = v.local > 0.3 ? 1 : 2;
     g.lineWidth = 2;
     g.strokeStyle = "#3c5550";
     g.beginPath();
     g.moveTo(sx, legendY);
     g.lineTo(sx, legendY + 4);
-    g.lineTo(sx + km * scale, legendY + 4);
-    g.lineTo(sx + km * scale, legendY);
+    g.lineTo(sx + km2 * scale, legendY + 4);
+    g.lineTo(sx + km2 * scale, legendY);
     g.stroke();
-    lettering(g, km + " km", sx + 1, legendY + 17, 10, "#334f50");
+    lettering(g, km2 + " km", sx + 1, legendY + 17, 10, "#334f50");
   }
   function atlasView(w) {
     const width = w < 600 ? 101 : 153, k = width / 949;
@@ -5656,18 +6069,11 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
     const zoom = (w < 600 ? 0.52 : 0.67) * 0.7;
     const targets = [{ x: cart[0], y: cart[1] - 19 * zoom, foot: cart[1], radius: 35 * zoom }];
     for (const m of landmarks) {
-      targets.push({ x: m.x - m.shear * m.h * 0.5, y: m.y - m.rise * m.h * 0.48, foot: m.depth, radius: m.w * 0.32 });
+      if (m.focused) targets.push({ x: m.x - m.shear * m.h * 0.5, y: m.y - m.rise * m.h * 0.48, foot: m.depth, radius: m.w * 0.32 });
     }
     const drawCar = () => {
       g.save();
       g.translate(cart[0], cart[1]);
-      g.strokeStyle = floating ? "#194b64" : "#a74932";
-      g.fillStyle = "#fff3d5";
-      g.lineWidth = 1.6;
-      g.beginPath();
-      g.ellipse(0, 0, zoom * 17, zoom * 7, 0, 0, Math.PI * 2);
-      g.fill();
-      g.stroke();
       g.translate(0, -2 + (floating ? Math.sin(time * 2) * 1.6 : 0));
       g.scale(zoom, zoom);
       if (mode === "plane") airplane(g, routeHeading(p));
@@ -5677,6 +6083,89 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
     const faded = drawPieces(g, terrain2.pieces, view, time, targets, drawCar, landmarks, dt, snap, terrain2.sheets);
     g.canvas.dataset.fadedMountains = String(faded);
     atlas(g, view, terrain2, p);
+  }
+
+  // stops.js
+  var regions = {
+    tokyo: { name: "\u4E1C\u4EAC\u90FD", roman: "Tokyo", towns: "\u6D45\u8349 \uFF0F \u4E38\u4E4B\u5185 \uFF0F \u6C50\u7559", from: start, to: 0.0682 },
+    kanagawa: { name: "\u795E\u5948\u5DDD", roman: "Kanagawa", towns: "\u6A2A\u6EE8 \uFF0F \u9570\u4ED3 \uFF0F \u6C5F\u4E4B\u5C9B", from: 0.0682, to: 0.9894 },
+    shizuoka: { name: "\u9759\u5188\u53BF", roman: "Shizuoka", towns: "\u70ED\u6D77 \uFF0F \u4E09\u5C9B \uFF0F \u6CBC\u6D25", from: 0.9894, to: borderAt.imou },
+    ...westernRegions
+  };
+  var entries = [
+    ["asakusa", "tokyo", "\u6D45\u8349", "\u6D45\u8349\u5BFA\xB7\u96F7\u95E8", "\u96F7\u95E8", "ASAKUSA", "\u4EBA\u6587\u6C11\u4FD7", "#ae4938", -0.57, 1.25, "\u8FC7\u95E8\u524D\u62AC\u5934\uFF0C\u6731\u67F1\u4E4B\u95F4\u5782\u7740\u4E00\u56E2\u7EA2\u3002\u4EBA\u6D41\u4ECE\u5B83\u7684\u5F71\u5B50\u4E0B\u7A7F\u8FC7\u53BB\u3002"],
+    ["marunouchi", "tokyo", "\u4E38\u4E4B\u5185", "\u4E1C\u4EAC\u7AD9\u4E38\u4E4B\u5185\u7AD9\u820D", "\u4E38\u4E4B\u5185\u7AD9\u820D", "MARUNOUCHI", "\u73B0\u4EE3\u751F\u6D3B", "#995738", -0.365, 0.94, "\u7EA2\u7816\u3001\u5706\u9876\u548C\u6765\u5F80\u7684\u65C5\u5BA2\uFF0C\u5728\u7AD9\u524D\u5E7F\u573A\u540C\u6846\u3002"],
+    ["hamarikyu", "tokyo", "\u6C50\u7559", "\u6EE8\u79BB\u5BAB\u6069\u8D50\u5EAD\u56ED", "\u6EE8\u79BB\u5BAB", "HAMA-RIKYU", "\u81EA\u7136\u98CE\u666F", "#427661", -0.19, 1.2, "\u6D77\u6C34\u7A7F\u8FC7\u6C34\u95F8\uFF0C\u4E1C\u4EAC\u6E7E\u7684\u6F6E\u6C50\u4E5F\u8FDB\u5165\u4E86\u5EAD\u56ED\u3002"],
+    ["yokohama", "kanagawa", "\u6A2A\u6EE8", "\u6A2A\u6EE8\u6E2F\u672A\u6765", "\u6E2F\u672A\u6765", "YOKOHAMA", "\u73B0\u4EE3\u751F\u6D3B", "#286f78", 0.265, 1.8, "\u6CBF\u65E7\u94C1\u8F68\u8D70\u5411\u6E2F\u6E7E\uFF0C\u6469\u5929\u8F6E\u4ECE\u94C1\u6865\u7684\u53E6\u4E00\u4FA7\u5347\u8D77\u3002"],
+    ["kamakura", "kanagawa", "\u9570\u4ED3", "\u9E64\u5188\u516B\u5E61\u5BAB", "\u9E64\u5188\u516B\u5E61\u5BAB", "KAMAKURA", "\u4EBA\u6587\u6C11\u4FD7", "#a64835", 0.476, 1.8, "\u987A\u7740\u6731\u7EA2\u9E1F\u5C45\u5411\u5185\u770B\uFF0C\u53C2\u9053\u3001\u821E\u6BBF\u548C\u77F3\u9636\u843D\u5728\u540C\u4E00\u6761\u8F74\u7EBF\u4E0A\u3002"],
+    ["enoshima", "kanagawa", "\u85E4\u6CFD", "\u6C5F\u4E4B\u5C9B\xB7\u7A1A\u513F\u4E4B\u6E0A", "\u7A1A\u513F\u4E4B\u6E0A", "ENOSHIMA", "\u81EA\u7136\u98CE\u666F", "#34634c", 0.674, 0.52, "\u6E21\u8239\u7ED5\u5411\u5C9B\u897F\u3002\u6D6A\u82B1\u9000\u4E0B\u53BB\uFF0C\u5CA9\u53F0\u7684\u7EB9\u7406\u624D\u9732\u51FA\u6765\u3002"],
+    ["kinomiya", "shizuoka", "\u70ED\u6D77", "\u6765\u5BAB\u795E\u793E", "\u6765\u5BAB\u795E\u793E", "KINOMIYA", "\u4EBA\u6587\u6C11\u4FD7", "#97633c", 1.045, 1.25, "\u7ED5\u8FC7\u793E\u6BBF\uFF0C\u5DE8\u5927\u7684\u6A1F\u6811\u76D8\u7740\u6811\u6839\uFF0C\u6491\u8D77\u4E00\u7247\u6D53\u836B\u3002"],
+    ["genbei", "shizuoka", "\u4E09\u5C9B", "\u6E90\u5175\u536B\u5DDD", "\u6E90\u5175\u536B\u5DDD", "GENBEI RIVER", "\u81EA\u7136\u98CE\u666F", "#39796c", 1.34, 1.25, "\u6E05\u6F88\u7684\u6CC9\u6C34\u6D41\u8FC7\u5E02\u8857\uFF0C\u4E00\u5217\u8E0F\u77F3\u628A\u4EBA\u5E26\u5230\u6C34\u4E2D\u592E\u3002"],
+    ["numazu", "shizuoka", "\u6CBC\u6D25", "\u6CBC\u6D25\u6E2F\xB7\u6E2F\u53E3\u5E02\u573A", "\u6CBC\u6D25\u6E2F", "NUMAZU PORT", "\u73B0\u4EE3\u751F\u6D3B", "#496e88", 1.59, 1.3, "\u9C7C\u5E02\u3001\u98DF\u5802\u548C\u7801\u5934\u6328\u5728\u4E00\u8D77\u3002\u6CBF\u6728\u5E73\u53F0\u8D70\uFF0C\u773C\u524D\u5C31\u662F\u6E14\u6E2F\u3002"]
+  ];
+  var east = entries.map(([id, region, town, name, short, roman, category, ink2, at, reachKm, caption], art2) => ({ id, region, town, name, short, roman, category, ink: ink2, at, reachKm, caption, art: [3, 4, 5, 0, 1, 2, 6, 7, 8][art2] }));
+  var west = westernStops.map((s, i) => ({ ...s, short: s.label ?? s.name, art: i + 9, at: visitAt[s.id], reachKm: s.reachKm ?? 1.8, ink: { "\u4EBA\u6587\u6C11\u4FD7": "#a44d37", "\u81EA\u7136\u98CE\u666F": "#49765f", "\u73B0\u4EE3\u751F\u6D3B": "#326d78" }[s.category] }));
+  var stops = [...east, ...west].sort((a, b) => a.at - b.at);
+  var duration = 480;
+  var clock = [[0, 0]];
+  function addLegs(from, to, seconds, townSpeed) {
+    const markers = [...stops.map((s) => s.at), ...crossings.flatMap(([a, b]) => [a, b])];
+    const cuts = [from, ...new Set(markers.filter((p) => p > from && p < to).sort((a, b) => a - b)), to];
+    const steps = [];
+    let roadTime = 0, crossingTime = 0;
+    for (let i = 1; i < cuts.length; i++) {
+      const a = cuts[i - 1], b = cuts[i], km2 = distanceAt(a), end2 = distanceAt(b), length = end2 - km2;
+      const mode = passageAt((a + b) / 2);
+      if (mode) {
+        const seconds2 = (mode[2] === "plane" ? 4 : 3) * length / (distanceAt(mode[1]) - distanceAt(mode[0]));
+        steps.push([end2, 0, seconds2]);
+        crossingTime += seconds2;
+        continue;
+      }
+      const count = Math.ceil(length / 0.5), step = length / count;
+      for (let j = 0; j < count; j++) {
+        const offset = (j + 0.5) * step, nearEnd = Math.min(offset, length - offset);
+        const u = Math.max(0, Math.min(1, (nearEnd - 3) / 6)), open = u * u * (3 - 2 * u);
+        const dt = step * ((1 - open) / townSpeed + open / (townSpeed + length / 9));
+        steps.push([km2 + (j + 1) * step, dt, 0]);
+        roadTime += dt;
+      }
+    }
+    const factor = (seconds - crossingTime) / roadTime, begin = clock.at(-1)[0];
+    for (const [km2, road, crossing] of steps) clock.push([clock.at(-1)[0] + road * factor + crossing, km2]);
+    clock.at(-1)[0] = begin + seconds;
+  }
+  var island = stops.find((s) => s.id === "enoshima");
+  addLegs(start, island.at, 55, 0.95);
+  addLegs(island.at, finish, duration - 55, 1.55);
+  var positionAt = (seconds) => parameterAtKm(interpolate(clock, seconds, 0, 1));
+  var timeAt = (p) => interpolate(clock, distanceAt(p), 1, 0);
+  var programme = [];
+  for (const [i, s] of stops.entries()) {
+    s.arrival = timeAt(s.at);
+    const approaching = interpolate(clock, Math.max(0, distanceAt(s.at) - 3.5), 1, 0);
+    s.showAt = Math.max(approaching, s.arrival - 3.4, i ? stops[i - 1].arrival + 0.18 : 0);
+    programme.push([s.showAt, s]);
+  }
+  var guideAtTime = (seconds) => programme[floorIndex(programme, seconds)][1];
+  var borders = { yokohama: regions.tokyo.to, kinomiya: regions.kanagawa.to, ...borderAt };
+  var chapters = [
+    [0, stops[0].region],
+    ...stops.filter((s) => Object.hasOwn(borders, s.id)).map((s) => [timeAt(borders[s.id]), s.region])
+  ];
+  var regionAtTime = (t) => chapters[floorIndex(chapters, t)][1];
+  for (const [id, r] of Object.entries(regions)) {
+    const places2 = stops.filter((s) => s.region === id);
+    r.towns ??= [...new Set(places2.map((s) => s.town))].join(" \uFF0F ");
+    r.first = Math.max(chapters.find((c) => c[1] === id)[0], places2[0].showAt);
+  }
+  function nearbyAt(t) {
+    return [.../* @__PURE__ */ new Set([regionAtTime(t), guideAtTime(t).region, regionAtTime(t + 3), regionAtTime(t - 3)])].slice(0, 2);
+  }
+  function entryTime(id) {
+    if (id === "shonan") return island.arrival - 7.2;
+    if (Object.hasOwn(regions, id)) return regions[id].first;
+    return stops.find((s) => s.id === id)?.showAt ?? 0;
   }
 
   // world-stream.js
@@ -5728,7 +6217,7 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
         const [a, b, c, d] = v.matrix, halfW = 16 * (Math.abs(a) + Math.abs(c)), halfH = 16 * (Math.abs(b) + Math.abs(d));
         const loX = Math.floor((left - pad) / side), hiX = Math.floor((right + pad) / side);
         const loY = Math.floor((bottom - pad) / side), hiY = Math.floor((top + pad) / side);
-        const island = v.local > 0.015, candidates = [];
+        const island2 = v.local > 0.015, candidates = [];
         for (let j = loY; j <= hiY; j++) for (let i = loX; i <= hiX; i++) {
           const id = i + "_" + j;
           if (!tileIds.has(id)) continue;
@@ -5747,11 +6236,11 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
           candidates.push({ id, url: "./assets/corridor/" + id + ".webp", x, y, order: (gap > 0 ? 1e3 : 0) + Math.hypot(sx - v.w / 2, sy - v.h / 2) / v.scale });
         }
         candidates.sort((a2, b2) => a2.order - b2.order);
-        const next = candidates.slice(0, 12), signature = next.map((e) => e.id).join("/") + island;
+        const next = candidates.slice(0, 12), signature = next.map((e) => e.id).join("/") + island2;
         if (key === signature) return;
         key = signature;
         wanted = next;
-        if (island) wanted.unshift({ id: "island", url: "./assets/enoshima.webp", x: -6, y: -23 });
+        if (island2) wanted.unshift({ id: "island", url: "./assets/enoshima.webp", x: -6, y: -23 });
         const keep = new Set(wanted.map((i) => i.id));
         for (const [id, e] of active) if (!keep.has(id)) {
           active.delete(id);
@@ -5767,10 +6256,10 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
           const extra = 1 / 12;
           g.drawImage(e.image, e.x - extra, e.y - extra, 32 + 2 * extra, 32 + 2 * extra);
         }
-        const island = active.get("island")?.image;
-        if (island) {
+        const island2 = active.get("island")?.image;
+        if (island2) {
           g.clearRect(-6, -23, 14, 12);
-          g.drawImage(island, -6, -23, 14, 12);
+          g.drawImage(island2, -6, -23, 14, 12);
         }
       },
       get resident() {
@@ -5870,6 +6359,8 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
   var dialog = $("detail");
   var slider = $("position");
   var tv = $("guide");
+  var fibres2 = $("paper-fibres");
+  fibres2.style.backgroundImage = 'url("' + fibreSheet().toDataURL() + '")';
   var entry = new URLSearchParams(location.search).get("at");
   var guideMenu = $("region-select");
   for (const [id, r] of Object.entries(regions)) {
@@ -5894,7 +6385,6 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
   var lastSeaPosition = NaN;
   var selectedWhilePaused = false;
   var chosen = null;
-  var tvAge = 0;
   var detailStop = null;
   var focusBefore = null;
   var regionKey = "";
@@ -5928,7 +6418,7 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
       button.hidden = button.disabled = true;
       button.dataset.staticAction = "";
       button.dataset.stop = stop.id;
-      button.setAttribute("aria-label", "\u6253\u5F00" + stop.name + "\u4ECB\u7ECD");
+      button.setAttribute("aria-label", "\u6253\u5F00" + (stop.label ?? stop.name) + "\u4ECB\u7ECD");
       const name = document.createElement("span");
       name.className = "stand-name";
       name.textContent = stop.short;
@@ -5937,7 +6427,7 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
       $("landmarks").append(button);
       const [x, y] = project(...stop.ll || routePosition(stop.at));
       let paper = null;
-      marks.set(stop.id, { x, y, stop, button, reachKm: stop.reachKm, print() {
+      marks.set(stop.id, { x, y, stop, button, animate: printMotion[stop.id], reachKm: stop.reachKm, print() {
         if (!paper) {
           paper = document.createElement("canvas");
           paper.width = 300;
@@ -5954,18 +6444,17 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
     text($("pref-roman"), region.roman);
     text($("chapter-route"), region.towns);
   }
-  function updateTV(s, dt, snap) {
-    if (s !== chosen) {
-      chosen = s;
-      tvAge = 0;
-      theatre.dataset.feature = s.id;
-      text($("tv-channel"), regions[s.region].name + " \xB7 " + s.category);
-      text($("tv-title"), s.name);
-      tv.setAttribute("aria-label", "\u6253\u5F00" + s.name + "\u4ECB\u7ECD");
-      printSymbol($("tv-art"), s.art);
-    }
-    tvAge = snap ? s.caption.length : tvAge + dt;
-    text($("tv-caption"), s.caption.slice(0, Math.min(s.caption.length, 2 + Math.floor(tvAge * 6))));
+  function updateTV(s, snap) {
+    if (s === chosen) return;
+    const turn = chosen && !snap, art2 = $("tv-art");
+    chosen = s;
+    theatre.dataset.feature = s.id;
+    text($("tv-channel"), regions[s.region].name + " \xB7 " + s.category);
+    text($("tv-title"), s.label ?? s.name);
+    text($("tv-caption"), s.caption);
+    tv.setAttribute("aria-label", "\u6253\u5F00" + (s.label ?? s.name) + "\u4ECB\u7ECD");
+    printSymbol(art2, s.art);
+    if (turn) art2.animate([{ transform: "perspective(100px) rotateY(-25deg)" }, { transform: "none" }], { duration: 170, easing: "ease-out" });
   }
   function showDetail(s, doc) {
     if (detailStop !== s || !dialog.open) return;
@@ -6127,16 +6616,20 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
     if (!ready || document.hidden || dialog.open) return;
     const p = positionAt(elapsed), view = viewAt(p), { w, h } = view;
     if (!w || !h) return;
+    view.seconds = elapsed;
     const dpr = Math.min(window.devicePixelRatio || 1, 1.6), cw = Math.round(w * dpr), ch = Math.round(h * dpr), resized = scenery.width !== cw || scenery.height !== ch;
     for (const cv of [scenery, $("ocean")]) if (cv.width !== cw || cv.height !== ch) {
       cv.width = cw;
       cv.height = ch;
     }
+    const [paperX, paperY] = view.screen(0, 0);
+    fibres2.style.transform = "translate3d(" + paperX % 96 + "px," + paperY % 96 + "px,0)";
     syncRegion(elapsed);
     tiles.view(view);
     updateFoam(p);
-    const focus = guideAtTime(elapsed);
-    updateTV(focus, dt, snap);
+    const focus = guideAtTime(elapsed), region = regionAtTime(elapsed);
+    view.featureAt = focus.at;
+    updateTV(focus, snap);
     if (resized || !Number.isFinite(lastSeaPaint) || Math.abs(seaTime - lastSeaPaint) >= 1 / 40 || p !== lastSeaPosition && dt === 0) {
       ocean.draw(w, h, seaTime, view, (t) => viewAt(positionAt(Math.min(duration, elapsed + t))), p > 0.32 && p < 1.1, foam);
       lastSeaPaint = seaTime;
@@ -6151,6 +6644,7 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
         node.dataset.upright = "false";
         continue;
       }
+      pose.focused = mark.stop === focus;
       poses.push(pose);
       node.style.left = pose.x + "px";
       node.style.top = pose.y + "px";
@@ -6158,18 +6652,21 @@ html[data-theme="cyber"] .detail-category{color:#e9b78d}
       node.style.height = pose.h + "px";
       node.style.transform = "translate(-50%,-100%) matrix(.98,.085," + pose.shear + "," + pose.rise + ",0,0)";
       node.style.setProperty("--name-opacity", Math.max(0, Math.min(1, (pose.fold - 0.55) / 0.4)));
-      node.disabled = !pose.near || pose.fold < 0.72 || pose.grow < 0.9;
+      const spring = mark.motion.spring;
+      const settled = spring.locked && Math.hypot(pose.fold - 1, spring.v / spring.wL) < 0.055;
+      node.disabled = !pose.near || !settled || pose.grow < 0.9;
+      node.style.zIndex = mark.stop === focus ? "2" : "1";
       node.dataset.upright = String(!node.disabled);
     }
     terrain.pieces = places.pieces;
     drawForeground(ctx, view, p, seaTime, terrain, { x: cw / w, y: ch / h }, poses, dt, snap);
     const passage = passageAt(p);
     theatre.dataset.transport = passage?.[2] || "car";
-    theatre.dataset.region = focus.region;
+    theatre.dataset.region = region;
     theatre.dataset.tiles = String(tiles.resident);
     theatre.dataset.pending = String(tiles.pending);
     theatre.dataset.regions = String(places.size);
-    text($("route-label"), passage?.[3] || (elapsed >= duration ? "\u62B5\u8FBE\u9E7F\u513F\u5C9B\u4E2D\u592E\u7AD9" : regions[focus.region].name + " \xB7 " + focus.town));
+    text($("route-label"), passage?.[3] || (elapsed >= duration ? "\u62B5\u8FBE\u9E7F\u513F\u5C9B\u4E2D\u592E\u7AD9" : regions[region].name + " \xB7 " + (focus.region === region ? focus.town : "\u884C\u9A76\u4E2D")));
     text($("clock"), clockText(elapsed) + " / " + totalTime);
     const value = Math.round(elapsed / duration * 1e3);
     if (slider.value !== String(value)) slider.value = value;

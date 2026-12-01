@@ -1,0 +1,338 @@
+[
+  {
+    "id": "asakusa",
+    "arrival": 0.718844290066549,
+    "showAt": 0,
+    "firstFold": 0.3,
+    "firstUpright": 0.75
+  },
+  {
+    "id": "marunouchi",
+    "arrival": 5.757119926300978,
+    "showAt": 2.3571199263009777,
+    "firstFold": 3.782119926300978,
+    "firstUpright": 4.232119926300977
+  },
+  {
+    "id": "hamarikyu",
+    "arrival": 8.681373315589717,
+    "showAt": 5.937119926300977,
+    "firstFold": 6.0121199263009775,
+    "firstUpright": 6.462119926300977
+  },
+  {
+    "id": "yokohama",
+    "arrival": 27.029381103681498,
+    "showAt": 23.6293811036815,
+    "firstFold": 23.7043811036815,
+    "firstUpright": 24.1543811036815
+  },
+  {
+    "id": "kamakura",
+    "arrival": 43.1738951797595,
+    "showAt": 39.7738951797595,
+    "firstFold": 39.848895179759495,
+    "firstUpright": 40.223895179759495
+  },
+  {
+    "id": "enoshima",
+    "arrival": 55,
+    "showAt": 51.6,
+    "firstFold": 52.275,
+    "firstUpright": 52.725
+  },
+  {
+    "id": "kinomiya",
+    "arrival": 71.30707686527379,
+    "showAt": 69.0268452437451,
+    "firstFold": 69.6268452437451,
+    "firstUpright": 70.0768452437451
+  },
+  {
+    "id": "genbei",
+    "arrival": 80.12427988316168,
+    "showAt": 77.84381887457674,
+    "firstFold": 78.29381887457674,
+    "firstUpright": 78.66881887457674
+  },
+  {
+    "id": "numazu",
+    "arrival": 84.78676771452463,
+    "showAt": 82.50619535929907,
+    "firstFold": 83.25619535929907,
+    "firstUpright": 83.70619535929907
+  },
+  {
+    "id": "imou",
+    "arrival": 100.38552372880939,
+    "showAt": 98.10556417264185,
+    "firstFold": 98.18056417264185,
+    "firstUpright": 98.55556417264185
+  },
+  {
+    "id": "osu",
+    "arrival": 114.61820350048107,
+    "showAt": 112.33801721941394,
+    "firstFold": 112.41301721941394,
+    "firstUpright": 112.86301721941393
+  },
+  {
+    "id": "nagoya",
+    "arrival": 116.28789960047355,
+    "showAt": 114.79820350048108,
+    "firstFold": 114.87320350048108,
+    "firstUpright": 115.24820350048108
+  },
+  {
+    "id": "yanagase",
+    "arrival": 128.76076012053673,
+    "showAt": 126.4807050081494,
+    "firstFold": 126.63070500814939,
+    "firstUpright": 127.0807050081494
+  },
+  {
+    "id": "ukai",
+    "arrival": 130.30866646506624,
+    "showAt": 128.94076012053674,
+    "firstFold": 129.01576012053675,
+    "firstUpright": 129.39076012053675
+  },
+  {
+    "id": "yoro",
+    "arrival": 141.63744356617806,
+    "showAt": 139.35721600380091,
+    "firstFold": 139.88221600380092,
+    "firstUpright": 140.33221600380094
+  },
+  {
+    "id": "hikone",
+    "arrival": 154.179379993786,
+    "showAt": 151.89902221976374,
+    "firstFold": 151.97402221976375,
+    "firstUpright": 152.42402221976374
+  },
+  {
+    "id": "lacollina",
+    "arrival": 165.5493605237252,
+    "showAt": 163.26931244418608,
+    "firstFold": 163.4193124441861,
+    "firstUpright": 163.8693124441861
+  },
+  {
+    "id": "otsu",
+    "arrival": 177.44928034885976,
+    "showAt": 175.16925762185707,
+    "firstFold": 175.31925762185708,
+    "firstUpright": 175.7692576218571
+  },
+  {
+    "id": "kiyomizu",
+    "arrival": 184.99261192630772,
+    "showAt": 182.71230483682731,
+    "firstFold": 182.63730483682733,
+    "firstUpright": 183.08730483682731
+  },
+  {
+    "id": "nishiki",
+    "arrival": 186.15174647555884,
+    "showAt": 185.17261192630772,
+    "firstFold": 185.24761192630774,
+    "firstUpright": 185.62261192630774
+  },
+  {
+    "id": "arashiyama",
+    "arrival": 191.57148513452387,
+    "showAt": 189.29081059676486,
+    "firstFold": 189.59081059676487,
+    "firstUpright": 190.04081059676486
+  },
+  {
+    "id": "minoh",
+    "arrival": 204.12440681507567,
+    "showAt": 201.84437500846064,
+    "firstFold": 201.91937500846066,
+    "firstUpright": 202.36937500846065
+  },
+  {
+    "id": "osakacastle",
+    "arrival": 214.01114471971388,
+    "showAt": 211.7310002219898,
+    "firstFold": 211.80600022198982,
+    "firstUpright": 212.18100022198982
+  },
+  {
+    "id": "dotonbori",
+    "arrival": 216.12990975591836,
+    "showAt": 214.1911447197139,
+    "firstFold": 214.2661447197139,
+    "firstUpright": 214.6411447197139
+  },
+  {
+    "id": "maya",
+    "arrival": 228.85107756527097,
+    "showAt": 226.57091475826545,
+    "firstFold": 226.64591475826546,
+    "firstUpright": 227.09591475826545
+  },
+  {
+    "id": "harborland",
+    "arrival": 235.1441795667084,
+    "showAt": 232.86364491121333,
+    "firstFold": 233.01364491121333,
+    "firstUpright": 233.46364491121335
+  },
+  {
+    "id": "himeji",
+    "arrival": 248.56512712002333,
+    "showAt": 246.28516892568877,
+    "firstFold": 246.36016892568878,
+    "firstUpright": 246.73516892568878
+  },
+  {
+    "id": "korakuen",
+    "arrival": 262.85654467209133,
+    "showAt": 260.57638332333147,
+    "firstFold": 260.1263833233315,
+    "firstUpright": 260.4263833233315
+  },
+  {
+    "id": "kurashiki",
+    "arrival": 272.80004280934793,
+    "showAt": 270.5195878741954,
+    "firstFold": 270.66958787419543,
+    "firstUpright": 271.1195878741954
+  },
+  {
+    "id": "kojima",
+    "arrival": 281.35031203249605,
+    "showAt": 279.07014558719607,
+    "firstFold": 279.2201455871961,
+    "firstUpright": 279.6701455871961
+  },
+  {
+    "id": "onomichi",
+    "arrival": 295.3624560467071,
+    "showAt": 293.0823635882339,
+    "firstFold": 293.15736358823386,
+    "firstUpright": 293.6073635882339
+  },
+  {
+    "id": "okonomimura",
+    "arrival": 309.53159971200256,
+    "showAt": 307.2514286518732,
+    "firstFold": 307.3264286518732,
+    "firstUpright": 307.7014286518732
+  },
+  {
+    "id": "itsukushima",
+    "arrival": 322.74290125755243,
+    "showAt": 319.34290125755246,
+    "firstFold": 319.41790125755244,
+    "firstUpright": 319.8679012575525
+  },
+  {
+    "id": "kintai",
+    "arrival": 336.6379712841085,
+    "showAt": 334.35776282974973,
+    "firstFold": 334.4327628297497,
+    "firstUpright": 334.8077628297497
+  },
+  {
+    "id": "akiyoshi",
+    "arrival": 351.46333292505904,
+    "showAt": 349.1832382888,
+    "firstFold": 349.33323828880003,
+    "firstUpright": 349.7832382888
+  },
+  {
+    "id": "karato",
+    "arrival": 365.0650939158416,
+    "showAt": 362.7850198699678,
+    "firstFold": 364.3600198699678,
+    "firstUpright": 364.81001986996785
+  },
+  {
+    "id": "mojiko",
+    "arrival": 369.3941828644578,
+    "showAt": 365.9941828644578,
+    "firstFold": 367.5691828644578,
+    "firstUpright": 368.01918286445783
+  },
+  {
+    "id": "nakasu",
+    "arrival": 383.4120611865929,
+    "showAt": 381.13186583768214,
+    "firstFold": 381.20686583768213,
+    "firstUpright": 381.58186583768213
+  },
+  {
+    "id": "tosu",
+    "arrival": 394.85485922503875,
+    "showAt": 392.5747556398578,
+    "firstFold": 392.6497556398578,
+    "firstUpright": 393.0247556398578
+  },
+  {
+    "id": "mitarai",
+    "arrival": 399.2971131584897,
+    "showAt": 397.0158015291088,
+    "firstFold": 397.0908015291088,
+    "firstUpright": 397.4658015291088
+  },
+  {
+    "id": "yoshinogari",
+    "arrival": 405.05870562709543,
+    "showAt": 402.77797739848745,
+    "firstFold": 402.9279773984875,
+    "firstUpright": 403.3779773984875
+  },
+  {
+    "id": "kora",
+    "arrival": 415.58900018746397,
+    "showAt": 413.30899090319326,
+    "firstFold": 413.4589909031933,
+    "firstUpright": 413.9089909031933
+  },
+  {
+    "id": "kumamotojo",
+    "arrival": 429.6000372855127,
+    "showAt": 427.3199639464447,
+    "firstFold": 427.2449639464447,
+    "firstUpright": 427.6949639464447
+  },
+  {
+    "id": "suizenji",
+    "arrival": 431.59077776332975,
+    "showAt": 429.7800372855127,
+    "firstFold": 429.8550372855127,
+    "firstUpright": 430.2300372855127
+  },
+  {
+    "id": "yatsushiro",
+    "arrival": 444.25443466996063,
+    "showAt": 441.97447527333367,
+    "firstFold": 442.04947527333366,
+    "firstUpright": 442.4994752733337
+  },
+  {
+    "id": "izumi",
+    "arrival": 458.1066322464934,
+    "showAt": 455.82668069453814,
+    "firstFold": 455.9766806945382,
+    "firstUpright": 456.3516806945382
+  },
+  {
+    "id": "sakurajima",
+    "arrival": 475.1695733931947,
+    "showAt": 471.93465302070916,
+    "firstFold": 472.00965302070915,
+    "firstUpright": 472.38465302070915
+  },
+  {
+    "id": "tenmonkan",
+    "arrival": 479.09255202945604,
+    "showAt": 476.19607185609027,
+    "firstFold": 477.8460718560903,
+    "firstUpright": 478.2210718560903
+  }
+]

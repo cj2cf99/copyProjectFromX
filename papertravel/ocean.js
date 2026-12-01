@@ -55,15 +55,14 @@ const wavelets = Array.from({length:251}, (_, i) => {
   const n = j => noise(i*13+j);
   return { dx:n(0), dy:n(1), length:.35+.92*n(2), rise:.035+.078*n(3),
     angle:-.22+.39*n(4), phase:n(5), period:2.4+2.8*n(6),
-    froth:.19+.81*n(7), split:n(8), echo:n(9) };
+    froth:.19+.81*n(7), split:n(8), echo:n(9),variant:i%8 };
 });
-function drawWavelet(g,v,cell,water,wx,wy,time){
-  const clock=time/cell.period+cell.phase,p=clock-Math.floor(clock),s=waveletMotion(p);
-  const len=Math.min(94,Math.max(13,cell.length*v.scale*1.15)),h=Math.min(6.8,Math.max(1.8,cell.rise*v.scale*1.10));
+function inkWavelet(g,cell,p){
+  const s=waveletMotion(p),len=64,h=5,water=1;
   const life=smooth(0,.16,p)*(1-smooth(.72,1,p)), amplitude=h*s.shoulder;
   const phase=cell.split*6.28, travel=(.5-p)*len*.31;
   const y=u=>len*.063*Math.sin(Math.PI*u)*Math.sin(phase+2.6*u);
-  g.save();g.translate(...v.screen(wx,wy));g.rotate(-.32+cell.angle*.82);
+  g.save();
   // 一道弯曲的长浪脊横向展开，沿短轴向岸推进。背坡、浪唇和落水后的泡痕分别运动。
   function ridge(from,to,offset,height){
     for(let i=0;i<=7;i++){
@@ -71,29 +70,61 @@ function drawWavelet(g,v,cell,water,wx,wy,time){
       if(i===0)g.moveTo(x,yy);else g.lineTo(x,yy);
     }
   }
+  const shoulder=u=>y(u)+travel-amplitude*Math.sin(Math.PI*u);
+  // 同一瓣浪唇向前卷。下降的尖端接到泡沫的起点，接水后没有第二条平移的白线。
+  const roll=smooth(.22,.59,p),toe=.48+.24*roll;
+  const lipY=travel+y(toe)-h*s.lipLift;
   if(life>.01){
-    const back=Math.min(len*.115,2.4+amplitude*.84);
-    g.globalAlpha=life*water;g.beginPath();ridge(0,1,travel,amplitude);
-    g.quadraticCurveTo(len*.22,travel+back,-len*.03,travel+back*.92);
-    g.quadraticCurveTo(-len*.30,travel+back*.60,-len*.5,travel);
-    g.fillStyle='#49788a';g.globalAlpha*=.22;g.fill();
-    g.beginPath();ridge(.04,.94,travel+1.12,amplitude*.96);g.strokeStyle='#bed3c9';g.lineWidth=1.05;g.stroke();
-    g.globalAlpha=life*.24;g.beginPath();ridge(.13,.80,travel+back*.52,amplitude*.39);g.strokeStyle='#396d80';g.lineWidth=1.1;g.stroke();
-    const froth=smooth(.16,.34,p)*(1-smooth(.51,.67,p));
+    g.beginPath();ridge(0,1,travel,amplitude);
+    g.quadraticCurveTo(len*.18,travel+h*.65,-len*.14,travel+h*.38);
+    g.quadraticCurveTo(-len*.42,travel+h*.22,-len*.50,travel);
+    g.fillStyle='#346c81';g.globalAlpha=life*water*(.18+.19*s.shoulder);g.fill();
+    g.beginPath();ridge(.07,.87,travel+.5,amplitude*.91);g.strokeStyle='#b6d0c5';g.lineWidth=.9;g.stroke();
+    const froth=smooth(.16,.36,p)*(1-smooth(.54,.68,p));
     if(froth>0){
-      const fore=.24+.21*p,tip=travel-(.8-s.lipLift)*h*.76;
-      g.beginPath();ridge(fore,.83,tip,h*s.lipLift);g.strokeStyle='#f4efdc';g.lineWidth=(.95+h*.17)*(.7+.5*cell.froth);g.globalAlpha=froth*(.48+.52*cell.froth);g.stroke();
-      if(cell.froth>.63 && p>.34){const t=clamp((p-.34)/.30),u=.65+.07*t;g.beginPath();g.ellipse((u-.5)*len,y(u)+tip-h*(1-t*t)-1,.8,.68,0,0,2*Math.PI);g.fillStyle='#f3edda';g.fill();}
+      const root=-len*.18,tip=(toe-.5)*len;
+      g.beginPath();g.moveTo(root,shoulder(.32));
+      g.bezierCurveTo(-len*.03,shoulder(.48)-.9,tip-h*.45,lipY-h*.47,tip,lipY);
+      g.quadraticCurveTo(tip-h*.42,lipY-.08*h,tip-h*.65,lipY+.24*h);
+      g.bezierCurveTo(tip-h*.52,lipY-.35*h,-len*.04,shoulder(.46)+.65,root,shoulder(.32));
+      g.globalAlpha=water*froth*(.55+.37*cell.froth);g.fillStyle='#f7f2d9';g.fill();
     }
   }
-  if(s.wash>0){
-    const hit=(.5-.63)*len*.31-h*.76;
-    const front=hit-(s.washX-(.57+.105*.63+.105))*len*.58;
-    g.globalAlpha=s.wash*(.52+.35*cell.froth);g.strokeStyle='#eaf0d8';g.lineWidth=1.2-.5*s.wake;
-    g.beginPath();ridge(.18-.07*s.wake,.39,front,0);ridge(.43,.69+.08*s.wake,front-.6,0);g.stroke();
-    g.globalAlpha*=.52;g.beginPath();ridge(.35,.63,front+1.4+2.7*s.wake,0);g.stroke();
+  if(p>=.59){
+    const wake=clamp((p-.63)/.37),foam=smooth(.59,.665,p)*(1-smooth(.70,1,p));
+    const hitU=.72,front=(.5-.63)*len*.31+y(hitU)-wake*len*.13;
+    const centre=(hitU-.5)*len+len*.045*wake;
+    // 三处泡痕共用落水点，向两侧分岔、变薄。碎滴带不同的寿命。
+    for(let j=0;j<5;j++){
+      const spread=(j-2)*(.7+len*.063*wake),breath=j%2?1:-1;
+      const x=centre+spread,yy=front+breath*(.3+(j%3)*wake*.8);
+      const r=(.8+cell.froth)*(1+.65*wake)*(1-.47*wake);
+      g.globalAlpha=water*foam*(.81-.08*Math.abs(j-2));g.strokeStyle=j%3?'#e7edda':'#c3dbce';g.lineWidth=1.0-.55*wake;
+      g.beginPath();g.moveTo(x-r,yy);g.quadraticCurveTo(x,yy-r*.8,x+r,yy+.1);g.stroke();
+    }
   }
   g.restore();
+}
+// 只缓存普通风浪的笔触。每处水面的相位、尺度、风向和世界落点仍各自实时计算。
+const windFrames=48,windSheets=[];
+function windSheet(kind){
+  if(windSheets[kind])return windSheets[kind];
+  const sheet=typeof OffscreenCanvas==='function'?new OffscreenCanvas(960,192):surface(960,192);
+  const brush=sheet.getContext('2d',{willReadFrequently:true});brush.lineCap='round';
+  for(let frame=0;frame<windFrames;frame++){
+    brush.save();brush.translate(frame%12*80+40,Math.floor(frame/12)*48+24);
+    inkWavelet(brush,wavelets[kind],(frame+.5)/windFrames);brush.restore();
+  }
+  // 盖完整张再交给显示层，避免在同一帧中反复改写正在取样的纹理。
+  const image=sheet.transferToImageBitmap?.()??sheet;image.windPrint=true;
+  windSheets[kind]=image;return image;
+}
+function drawWavelet(g,v,cell,water,wx,wy,time){
+  const t=time/cell.period+cell.phase,frame=Math.floor((t-Math.floor(t))*windFrames);
+  const sx=frame%12*80,sy=Math.floor(frame/12)*48;
+  const len=Math.min(94,Math.max(13,cell.length*v.scale*1.15)),h=Math.min(6.8,Math.max(1.8,cell.rise*v.scale*1.10));
+  g.save();g.translate(...v.screen(wx,wy));g.rotate(-.32+cell.angle*.82);g.globalAlpha=water;
+  g.drawImage(windSheet(cell.variant),sx,sy,80,48,-len*.625,-h*4.8,len*1.25,h*9.6);g.restore();
 }
 function paintWindSea(g, v, waterAt, time) {
   const dx=1.62, dy=1.16;
@@ -128,7 +159,7 @@ const swell=[
 const printCrest=[
   [-188,-129],[-166,-124,-144,-132,-124,-155],[-82,-193,-40,-224,0,-220],
   [22,-220,47,-211,58,-190],[64,-171,91,-168,101,-137],
-  [83,-147,72,-122,48,-143],[13,-170,0,-119,14,-85],[37,-31,91,-4,132,0]
+  [82,-150,71,-121,46,-142],[8,-169,-13,-119,5,-85],[26,-34,87,-4,132,0]
 ];
 const plunge=[
   [-164,-65],[-144,-72,-112,-94,-90,-110],[-62,-129,-18,-141,23,-135],
@@ -179,7 +210,10 @@ function anchorInBay(v, waterAt) {
   for (let j=0;j<8;j++) for (let i=0;i<12;i++) {
     const left=v.w*(.20+i*.052), top=v.h*(.38+j*.067);
     const [x,y]=v.gridAt(left,top);
-    if(waterAt(x,y)<.36) continue;
+    // 瓦片坐标与 scene.project 互逆。只允许相模湾北岸及湾口的实际水点。
+    const angle=40*Math.PI/180,east=-Math.cos(angle)*x-Math.sin(angle)*y,north=-Math.sin(angle)*x+Math.cos(angle)*y;
+    const lon=139.36+east/90.7,lat=35.42+north/111.1;
+    if(lon<139.07||lon>139.59||lat<35.035||lat>35.325||waterAt(x,y)<.36)continue;
     let clear=0;
     for (const [px,py] of probes) {
       const sx=left+px*unit,sy=top+py*unit;
@@ -390,6 +424,18 @@ function paintWall(g, curve, age, atlas, paper) {
     g.restore();
   }
   g.restore();
+  // 浪冠伸出的末梢各自弯钩，爪间直接透出海面，随浪唇一起下落。
+  const fingers=smooth(1.38,1.99,age)*(1-smooth(2.65,3.55,age));
+  if(fingers>0){
+    g.save();g.translate(tx,ty);g.scale(fingers,fingers);g.fillStyle='#f3efd9';g.strokeStyle='#476981';g.lineWidth=.85;
+    for(const [x,y,k] of [[-34,-37,.78],[-20,-27,.95],[-7,-17,1.08],[1,-5,.79],[-29,-3,.64]]){
+      g.save();g.translate(x,y);g.scale(k,k);
+      g.beginPath();g.moveTo(-7,-6);g.bezierCurveTo(1,-11,9,-5,11,2);g.bezierCurveTo(15,4,16,10,12,16);
+      g.bezierCurveTo(12,10,8,8,6,9);g.bezierCurveTo(6,5,3,2,-1,2);g.quadraticCurveTo(1,-1,-7,-6);
+      g.fill();g.stroke();g.restore();
+    }
+    g.restore();
+  }
 }
 const threads=Array.from({length:39},(_,i)=>({
   along:noise(4*i+13), across:noise(4*i+14)*2-1, length:noise(4*i+15), lag:noise(4*i+16)*.64,
@@ -438,7 +484,7 @@ function paintWhitewater(g, age) {
 // 前景的尖峰取自原作下方的中浪，远处的斜脊承接右侧海面。两个落点和破碎时刻独立。
 const swells=[
   {start:-2.1,crest:.9,release:1.93,hit:3.04,end:5.95,x:161,y:-23,h:63,w:126},
-  {start:-1.12,crest:2.04,release:2.84,hit:4.30,end:7.7,x:-20,y:38,h:99,w:146}
+  {start:-1.12,crest:2.04,release:2.84,hit:4.30,end:7.7,x:-52,y:37,h:99,w:175}
 ];
 export function ensembleAt(time){
   if(time<firstBreak+swells[0].start)return null;
@@ -456,15 +502,16 @@ export function mediumMotion(age,index){
 function paintMedium(g,age,index,atlas){
   const p=mediumMotion(age,index);if(!p)return;
   const {h,w,tipX,tipY}=p;
-  g.save();g.translate(p.x,p.y);g.globalAlpha=p.alpha;
+  g.save();g.translate(p.x,p.y);g.transform(1,index?-.115:.045,0,1,0,0);g.globalAlpha=p.alpha;
   if(h>1){
     g.save();g.globalAlpha*=smooth(1,18,h);g.beginPath();g.moveTo(-w,1);g.bezierCurveTo(-w*.63,-h*.05,-w*.26,-h*.48,-8,-h*.93);
     g.quadraticCurveTo(0,-h*1.07,8,-h*.96);g.bezierCurveTo(23,-h*.86,tipX-7,tipY-3,tipX,tipY);
-    g.bezierCurveTo(tipX+15,tipY*.67,w*.64,-h*.05,w*1.18,3);
-    g.bezierCurveTo(w*.45,13,-w*.55,11,-w,1);g.closePath();g.clip();
+    // 近浪从左下斜穿主浪脚，长脊压低后伸向右侧的海面。
+    g.bezierCurveTo(tipX+18,tipY*.64,w*.55,h*.10,w*(index?1.48:1.15),3);
+    g.bezierCurveTo(w*.48,index?24:12,-w*.62,12,-w,1);g.closePath();g.clip();
     const tone=g.createLinearGradient(0,-h,0,12);
     tone.addColorStop(0,index?'#e9e7cd':'#c6dbd3');tone.addColorStop(.39,index?'#d9dfca':'#91b6b5');
-    tone.addColorStop(.70,index?'#729ca9':'#578c9a');tone.addColorStop(1,'#68939b00');g.fillStyle=tone;g.fillRect(-w,-h-3,2.3*w,h+18);
+    tone.addColorStop(.70,index?'#698c9b':'#578c9a');tone.addColorStop(1,'#68939b00');g.fillStyle=tone;g.fillRect(-w,-h-3,2.5*w,h+30);
     for(let j=0;j<10;j++){
       const u=j/9,n=noise(41+j),x0=-w*.68+j*w*.125+9*n,y0=-h*(.10+(.55+.2*n)*Math.sin(Math.PI*(.03+u*.87)));
       g.beginPath();g.moveTo(x0,y0);g.bezierCurveTo(x0+3+8*n,y0-5-6*n,x0+13+26*n,-h*.12,x0+40+27*u,5);
@@ -472,6 +519,18 @@ function paintMedium(g,age,index,atlas){
       g.fillStyle=['#244e70','#376785','#8aadaf','#285875'][j%4];g.fill();
     }
     g.restore();
+    if(index){
+      // 斜涌把近侧浪头带回同一水面，浪腹右侧始终留空。
+      g.save();g.globalAlpha=p.alpha*smooth(1,60,h);
+      for(let j=0;j<3;j++){
+        const k=j*5;
+        g.beginPath();g.moveTo(-w*.95,6+k);g.bezierCurveTo(-w*.52,-h*.04,-w*.25,-h*.45,-20,-h*(.57-.05*j));
+        g.bezierCurveTo(1,-h*.18,38,20+k,108,17+k);g.bezierCurveTo(160,17+k,214,-14+k,255,-27+k);
+        g.bezierCurveTo(196,-3+k,157,28+k,95,25+k);g.bezierCurveTo(33,25+k,-4,-h*.14,-22,-h*(.43-.05*j));
+        g.bezierCurveTo(-w*.40,-h*.16,-w*.74,7+k,-w*.95,6+k);g.fillStyle=['#376783','#85abae','#e3e3c9'][j];g.fill();
+      }
+      g.restore();
+    }
     g.strokeStyle=index?'#ecedda':'#d0dfd3';g.lineWidth=1.8;g.beginPath();g.moveTo(-w*.71,-h*.09);g.bezierCurveTo(-w*.36,-h*.28,-9,-h*1.03,-1,-h);g.stroke();
     if(index && h>70 && atlas){
       // 原作前景所特有的破浪纹，落在尖峰之下。印纹随浪顶平移，比例固定。

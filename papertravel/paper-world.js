@@ -1,4 +1,5 @@
 import { FlapSpring } from './vendor/paper-motion.js';
+
 // 纸模型的落脚点采用地图坐标。只在纸边入画后准备纹样、投影和折痕。
 const noise=n=>{const h=Math.sin(n*78.233+1.7)*43758.5453;return h-Math.floor(h);};
 const clamp=x=>Math.min(1,Math.max(0,x));
@@ -80,7 +81,7 @@ function paperGrain(){
   return grain;
 }
 const art=new Map();
-const shades=new Map(),distant=new Map();
+const shades=new WeakMap(),distant=new WeakMap();
 function sprite(kind,n){
   n=n%4;
   const key=kind+n;if(art.has(key))return art.get(key);
@@ -140,19 +141,27 @@ function foldInView(item,v,foot,w,h,reach,weight,dt,snap,sight=v.sightKm){
   motion.age=snap ? .36 : Math.min(.36,motion.age+dt);
   const growing=seed+(1-seed)*ease(motion.age/.36);
   const grow=Math.min(atEdge,growing)*inRange;
-  const near=grow>.88 && distance<=reach;
+  const near=grow>.88 && reach>0 && distance<=reach;
   if(snap)motion.spring.reset(Number(near));else motion.spring.set(Number(near));
   const fold=motion.spring.step(dt),angle=fold*Math.PI/2,ground=Math.cos(angle),lift=Math.sin(angle);
-  const shear=-.63*ground,rise=.37*ground+.97*lift;
+  const shear=-.60*ground,rise=.27*ground+.97*lift;
   return {x,y,w:w*grow,h:h*grow,grow,near,fold,ground,lift,shear,rise,
     depth:y-Math.max(0,ground)*.16*h*grow,alpha:1};
 }
 
 export function landmarkPose(mark,v,dt,snap){
-  const width=(v.w<600?77:Math.max(89,Math.min(115,v.w*.087)))*.70;
+  const distance=Math.hypot(v.vehicle[0]-mark.x,v.vehicle[1]-mark.y);
+  const reach=mark.reachKm;
+  // 进场可以提前一个折页动作；经过后回到原来的贴近距离。窄港口沿用较小半径。
+  const inbound=v.seconds>=mark.stop.showAt && v.seconds<mark.stop.arrival;
+  const unfoldReach=inbound?Math.min(3.5,reach*1.85):reach;
+  const approach=ease((reach+2.4-distance)/2.4);
+  const width=(v.w<600?85:Math.min(146,Math.max(124,v.w*.12)))*(.40+.60*approach);
   // 只错开屏幕上的折痕，地理锚点和开合距离仍取自景点坐标。
   const [x,y]=v.screen(mark.x,mark.y),foot=[x+4.2,y-(v.w<600?17:23)];
-  const pose=foldInView(mark,v,foot,width,width*.70,mark.reachKm,.43,dt,snap);
+  // 密集街区两处会同时落在近车半径内。新页开始时，经过的上一张交还画面。
+  const passed=mark.stop.at<v.featureAt;
+  const pose=foldInView(mark,v,foot,width,width*.70,passed?0:unfoldReach,.43,dt,snap);
   if(!pose)return null;
   pose.mark=mark;pose.paper=mark.print();
   pose.rect=[-pose.w/2,-pose.h*100/105,pose.w,pose.h];
@@ -171,15 +180,39 @@ export function sceneryPose(item,v,dt,snap){
   return pose;
 }
 
-function paintPaper(g,p,shadow){
+// 山片上的遮挡只擦淡目标附近的纸。用同一张小画布保留山顶、侧坡和原有纸纹。
+let ridgeMask;
+function visibleRidge(p){
+  if(!ridgeMask){ridgeMask=document.createElement('canvas');ridgeMask.width=278;ridgeMask.height=198;}
+  const c=ridgeMask.getContext('2d'),{width,height}=ridgeMask;
+  c.clearRect(0,0,width,height);
+  if(p.sheet)c.drawImage(p.sheet,p.variant*200,p.distant?284:0,200,142,0,0,width,height);
+  else c.drawImage(p.distant?paperLayer(p.paper,'distant'):p.paper,0,0,width,height);
+  const [x,y,w,h]=p.rect;
+  const screen=new DOMMatrix([.98,.085,p.shear,p.rise,p.x,p.y]).translate(x,y).scale(w/width,h/height);
+  c.save();c.setTransform(screen.inverse());c.globalCompositeOperation='destination-out';
+  for(const target of p.covered){
+    const radius=target.radius*1.5+4;
+    const wash=c.createRadialGradient(target.x,target.y,radius*.42,target.x,target.y,radius);
+    wash.addColorStop(0,'rgba(0,0,0,'+(1-target.alpha)+')');wash.addColorStop(1,'transparent');
+    c.fillStyle=wash;c.fillRect(target.x-radius,target.y-radius,2*radius,2*radius);
+  }
+  c.restore();return ridgeMask;
+}
+
+function paintPaper(g,p,shadow,time){
   g.save();g.translate(p.x+(shadow?1.1*p.grow:0),p.y+(shadow?1.2*p.grow:0));
-  g.transform(.98,.085,shadow?-.63*p.ground-.46*p.lift:p.shear,shadow?.37*p.ground-.24*p.lift:p.rise,0,0);
-  g.globalAlpha=p.alpha*(shadow?.29-.06*p.lift:1);
+  g.transform(.98,.085,shadow?-.60*p.ground-.40*p.lift:p.shear,shadow?.27*p.ground-.22*p.lift:p.rise,0,0);
+  g.globalAlpha=(p.covered?1:p.alpha)*(shadow?.29-.06*p.lift:1);
+  if(!shadow && p.covered){g.drawImage(visibleRidge(p),...p.rect);g.restore();return;}
   if(p.sheet){
     const row=shadow?1:p.distant?2:0;g.drawImage(p.sheet,p.variant*200,row*142,200,142,...p.rect);g.restore();return;
   }
   const ink=shadow?paperLayer(p.paper,'shadow'):p.distant?paperLayer(p.paper,'distant'):p.paper;
-  g.drawImage(ink,...p.rect);g.restore();
+  g.drawImage(ink,...p.rect);
+  const detail=!shadow && p.lift>.7 && p.mark?.animate;
+  if(detail){g.translate(p.rect[0],p.rect[1]);g.scale(p.rect[2]/150,p.rect[3]/105);detail(g,time);}
+  g.restore();
 }
 
 export function drawPieces(g,items,v,time,targets,drawCar,landmarks,dt,snap,sheets){
@@ -189,7 +222,9 @@ export function drawPieces(g,items,v,time,targets,drawCar,landmarks,dt,snap,shee
     const p=sceneryPose(item,v,dt,snap);
     if(!p)continue;
     if(item.kind==='tree'||item.kind==='pine')p.shear+=.013*p.lift*Math.sin(time*1.06+item.id);
-    p.alpha=mountainOpacity(p.x,p.y,p.w/2,p.h*p.rise,targets,p.shear/p.rise,p.depth);
+    const opacity=nearby=>mountainOpacity(p.x,p.y,p.w/2,p.h*p.rise,nearby,p.shear/p.rise,p.depth);
+    p.alpha=opacity(targets);
+    if(p.ridge && p.alpha<1)p.covered=targets.map(t=>({...t,alpha:opacity([t])})).filter(t=>t.alpha<1);
     if(sheets){
       p.sheet=sheets.get(item.kind);
       if(p.sheet===undefined){item.motion=null;continue;}
@@ -199,15 +234,25 @@ export function drawPieces(g,items,v,time,targets,drawCar,landmarks,dt,snap,shee
     p.distant=Math.abs(p.y-v.cart[1])>v.h*.38;
     list.push(p);
   }
-  for(const p of list)paintPaper(g,p,true);
+  for(const p of list){
+    paintPaper(g,p,true);
+    if(p.mark && p.lift>.1){
+      // 纸脚的背胶舌压在原折痕上，影子绕同一条底边转动。
+      g.save();g.translate(p.x,p.y);g.transform(.98,.085,0,1,0,0);
+      g.globalAlpha=.85*p.lift;
+      face(g,[[-p.w*.19,-1],[p.w*.20,-1],[p.w*.24,2.6],[-p.w*.15,2.6]],'#e6d8b4','#97846c',.65);
+      stroke(g,-p.w*.18,.2,p.w*.19,.2,'#76634e',.85);
+      g.restore();
+    }
+  }
   list.sort((a,b)=>a.depth-b.depth);
   const raised=[];
   for(const p of list){
     if(p.mark && (p.near || p.fold>.05))raised.push(p);
-    else paintPaper(g,p,false);
+    else paintPaper(g,p,false,time);
   }
   // 立起的景点完整露出，贴地时重新参与地面的深度排序。
-  for(const p of raised)paintPaper(g,p,false);
+  for(const p of raised)paintPaper(g,p,false,time);
   // 临海弯道仍可能与近处屋檐重合。布景按深度淡化后再画车船，保留行车轮廓。
   drawCar();
   return list.filter(p=>p.ridge && p.alpha<.98).length;

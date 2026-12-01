@@ -86,13 +86,14 @@ async function open(browser,entry,viewport,phone=false,at){
 async function follow(page,landmark,id,ms){
   return page.evaluate(([id,index,ms])=>{
     const btn=document.querySelector('.landmark[data-stop="'+id+'"]'),n=Math.ceil(ms/33);
-    let peak=-1,hingeError=0;
+    let peak=-1,hingeError=0,enabled=!btn.disabled,entries=0;
     for(let i=0;i<n;i++){
       window.advanceTrip(ms/n);const p=window.inks[id];
       peak=Math.max(peak,p.shear);
+      if(!btn.disabled && !enabled)entries++;enabled=!btn.disabled;
       hingeError=Math.max(hingeError,Math.abs(p.x-parseFloat(btn.style.left)),Math.abs(p.y-parseFloat(btn.style.top)));
     }
-    return {peak,hingeError,disabled:btn.disabled,shear:window.inks[id].shear};
+    return {peak,hingeError,entries,disabled:btn.disabled,shear:window.inks[id].shear};
   },[id,landmark,ms]);
 }
 async function checkViewport(browser,entry,phone){
@@ -105,10 +106,11 @@ async function checkViewport(browser,entry,phone){
       await advance(page,begin*1000-650);await advance(page,650,16);
       const btn=page.locator('.landmark[data-stop="'+id+'"]');
       assert.ok(await btn.isDisabled());
-      assert.ok(Math.abs(await page.evaluate(id=>window.inks[id].shear,id)+.63)<.002);
+      assert.ok(Math.abs(await page.evaluate(id=>window.inks[id].shear,id)+.60)<.002);
       const before=await page.evaluate(id=>window.inkPixels(id),id);
       const up=await follow(page,i,id,(mid-begin)*1000);
       assert.ok(!up.disabled && up.peak>.025 && Math.abs(up.shear)<.01 && up.hingeError<.02);
+      assert.equal(up.entries,1,'立稳后只开放一次触点 '+id);
       assert.equal(await page.evaluate(()=>window.frontPaper),id,'立起的地标应完整露在布景前方');
       const rect=await btn.boundingBox();await page.mouse.click(rect.x+rect.width/2,rect.y+rect.height*.52);
       assert.ok(await page.locator('#detail').isVisible());
@@ -116,7 +118,7 @@ async function checkViewport(browser,entry,phone){
       assert.equal(await page.evaluate(id=>JSON.stringify(window.inks[id]),id),pause);
       await dismiss(page,()=>page.keyboard.press('Escape'));await advance(page,0);
       const down=await follow(page,i,id,(end-mid)*1000);
-      assert.ok(down.disabled && Math.abs(down.shear+.63)<.002 && down.hingeError<.02);
+      assert.ok(down.disabled && Math.abs(down.shear+.60)<.002 && down.hingeError<.02);
       const after=await page.evaluate(id=>window.inkPixels(id),id);
       assert.ok(before>70 && after>70,'贴地可见面积 '+id+' '+[before,after]);
       const flat=await btn.boundingBox();await page.mouse.click(flat.x+flat.width/2,flat.y+flat.height/2);

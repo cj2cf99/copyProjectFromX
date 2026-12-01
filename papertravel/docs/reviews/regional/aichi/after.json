@@ -1,0 +1,128 @@
+{
+  "region": "aichi",
+  "phase": "after",
+  "desktop": {
+    "reads": [
+      [
+        "imou",
+        95,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "osu",
+        105,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "nagoya",
+        115,
+        true,
+        true,
+        "car"
+      ]
+    ],
+    "tiles": 6,
+    "pending": 1,
+    "regions": 2,
+    "edges": [
+      [
+        100,
+        "imou",
+        "aichi"
+      ],
+      [
+        110,
+        "osu",
+        "aichi"
+      ],
+      [
+        120,
+        "nagoya",
+        "aichi"
+      ],
+      [
+        120.5,
+        "yanagase",
+        "gifu"
+      ],
+      [
+        121.5,
+        "yanagase",
+        "gifu"
+      ]
+    ]
+  },
+  "phone": {
+    "reads": [
+      [
+        "imou",
+        95,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "osu",
+        105,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "nagoya",
+        115,
+        true,
+        true,
+        "car"
+      ]
+    ],
+    "tiles": 8,
+    "pending": 2,
+    "regions": 2,
+    "edges": [
+      [
+        100,
+        "osu",
+        "aichi"
+      ],
+      [
+        110,
+        "nagoya",
+        "aichi"
+      ],
+      [
+        120,
+        "yanagase",
+        "gifu"
+      ],
+      [
+        121.5,
+        "yanagase",
+        "gifu"
+      ]
+    ]
+  },
+  "native": [
+    {
+      "seconds": 120,
+      "frames": 342,
+      "median": 6.1,
+      "p95": 12.3,
+      "max": 24.3,
+      "jumpMax": 230.8,
+      "regions": [
+        "aichi",
+        "gifu"
+      ],
+      "maxTiles": 6,
+      "maxPending": 2,
+      "blank": false
+    }
+  ],
+  "findings": [],
+  "errors": []
+}

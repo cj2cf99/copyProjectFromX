@@ -1,19 +1,20 @@
-import {printCard,printSymbol} from './art.js';
+import {printCard,printSymbol,printMotion,fibreSheet} from './art.js';
 import {makeOcean} from './ocean.js';
 import {landscapeView,drawForeground,passageAt,project,routePosition} from './scene.js';
 import {landmarkPose} from './paper-world.js';
-import {stops,regions,duration,positionAt,entryTime,nearbyAt,guideAtTime} from './stops.js';
+import {stops,regions,duration,positionAt,entryTime,nearbyAt,guideAtTime,regionAtTime} from './stops.js';
 import {mapStream,regionalStream,paperSheets,readAsset} from './world-stream.js';
 
 const $=id=>document.getElementById(id);
 const theatre=$('theatre'),scenery=$('scenery'),ctx=scenery.getContext('2d'),dialog=$('detail'),slider=$('position');
-const tv=$('guide');
+const tv=$('guide'),fibres=$('paper-fibres');
+fibres.style.backgroundImage='url("'+fibreSheet().toDataURL()+'")';
 const entry=new URLSearchParams(location.search).get('at');
 const guideMenu=$('region-select');
 for(const [id,r] of Object.entries(regions)){const option=document.createElement('option');option.value=id;option.textContent=r.name;guideMenu.append(option);}
 let elapsed=entryTime(entry),seaTime=elapsed-13,last=null,running=true,ready=false,frameId=0,paintId=0;
 let terrain,ocean,foam=null,foamRequest=null,foamRetry=0,lastSeaPaint=NaN,lastSeaPosition=NaN;
-let selectedWhilePaused=false,chosen=null,tvAge=0,detailStop=null,focusBefore=null,regionKey='';
+let selectedWhilePaused=false,chosen=null,detailStop=null,focusBefore=null,regionKey='';
 const marks=new Map();
 function text(el,value){if(el.textContent!==value)el.textContent=value;}
 function repaint(){
@@ -27,24 +28,24 @@ function syncRegion(seconds){
   for(const stop of stops){
     if(!ids.includes(stop.region)||marks.has(stop.id))continue;
     const button=document.createElement('button');button.type='button';button.className='landmark';button.hidden=button.disabled=true;
-    button.dataset.staticAction='';button.dataset.stop=stop.id;button.setAttribute('aria-label','打开'+stop.name+'介绍');
+    button.dataset.staticAction='';button.dataset.stop=stop.id;button.setAttribute('aria-label','打开'+(stop.label??stop.name)+'介绍');
     const name=document.createElement('span');name.className='stand-name';name.textContent=stop.short;button.append(name);
     button.onclick=()=>openStop(stop,button);$('landmarks').append(button);
     const [x,y]=project(...(stop.ll||routePosition(stop.at)));let paper=null;
-    marks.set(stop.id,{x,y,stop,button,reachKm:stop.reachKm,print(){
+    marks.set(stop.id,{x,y,stop,button,animate:printMotion[stop.id],reachKm:stop.reachKm,print(){
       if(!paper){paper=document.createElement('canvas');paper.width=300;paper.height=210;paper.dataset.print=stop.id;printSymbol(paper,stop.art);}return paper;
     }});
   }
   const region=regions[ids[0]];guideMenu.value=ids[0];text($('pref-name'),region.name);text($('pref-roman'),region.roman);text($('chapter-route'),region.towns);
 }
-function updateTV(s,dt,snap){
-  if(s!==chosen){
-    chosen=s;tvAge=0;theatre.dataset.feature=s.id;
-    text($('tv-channel'),regions[s.region].name+' · '+s.category);text($('tv-title'),s.name);
-    tv.setAttribute('aria-label','打开'+s.name+'介绍');printSymbol($('tv-art'),s.art);
-  }
-  tvAge=snap?s.caption.length:tvAge+dt;
-  text($('tv-caption'),s.caption.slice(0,Math.min(s.caption.length,2+Math.floor(tvAge*6))));
+function updateTV(s,snap){
+  if(s===chosen)return;
+  const turn=chosen&&!snap,art=$('tv-art');
+  chosen=s;theatre.dataset.feature=s.id;
+  text($('tv-channel'),regions[s.region].name+' · '+s.category);text($('tv-title'),s.label??s.name);
+  text($('tv-caption'),s.caption);tv.setAttribute('aria-label','打开'+(s.label??s.name)+'介绍');
+  printSymbol(art,s.art);
+  if(turn)art.animate([{transform:'perspective(100px) rotateY(-25deg)'},{transform:'none'}],{duration:170,easing:'ease-out'});
 }
 function showDetail(s,doc){
   if(detailStop!==s||!dialog.open)return;
@@ -102,10 +103,14 @@ const totalTime=clockText(duration);
 function draw(dt,snap=false){
   if(!ready||document.hidden||dialog.open)return;
   const p=positionAt(elapsed),view=viewAt(p),{w,h}=view;if(!w||!h)return;
+  view.seconds=elapsed;
   const dpr=Math.min(window.devicePixelRatio||1,1.6),cw=Math.round(w*dpr),ch=Math.round(h*dpr),resized=scenery.width!==cw||scenery.height!==ch;
   for(const cv of [scenery,$('ocean')])if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch;}
+  const [paperX,paperY]=view.screen(0,0);
+  fibres.style.transform='translate3d('+paperX%96+'px,'+paperY%96+'px,0)';
   syncRegion(elapsed);tiles.view(view);updateFoam(p);
-  const focus=guideAtTime(elapsed);updateTV(focus,dt,snap);
+  const focus=guideAtTime(elapsed),region=regionAtTime(elapsed);
+  view.featureAt=focus.at;updateTV(focus,snap);
   if(resized||!Number.isFinite(lastSeaPaint)||Math.abs(seaTime-lastSeaPaint)>=1/40||p!==lastSeaPosition && dt===0){
     ocean.draw(w,h,seaTime,view,t=>viewAt(positionAt(Math.min(duration,elapsed+t))),p>.32 && p<1.10,foam);lastSeaPaint=seaTime;lastSeaPosition=p;
   }
@@ -113,15 +118,20 @@ function draw(dt,snap=false){
   for(const mark of marks.values()){
     const node=mark.button,pose=landmarkPose(mark,view,dt,snap);node.hidden=!pose;
     if(!pose){node.disabled=true;node.dataset.upright='false';continue;}
-    poses.push(pose);node.style.left=pose.x+'px';node.style.top=pose.y+'px';node.style.width=pose.w+'px';node.style.height=pose.h+'px';
+    pose.focused=mark.stop===focus;poses.push(pose);
+    node.style.left=pose.x+'px';node.style.top=pose.y+'px';node.style.width=pose.w+'px';node.style.height=pose.h+'px';
     node.style.transform='translate(-50%,-100%) matrix(.98,.085,'+pose.shear+','+pose.rise+',0,0)';
     node.style.setProperty('--name-opacity',Math.max(0,Math.min(1,(pose.fold-.55)/.4)));
-    node.disabled=!pose.near||pose.fold<.72||pose.grow<.90;node.dataset.upright=String(!node.disabled);
+    const spring=mark.motion.spring;
+    // 经过直立位置时可能仍在高速摆动，用剩余振幅判定可点，避免触点一闪即逝。
+    const settled=spring.locked && Math.hypot(pose.fold-1,spring.v/spring.wL)<.055;
+    node.disabled=!pose.near||!settled||pose.grow<.90;
+    node.style.zIndex=mark.stop===focus?'2':'1';node.dataset.upright=String(!node.disabled);
   }
   terrain.pieces=places.pieces;drawForeground(ctx,view,p,seaTime,terrain,{x:cw/w,y:ch/h},poses,dt,snap);
-  const passage=passageAt(p);theatre.dataset.transport=passage?.[2]||'car';theatre.dataset.region=focus.region;
+  const passage=passageAt(p);theatre.dataset.transport=passage?.[2]||'car';theatre.dataset.region=region;
   theatre.dataset.tiles=String(tiles.resident);theatre.dataset.pending=String(tiles.pending);theatre.dataset.regions=String(places.size);
-  text($('route-label'),passage?.[3]||(elapsed>=duration?'抵达鹿儿岛中央站':regions[focus.region].name+' · '+focus.town));
+  text($('route-label'),passage?.[3]||(elapsed>=duration?'抵达鹿儿岛中央站':regions[region].name+' · '+(focus.region===region?focus.town:'行驶中')));
   text($('clock'),clockText(elapsed)+' / '+totalTime);
   const value=Math.round(elapsed/duration*1000);if(slider.value!==String(value))slider.value=value;
   slider.style.setProperty('--filled',value/10+'%');slider.setAttribute('aria-valuetext',focus.town+'，'+Math.round(value/10)+'%');

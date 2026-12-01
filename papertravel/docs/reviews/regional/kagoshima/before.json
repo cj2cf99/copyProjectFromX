@@ -1,0 +1,113 @@
+{
+  "region": "kagoshima",
+  "phase": "before",
+  "desktop": {
+    "reads": [
+      [
+        "izumi",
+        455,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "sakurajima",
+        465,
+        true,
+        true,
+        "ship"
+      ],
+      [
+        "tenmonkan",
+        475,
+        true,
+        true,
+        "car"
+      ]
+    ],
+    "tiles": 6,
+    "pending": 1,
+    "regions": 2,
+    "edges": [
+      [
+        460,
+        "izumi",
+        "kagoshima"
+      ],
+      [
+        470,
+        "sakurajima",
+        "kagoshima"
+      ],
+      [
+        480,
+        "tenmonkan",
+        "kagoshima"
+      ]
+    ]
+  },
+  "phone": {
+    "reads": [
+      [
+        "izumi",
+        455,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "sakurajima",
+        465,
+        true,
+        true,
+        "ship"
+      ],
+      [
+        "tenmonkan",
+        475,
+        true,
+        true,
+        "car"
+      ]
+    ],
+    "tiles": 7,
+    "pending": 2,
+    "regions": 2,
+    "edges": [
+      [
+        460,
+        "sakurajima",
+        "kagoshima"
+      ],
+      [
+        470,
+        "tenmonkan",
+        "kagoshima"
+      ],
+      [
+        480,
+        "tenmonkan",
+        "kagoshima"
+      ]
+    ]
+  },
+  "native": [
+    {
+      "seconds": 450,
+      "frames": 324,
+      "median": 6.1,
+      "p95": 12.3,
+      "max": 18.4,
+      "jumpMax": 279.5,
+      "regions": [
+        "kumamoto",
+        "kagoshima"
+      ],
+      "maxTiles": 8,
+      "maxPending": 2,
+      "blank": false
+    }
+  ],
+  "findings": [],
+  "errors": []
+}

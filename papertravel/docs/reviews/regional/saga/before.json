@@ -1,0 +1,128 @@
+{
+  "region": "saga",
+  "phase": "before",
+  "desktop": {
+    "reads": [
+      [
+        "tosu",
+        385,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "mitarai",
+        395,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "yoshinogari",
+        405,
+        true,
+        true,
+        "car"
+      ]
+    ],
+    "tiles": 6,
+    "pending": 1,
+    "regions": 2,
+    "edges": [
+      [
+        390,
+        "tosu",
+        "saga"
+      ],
+      [
+        400,
+        "mitarai",
+        "saga"
+      ],
+      [
+        410,
+        "yoshinogari",
+        "saga"
+      ],
+      [
+        410.5,
+        "kora",
+        "fukuoka"
+      ],
+      [
+        411.5,
+        "kora",
+        "fukuoka"
+      ]
+    ]
+  },
+  "phone": {
+    "reads": [
+      [
+        "tosu",
+        385,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "mitarai",
+        395,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "yoshinogari",
+        405,
+        true,
+        true,
+        "car"
+      ]
+    ],
+    "tiles": 7,
+    "pending": 1,
+    "regions": 2,
+    "edges": [
+      [
+        390,
+        "mitarai",
+        "saga"
+      ],
+      [
+        400,
+        "yoshinogari",
+        "saga"
+      ],
+      [
+        410,
+        "kora",
+        "fukuoka"
+      ],
+      [
+        411.5,
+        "kora",
+        "fukuoka"
+      ]
+    ]
+  },
+  "native": [
+    {
+      "seconds": 410,
+      "frames": 426,
+      "median": 6.1,
+      "p95": 6.3,
+      "max": 12.6,
+      "jumpMax": 242.9,
+      "regions": [
+        "saga",
+        "fukuoka"
+      ],
+      "maxTiles": 6,
+      "maxPending": 1,
+      "blank": false
+    }
+  ],
+  "findings": [],
+  "errors": []
+}

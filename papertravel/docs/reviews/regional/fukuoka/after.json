@@ -1,0 +1,168 @@
+{
+  "region": "fukuoka",
+  "phase": "after",
+  "desktop": {
+    "reads": [
+      [
+        "mojiko",
+        365,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "nakasu",
+        375,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "kora",
+        415,
+        true,
+        true,
+        "car"
+      ]
+    ],
+    "tiles": 7,
+    "pending": 1,
+    "regions": 2,
+    "edges": [
+      [
+        370,
+        "mojiko",
+        "fukuoka"
+      ],
+      [
+        380.5,
+        "tosu",
+        "saga"
+      ],
+      [
+        390.5,
+        "mitarai",
+        "saga"
+      ],
+      [
+        400.5,
+        "yoshinogari",
+        "saga"
+      ],
+      [
+        420,
+        "kora",
+        "fukuoka"
+      ],
+      [
+        420.5,
+        "kumamotojo",
+        "kumamoto"
+      ],
+      [
+        421.5,
+        "kumamotojo",
+        "kumamoto"
+      ]
+    ]
+  },
+  "phone": {
+    "reads": [
+      [
+        "mojiko",
+        365,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "nakasu",
+        375,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "kora",
+        415,
+        true,
+        true,
+        "car"
+      ]
+    ],
+    "tiles": 7,
+    "pending": 2,
+    "regions": 2,
+    "edges": [
+      [
+        370,
+        "nakasu",
+        "fukuoka"
+      ],
+      [
+        380.5,
+        "tosu",
+        "saga"
+      ],
+      [
+        390.5,
+        "mitarai",
+        "saga"
+      ],
+      [
+        400.5,
+        "yoshinogari",
+        "saga"
+      ],
+      [
+        410,
+        "kora",
+        "fukuoka"
+      ],
+      [
+        420,
+        "kumamotojo",
+        "kumamoto"
+      ],
+      [
+        421.5,
+        "kumamotojo",
+        "kumamoto"
+      ]
+    ]
+  },
+  "native": [
+    {
+      "seconds": 380,
+      "frames": 306,
+      "median": 6.2,
+      "p95": 12.4,
+      "max": 18,
+      "jumpMax": 286.1,
+      "regions": [
+        "fukuoka",
+        "saga"
+      ],
+      "maxTiles": 7,
+      "maxPending": 2,
+      "blank": false
+    },
+    {
+      "seconds": 420,
+      "frames": 365,
+      "median": 6.1,
+      "p95": 12.2,
+      "max": 12.4,
+      "jumpMax": 364.5,
+      "regions": [
+        "fukuoka",
+        "kumamoto"
+      ],
+      "maxTiles": 6,
+      "maxPending": 2,
+      "blank": false
+    }
+  ],
+  "findings": [],
+  "errors": []
+}

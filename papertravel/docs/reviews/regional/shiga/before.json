@@ -1,0 +1,128 @@
+{
+  "region": "shiga",
+  "phase": "before",
+  "desktop": {
+    "reads": [
+      [
+        "hikone",
+        155,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "lacollina",
+        165,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "otsu",
+        175,
+        true,
+        true,
+        "car"
+      ]
+    ],
+    "tiles": 8,
+    "pending": 1,
+    "regions": 2,
+    "edges": [
+      [
+        160,
+        "hikone",
+        "shiga"
+      ],
+      [
+        170,
+        "lacollina",
+        "shiga"
+      ],
+      [
+        180,
+        "otsu",
+        "shiga"
+      ],
+      [
+        180.5,
+        "kiyomizu",
+        "kyoto"
+      ],
+      [
+        181.5,
+        "kiyomizu",
+        "kyoto"
+      ]
+    ]
+  },
+  "phone": {
+    "reads": [
+      [
+        "hikone",
+        155,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "lacollina",
+        165,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "otsu",
+        175,
+        true,
+        true,
+        "car"
+      ]
+    ],
+    "tiles": 6,
+    "pending": 1,
+    "regions": 2,
+    "edges": [
+      [
+        160,
+        "lacollina",
+        "shiga"
+      ],
+      [
+        170,
+        "otsu",
+        "shiga"
+      ],
+      [
+        180,
+        "kiyomizu",
+        "kyoto"
+      ],
+      [
+        181.5,
+        "kiyomizu",
+        "kyoto"
+      ]
+    ]
+  },
+  "native": [
+    {
+      "seconds": 180,
+      "frames": 429,
+      "median": 6.1,
+      "p95": 6.3,
+      "max": 11.7,
+      "jumpMax": 18.4,
+      "regions": [
+        "shiga",
+        "kyoto"
+      ],
+      "maxTiles": 8,
+      "maxPending": 1,
+      "blank": false
+    }
+  ],
+  "findings": [],
+  "errors": []
+}

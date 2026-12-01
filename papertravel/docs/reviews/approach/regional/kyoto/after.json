@@ -1,0 +1,123 @@
+{
+  "region": "kyoto",
+  "phase": "after",
+  "desktop": {
+    "reads": [
+      [
+        "kiyomizu",
+        184.99261192630772,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "nishiki",
+        186.15174647555884,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "arashiyama",
+        191.57148513452387,
+        true,
+        true,
+        "car"
+      ]
+    ],
+    "tiles": 7,
+    "pending": 1,
+    "regions": 2,
+    "edges": [
+      [
+        185.17261192630772,
+        "nishiki",
+        "kyoto"
+      ],
+      [
+        201.31708602106696,
+        "arashiyama",
+        "osaka"
+      ],
+      [
+        202.31708602106696,
+        "minoh",
+        "osaka"
+      ],
+      [
+        202.81708602106696,
+        "minoh",
+        "osaka"
+      ]
+    ]
+  },
+  "phone": {
+    "reads": [
+      [
+        "kiyomizu",
+        184.99261192630772,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "nishiki",
+        186.15174647555884,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "arashiyama",
+        191.57148513452387,
+        true,
+        true,
+        "car"
+      ]
+    ],
+    "tiles": 6,
+    "pending": 2,
+    "regions": 2,
+    "edges": [
+      [
+        185.17261192630772,
+        "nishiki",
+        "kyoto"
+      ],
+      [
+        189.29081059676486,
+        "arashiyama",
+        "kyoto"
+      ],
+      [
+        202.31708602106696,
+        "minoh",
+        "osaka"
+      ],
+      [
+        202.81708602106696,
+        "minoh",
+        "osaka"
+      ]
+    ]
+  },
+  "native": [
+    {
+      "seconds": 197.20589086540738,
+      "frames": 211,
+      "median": 12.2,
+      "p95": 20.7,
+      "max": 31,
+      "jumpMax": 68.4,
+      "regions": [
+        "kyoto",
+        "osaka"
+      ],
+      "maxTiles": 6,
+      "maxPending": 2,
+      "blank": false
+    }
+  ],
+  "findings": [],
+  "errors": []
+}

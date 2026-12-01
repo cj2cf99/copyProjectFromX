@@ -1,0 +1,123 @@
+{
+  "region": "kumamoto",
+  "phase": "before",
+  "desktop": {
+    "reads": [
+      [
+        "kumamotojo",
+        425,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "suizenji",
+        435,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "yatsushiro",
+        445,
+        true,
+        true,
+        "car"
+      ]
+    ],
+    "tiles": 7,
+    "pending": 2,
+    "regions": 2,
+    "edges": [
+      [
+        430,
+        "suizenji",
+        "kumamoto"
+      ],
+      [
+        440,
+        "yatsushiro",
+        "kumamoto"
+      ],
+      [
+        450,
+        "izumi",
+        "kagoshima"
+      ],
+      [
+        451.5,
+        "izumi",
+        "kagoshima"
+      ]
+    ]
+  },
+  "phone": {
+    "reads": [
+      [
+        "kumamotojo",
+        425,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "suizenji",
+        435,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "yatsushiro",
+        445,
+        true,
+        true,
+        "car"
+      ]
+    ],
+    "tiles": 8,
+    "pending": 2,
+    "regions": 2,
+    "edges": [
+      [
+        430,
+        "suizenji",
+        "kumamoto"
+      ],
+      [
+        440,
+        "yatsushiro",
+        "kumamoto"
+      ],
+      [
+        450,
+        "izumi",
+        "kagoshima"
+      ],
+      [
+        451.5,
+        "izumi",
+        "kagoshima"
+      ]
+    ]
+  },
+  "native": [
+    {
+      "seconds": 450,
+      "frames": 327,
+      "median": 6.1,
+      "p95": 12.3,
+      "max": 18.5,
+      "jumpMax": 36.5,
+      "regions": [
+        "kumamoto",
+        "kagoshima"
+      ],
+      "maxTiles": 8,
+      "maxPending": 2,
+      "blank": false
+    }
+  ],
+  "findings": [],
+  "errors": []
+}

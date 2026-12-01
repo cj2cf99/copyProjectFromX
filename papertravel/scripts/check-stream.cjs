@@ -1,7 +1,7 @@
 // 慢网与来回拖动时量取真实请求、底图覆盖、已释放位图和浏览器帧间隔。
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),sharp=require('sharp');
 const {chrome,controlledFrames,advance,seekRoad}=require('./check.cjs');
-const url=process.env.TRIP_URL||'http://127.0.0.1:51378/';
+const url=process.env.TRIP_URL||'http://127.0.0.1:51416/';
 async function seams(){
   const dir=path.resolve(__dirname,'../assets/corridor'),cells=new Map();
   const mask=fs.readFileSync(path.join(dir,'water.rle'));

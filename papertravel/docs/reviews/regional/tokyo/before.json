@@ -1,0 +1,127 @@
+{
+  "region": "tokyo",
+  "phase": "before",
+  "desktop": {
+    "reads": [
+      [
+        "asakusa",
+        5,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "marunouchi",
+        15,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "hamarikyu",
+        25,
+        true,
+        true,
+        "car"
+      ]
+    ],
+    "tiles": 6,
+    "pending": 0,
+    "regions": 2,
+    "edges": [
+      [
+        10,
+        "asakusa",
+        "tokyo"
+      ],
+      [
+        20,
+        "marunouchi",
+        "tokyo"
+      ],
+      [
+        30,
+        "hamarikyu",
+        "tokyo"
+      ],
+      [
+        30.5,
+        "yokohama",
+        "kanagawa"
+      ],
+      [
+        31.5,
+        "yokohama",
+        "kanagawa"
+      ]
+    ]
+  },
+  "phone": {
+    "reads": [
+      [
+        "asakusa",
+        5,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "marunouchi",
+        15,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "hamarikyu",
+        25,
+        true,
+        true,
+        "car"
+      ]
+    ],
+    "tiles": 7,
+    "pending": 1,
+    "regions": 2,
+    "edges": [
+      [
+        10,
+        "marunouchi",
+        "tokyo"
+      ],
+      [
+        20,
+        "hamarikyu",
+        "tokyo"
+      ],
+      [
+        30,
+        "yokohama",
+        "kanagawa"
+      ],
+      [
+        31.5,
+        "yokohama",
+        "kanagawa"
+      ]
+    ]
+  },
+  "native": [
+    {
+      "seconds": 30,
+      "frames": 342,
+      "median": 6.1,
+      "p95": 6.3,
+      "max": 285.4,
+      "regions": [
+        "tokyo",
+        "kanagawa"
+      ],
+      "maxTiles": 4,
+      "maxPending": 2,
+      "blank": false
+    }
+  ],
+  "findings": [],
+  "errors": []
+}

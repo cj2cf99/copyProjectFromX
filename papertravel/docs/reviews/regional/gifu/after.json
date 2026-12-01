@@ -1,0 +1,128 @@
+{
+  "region": "gifu",
+  "phase": "after",
+  "desktop": {
+    "reads": [
+      [
+        "yanagase",
+        125,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "ukai",
+        135,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "yoro",
+        145,
+        true,
+        true,
+        "car"
+      ]
+    ],
+    "tiles": 7,
+    "pending": 2,
+    "regions": 2,
+    "edges": [
+      [
+        130,
+        "yanagase",
+        "gifu"
+      ],
+      [
+        140,
+        "ukai",
+        "gifu"
+      ],
+      [
+        150,
+        "yoro",
+        "gifu"
+      ],
+      [
+        150.5,
+        "hikone",
+        "shiga"
+      ],
+      [
+        151.5,
+        "hikone",
+        "shiga"
+      ]
+    ]
+  },
+  "phone": {
+    "reads": [
+      [
+        "yanagase",
+        125,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "ukai",
+        135,
+        true,
+        true,
+        "car"
+      ],
+      [
+        "yoro",
+        145,
+        true,
+        true,
+        "car"
+      ]
+    ],
+    "tiles": 8,
+    "pending": 2,
+    "regions": 2,
+    "edges": [
+      [
+        130,
+        "ukai",
+        "gifu"
+      ],
+      [
+        140,
+        "yoro",
+        "gifu"
+      ],
+      [
+        150,
+        "hikone",
+        "shiga"
+      ],
+      [
+        151.5,
+        "hikone",
+        "shiga"
+      ]
+    ]
+  },
+  "native": [
+    {
+      "seconds": 150,
+      "frames": 427,
+      "median": 6.1,
+      "p95": 6.3,
+      "max": 12.3,
+      "jumpMax": 218.4,
+      "regions": [
+        "gifu",
+        "shiga"
+      ],
+      "maxTiles": 8,
+      "maxPending": 2,
+      "blank": false
+    }
+  ],
+  "findings": [],
+  "errors": []
+}

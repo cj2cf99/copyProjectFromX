@@ -1,32 +1,11 @@
 import { vehicle,airplane } from './art.js';
-import {extension,passages,railway} from './corridor-route.js';
+import {railway} from './corridor-route.js';
 import {mapRect} from './map-index.js';
 import { drawPieces } from './paper-world.js';
-import {start,finish} from './stops.js';
+import {start,finish,fullRoute,passageAt,routePosition,routeHeading} from './route-track.js';
+export {route,tokyoRoad,shizuokaRoad,fullRoute,crossings,passageAt,isAtSea,routeHeading,routePosition} from './route-track.js';
 const rad=40*Math.PI/180,A=Math.cos(rad),B=Math.sin(rad);
 const clamp=x=>Math.max(0,Math.min(1,x));
-export const route=[
-  [0,139.710,35.601],[.045,139.681,35.592],[.075,139.666,35.582],
-  [.112,139.648,35.563],[.145,139.631,35.533],[.185,139.617,35.507],
-  [.207,139.621,35.486],[.232,139.626,35.466],[.265,139.635,35.454],
-  [.295,139.623,35.442],[.324,139.605,35.429],[.350,139.586,35.414],
-  [.378,139.563,35.403],[.410,139.545,35.374],[.443,139.544,35.349],[.476,139.556,35.326],
-  [.502,139.548,35.320],[.527,139.536,35.316],[.548,139.521,35.309],
-  [.565,139.500,35.310],[.588,139.484,35.311],[.605,139.481,35.307],
-  [.625,139.476,35.305],[.650,139.471,35.302],[.674,139.473,35.300],
-  [.695,139.471,35.302],[.718,139.476,35.305],[.735,139.481,35.307],
-  [.753,139.475,35.315],[.774,139.441,35.321],[.797,139.402,35.326],
-  [.813,139.364,35.328],[.83,139.330,35.320],[.85,139.313,35.312],
-  [.87,139.263,35.297],[.89,139.215,35.283],[.913,139.175,35.268],
-  [.935,139.155,35.256],[.955,139.136,35.228],[.972,139.113,35.195],
-  [.985,139.094,35.155],[1,139.078,35.103]
-];
-export const tokyoRoad=[[start,139.8020,35.7145],[-.57,139.79665,35.71104],[-.51,139.790,35.705],[-.44,139.778,35.693],[-.365,139.7658,35.6812],[-.29,139.7607,35.6708],[-.19,139.7637,35.6596],[-.13,139.748,35.645],[-.075,139.739,35.629],[0,...route[0].slice(1)]];
-export const shizuokaRoad=[[1,...route.at(-1).slice(1)],[1.045,139.0671,35.1009],[1.105,139.047,35.107],[1.17,139.017,35.111],[1.225,138.983,35.120],[1.27,138.943,35.129],[1.30,138.9108,35.1263],[1.34,138.9119,35.1201],[1.41,138.894,35.117],[1.48,138.867,35.108],[1.54,138.860,35.098],[1.59,138.8585,35.0839],[1.625,138.856,35.082]];
-export const fullRoute=[...tokyoRoad.slice(0,-1),...route,...shizuokaRoad.slice(1),...extension.slice(1)];
-export const crossings=[[.605,.674,'ship','片濑码头 → 江之岛'],[.674,.735,'ship','江之岛 → 片濑码头'],...passages];
-export const passageAt=p=>crossings.find(([from,to])=>p>=from && p<to);
-export const isAtSea=p=>passageAt(p)?.[2]==='ship';
 // 地形瓦片沿用制图时的斜向网格。显示方位只由下面的正北视图决定。
 export function project(lon,lat){
   const e=(lon-139.36)*90.7,n=(lat-35.42)*111.1;
@@ -42,20 +21,6 @@ function northUp(scale,ox,oy){
     return [-A*east-B*north,-B*east+A*north];
   }
   return {matrix:[a,b,c,d,ox,oy],screen,point,gridAt};
-}
-function routeSegment(p){
-  let lo=0,hi=fullRoute.length-1;
-  while(hi-lo>1){const i=(lo+hi)>>1;if(fullRoute[i][0]<=p)lo=i;else hi=i;}
-  return hi;
-}
-export function routeHeading(p){
-  const i=routeSegment(p),from=fullRoute[i-1],to=fullRoute[i];
-  return Math.atan2(-(to[2]-from[2])*111.1,(to[1]-from[1])*90.7);
-}
-export function routePosition(p){
-  const i=routeSegment(p);
-  const [t0,x0,y0]=fullRoute[i-1],[t1,x1,y1]=fullRoute[i],k=clamp((p-t0)/(t1-t0));
-  return [x0+k*(x1-x0),y0+k*(y1-y0)];
 }
 export function landscapeView(w,h,p){
   const ramp=v=>{v=clamp(v);return v*v*(3-2*v);};
@@ -94,18 +59,20 @@ function lettering(g,text,x,y,size,color,background='#f2ebd4'){
   g.font='600 '+size+'px "Microsoft YaHei",sans-serif';g.lineWidth=2.8;
   g.strokeStyle=background;g.lineJoin='round';g.strokeText(text,x,y);g.fillStyle=color;g.fillText(text,x,y);
 }
+
 function mapBase(g,v,terrain){
   const {w,h,point,scale}=v;
   g.save();g.transform(...v.matrix);
   g.drawImage(terrain.main,...mapRect);
   terrain.tiles.paint(g);
+
   const mobile=w<600,paths=roadPaths();
   function stroke(path,color,width,dash=[]){
     g.strokeStyle=color;g.lineWidth=width/scale;g.setLineDash(dash.map(n=>n/scale));g.stroke(path);
   }
   g.lineJoin='round';g.lineCap='round';
   stroke(paths.trunk,'#937e5c',mobile?1.3:1.9,[4,3]);
-  stroke(paths.road,'#a38c69',mobile?7.7:11.2);stroke(paths.road,'#ecd5ac',mobile?6:9);stroke(paths.road,'#fff1d7',1,[5,7]);
+  stroke(paths.road,'#ac9674',mobile?5.7:8);stroke(paths.road,'#ead7b4',mobile?4.3:6.3);stroke(paths.road,'#fff0d1',.75,[4,6]);
   stroke(paths.ship,'#285674',1.8,[2,4]);stroke(paths.plane,'#86513a',2,[6,4]);
   g.restore();
   const names=[
@@ -167,12 +134,11 @@ export function drawForeground(g,view,p,time,terrain,pixelRatio,landmarks,dt,sna
   const zoom=(w<600?.52:.67)*.70;
   const targets=[{x:cart[0],y:cart[1]-19*zoom,foot:cart[1],radius:35*zoom}];
   for(const m of landmarks){
-    targets.push({x:m.x-m.shear*m.h*.5,y:m.y-m.rise*m.h*.48,foot:m.depth,radius:m.w*.32});
+    if(m.focused)targets.push({x:m.x-m.shear*m.h*.5,y:m.y-m.rise*m.h*.48,foot:m.depth,radius:m.w*.32});
   }
   const drawCar=()=>{
   g.save();g.translate(cart[0],cart[1]);
-  g.strokeStyle=floating?'#194b64':'#a74932';g.fillStyle='#fff3d5';g.lineWidth=1.6;
-  g.beginPath();g.ellipse(0,0,zoom*17,zoom*7,0,0,Math.PI*2);g.fill();g.stroke();
+  // 车辆的纸影由轮距与船体决定，落点留给真实路线。
   g.translate(0,-2+(floating?Math.sin(time*2)*1.6:0));
   g.scale(zoom,zoom);if(mode==='plane')airplane(g,routeHeading(p));else vehicle(g,floating,time,routeHeading(p));g.restore();
   };
