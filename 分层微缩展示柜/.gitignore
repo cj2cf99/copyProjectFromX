@@ -3,3 +3,6 @@
 /verification/*.png
 !/verification/01-全景.png
 !/verification/06-三层拆解.png
+/verification/性能优化/*.png
+!/verification/性能优化/01-全景.png
+!/verification/性能优化/06-三层拆解.png

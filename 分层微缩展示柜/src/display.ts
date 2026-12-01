@@ -19,6 +19,9 @@ export const P={
   fabric:material(0x8b3437), ink:material(0x302d32), cream:luminous(0xffe3aa,.45),
 };
 const labelCache=new Map<string,T.MeshStandardMaterial>();
+function printedLabel(map:T.Texture){
+  return new T.MeshStandardMaterial({map,roughness:.61,emissiveMap:map,emissive:0xffffff,emissiveIntensity:.30});
+}
 export function sign(text:string,bg='#294846',fg='#fbd49a',ratio=4) {
   const key=[text,bg,fg,ratio].join('/');
   if(labelCache.has(key))return labelCache.get(key)!;
@@ -31,15 +34,37 @@ export function sign(text:string,bg='#294846',fg='#fbd49a',ratio=4) {
     c.font='600 '+Math.min(h*.62,(w-45)/Math.max(1,[...text].length))+'px "KaiTi","STKaiti","SimSun",serif';
     c.fillText(text,w*.5,h*.53,w-35);
   });
-  const mat=new T.MeshStandardMaterial({map,roughness:.61,emissiveMap:map,emissive:0xffffff,emissiveIntensity:.30});
+  const mat=printedLabel(map);
   labelCache.set(key,mat);return mat;
+}
+// 牌匾用原像素排到同一张印版。字幅四边留底色，远处的缩小纹理也不会串行。
+const printedCards=new WeakMap<T.Material,{face:T.PlaneGeometry,ink:T.MeshStandardMaterial}>();
+let sheet:{canvas:HTMLCanvasElement,context:CanvasRenderingContext2D,ink:T.MeshStandardMaterial,x:number,y:number}|undefined;
+function printedCard(label:T.MeshStandardMaterial,background:string){
+  const old=printedCards.get(label);if(old)return old;
+  const image=label.map!.image as HTMLCanvasElement,pad=8,w=image.width,h=image.height;
+  const size=Math.max(2048,T.MathUtils.ceilPowerOfTwo(w+2*pad));
+  if(sheet&&sheet.x+w+2*pad>sheet.canvas.width){sheet.x=0;sheet.y+=h+2*pad;}
+  if(!sheet||w+2*pad>sheet.canvas.width||sheet.y+h+2*pad>sheet.canvas.height){
+    const canvas=document.createElement('canvas');canvas.width=size;canvas.height=2048;
+    const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+    sheet={canvas,context:canvas.getContext('2d')!,ink:printedLabel(map),x:0,y:0};
+  }
+  const {canvas,context,ink,x,y}=sheet;
+  context.fillStyle=background;context.fillRect(x,y,w+2*pad,h+2*pad);context.drawImage(image,x+pad,y+pad);
+  ink.map!.needsUpdate=true;sheet.x+=w+2*pad;
+  const face=card.clone(),uv=face.attributes.uv;
+  for(let i=0;i<uv.count;i++)uv.setXY(i,(x+pad+uv.getX(i)*w)/canvas.width,1-(y+pad+(1-uv.getY(i))*h)/canvas.height);
+  const result={face,ink};printedCards.set(label,result);return result;
 }
 export function plaque(p:Part,text:string,x:number,y:number,z:number,w:number,h:number,bg?:string,fg?:string,ry=0) {
   p.box(M.brass,x,y,z,w+.07,h+.055,.065,ry);
-  p.put(card,sign(text,bg,fg,w/h),[x+.038*Math.sin(ry),y,z+.038*Math.cos(ry)],[w,h,1],[0,ry,0]);
+  const {face,ink}=printedCard(sign(text,bg,fg,w/h),bg??'#294846');
+  p.put(face,ink,[x+.038*Math.sin(ry),y,z+.038*Math.cos(ry)],[w,h,1],[0,ry,0]);
 }
 import { halfW,halfD,bath,shaftHole } from './plan';
 export { halfW,halfD };
+const deckDepth=new T.MeshBasicMaterial({colorWrite:false,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
 export function tierDeck(p:Part,y:number,level:number) {
   const base=level===2;
   for(const [dy,w,d,h,m] of (base?[
@@ -47,7 +72,15 @@ export function tierDeck(p:Part,y:number,level:number) {
     [-.211,29.89,19.40,.044,M.gold],[-.12,29.57,19.14,.17,M.darkWood],
   ]:[
     [-.50,29.60,19.15,.14,M.darkWood],[-.405,29.70,19.20,.045,M.gold],[-.23,29.60,19.14,.30,M.rosewood],[-.064,29.54,19.08,.04,M.brass],
-  ]) as [number,number,number,number,T.Material][])p.put(chamfer(w+2*halfW-29.4,d+2*halfD-18.9,h,.34,base?[]:level===1?[shaftHole,bath]:[shaftHole]),m,[0,y+dy,0]);
+  ]) as [number,number,number,number,T.Material][]){
+    const board=chamfer(w+2*halfW-29.4,d+2*halfD-18.9,h,.34,base?[]:level===1?[shaftHole,bath]:[shaftHole]);
+    p.put(board,m,[0,y+dy,0]);
+    if(dy===(base?-.12:-.064)){
+      // 先写真实面板的深度，保留电梯与浴池开孔，遮住的下层展件可略过逐像素着色。
+      const depth=new T.Mesh(board,deckDepth);depth.position.y=y+dy;depth.renderOrder=-100;
+      depth.userData.keepSeparate=true;depth.userData.depthOnly=true;p.root.add(depth);
+    }
+  }
   for(const s of [-1,1])for(let i=0;i<18;i++){
     const x=s*(3.1+i*1.22);
     p.box(M.brass,x,y-(base?.43:.25),halfD+.13,.63,.023,.025);

@@ -81,7 +81,7 @@ export function buildGround(parent:T.Group){
   p.put(card,warmPool,[0,.027,2.37],[5.8,2.1,1],[-Math.PI/2,0,0]);p.finish();
   const fauna=skyFauna(parent),wp=new T.Vector3();
   function update(t:number,day:boolean,camera:T.Camera){
-    fauna(t);fair(t,day);drift(t);music(t);streets(t,camera);
+    fauna(t);fair(t,day);drift(t,camera);music(t);streets(t,camera);
     const u=(water.material as T.ShaderMaterial).uniforms;u.time.value=t;u.day.value=day?1:0;
     for(let j=0;j<boats.length;j++){
       const b=boatRoute(j,t),o=boats[j];o.position.set(b.x,canal.level+.012*Math.sin(2*t+j),b.z);

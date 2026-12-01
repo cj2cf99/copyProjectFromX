@@ -1,0 +1,578 @@
+{
+  "baseline": "606b6ddc947f3fe85a27cb321b7058d4ca9a766b",
+  "browser": "Chrome/158.0.8127.88",
+  "gpu": "AMD Radeon 780M / ANGLE D3D11",
+  "output": [
+    1920,
+    1080
+  ],
+  "baselineMeshProfile": [
+    {
+      "name": "全景",
+      "buckets": {
+        "固定 纸人": [
+          193,
+          386,
+          193
+        ],
+        "活动 网格": [
+          280,
+          50426,
+          35
+        ],
+        "活动 实例": [
+          35,
+          107600,
+          35
+        ],
+        "活动 纸人": [
+          15,
+          30,
+          15
+        ],
+        "固定 网格": [
+          364,
+          421935,
+          2
+        ],
+        "活动 其他": [
+          1,
+          705,
+          0
+        ],
+        "固定 实例": [
+          195,
+          352560,
+          175
+        ],
+        "固定 其他": [
+          2,
+          83,
+          0
+        ]
+      },
+      "materials": 464,
+      "top": [
+        [
+          37632,
+          "地表",
+          "MeshStandardMaterial",
+          "SphereGeometry",
+          117,
+          224
+        ],
+        [
+          36288,
+          "曲江水灯",
+          "MeshStandardMaterial",
+          "BufferGeometry",
+          70,
+          336
+        ],
+        [
+          28992,
+          "游廊",
+          "MeshStandardMaterial",
+          "BufferGeometry",
+          86976,
+          1
+        ],
+        [
+          25152,
+          "地表",
+          "MeshStandardMaterial",
+          "BufferGeometry",
+          75456,
+          1
+        ],
+        [
+          18720,
+          "游廊",
+          "MeshStandardMaterial",
+          "BufferGeometry",
+          56160,
+          1
+        ],
+        [
+          18144,
+          "曲江水灯",
+          "MeshStandardMaterial",
+          "BufferGeometry",
+          70,
+          168
+        ],
+        [
+          17988,
+          "地表",
+          "MeshStandardMaterial",
+          "BufferGeometry",
+          53964,
+          1
+        ],
+        [
+          16128,
+          "游廊",
+          "MeshStandardMaterial",
+          "BufferGeometry",
+          48384,
+          1
+        ],
+        [
+          15184,
+          "游廊",
+          "MeshStandardMaterial",
+          "BufferGeometry",
+          45552,
+          1
+        ],
+        [
+          14880,
+          "游廊",
+          "MeshStandardMaterial",
+          "CylinderGeometry",
+          34,
+          744
+        ],
+        [
+          14616,
+          "地表",
+          "MeshStandardMaterial",
+          "SphereGeometry",
+          117,
+          87
+        ],
+        [
+          13056,
+          "地表",
+          "MeshStandardMaterial",
+          "BufferGeometry",
+          45,
+          204
+        ],
+        [
+          12432,
+          "地表",
+          "MeshStandardMaterial",
+          "SphereGeometry",
+          117,
+          74
+        ],
+        [
+          10804,
+          "地表",
+          "MeshStandardMaterial",
+          "BufferGeometry",
+          32412,
+          1
+        ]
+      ],
+      "geometries": 670
+    },
+    {
+      "name": "跟船",
+      "buckets": {
+        "固定 实例": [
+          81,
+          208948,
+          81
+        ],
+        "固定 纸人": [
+          20,
+          40,
+          20
+        ],
+        "固定 网格": [
+          131,
+          193744,
+          2
+        ],
+        "活动 实例": [
+          16,
+          83080,
+          16
+        ],
+        "活动 网格": [
+          70,
+          17628,
+          5
+        ],
+        "活动 纸人": [
+          8,
+          16,
+          8
+        ],
+        "活动 其他": [
+          1,
+          705,
+          0
+        ],
+        "固定 其他": [
+          2,
+          83,
+          0
+        ]
+      },
+      "materials": 153,
+      "top": [
+        [
+          36288,
+          "曲江水灯",
+          "MeshStandardMaterial",
+          "BufferGeometry",
+          70,
+          336
+        ],
+        [
+          25152,
+          "地表",
+          "MeshStandardMaterial",
+          "BufferGeometry",
+          75456,
+          1
+        ],
+        [
+          18144,
+          "曲江水灯",
+          "MeshStandardMaterial",
+          "BufferGeometry",
+          70,
+          168
+        ],
+        [
+          17988,
+          "地表",
+          "MeshStandardMaterial",
+          "BufferGeometry",
+          53964,
+          1
+        ],
+        [
+          17472,
+          "地表",
+          "MeshStandardMaterial",
+          "SphereGeometry",
+          117,
+          104
+        ],
+        [
+          14616,
+          "地表",
+          "MeshStandardMaterial",
+          "SphereGeometry",
+          117,
+          87
+        ],
+        [
+          13272,
+          "地表",
+          "MeshStandardMaterial",
+          "SphereGeometry",
+          117,
+          79
+        ],
+        [
+          12432,
+          "地表",
+          "MeshStandardMaterial",
+          "SphereGeometry",
+          117,
+          74
+        ],
+        [
+          11424,
+          "地表",
+          "MeshStandardMaterial",
+          "SphereGeometry",
+          117,
+          68
+        ],
+        [
+          10804,
+          "地表",
+          "MeshStandardMaterial",
+          "BufferGeometry",
+          32412,
+          1
+        ],
+        [
+          9800,
+          "地表",
+          "MeshStandardMaterial",
+          "BufferGeometry",
+          29400,
+          1
+        ],
+        [
+          8064,
+          "地表",
+          "MeshStandardMaterial",
+          "CylinderGeometry",
+          40,
+          336
+        ],
+        [
+          7728,
+          "地表",
+          "MeshStandardMaterial",
+          "SphereGeometry",
+          117,
+          46
+        ],
+        [
+          7560,
+          "地表",
+          "MeshStandardMaterial",
+          "CylinderGeometry",
+          46,
+          270
+        ]
+      ],
+      "geometries": 676
+    }
+  ],
+  "screening": [
+    {
+      "name": "保留顶点索引和单次矩阵更新",
+      "runs": [
+        {
+          "name": "全景",
+          "frames": 213,
+          "fps": 31.58,
+          "medianMs": 29.7,
+          "p90Ms": 40.8,
+          "medianCalls": 1106,
+          "medianTriangles": 939447,
+          "internal": [
+            1612,
+            907
+          ]
+        },
+        {
+          "name": "跟船",
+          "frames": 213,
+          "fps": 49.85,
+          "medianMs": 17.8,
+          "p90Ms": 29.6,
+          "medianCalls": 405,
+          "medianTriangles": 553746,
+          "internal": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "name": "拆解",
+          "frames": 213,
+          "fps": 33.33,
+          "medianMs": 28.2,
+          "p90Ms": 40.6,
+          "medianCalls": 1106,
+          "medianTriangles": 939487,
+          "internal": [
+            1612,
+            907
+          ]
+        }
+      ]
+    },
+    {
+      "name": "共享印版、材质和莲灯花瓣圈",
+      "runs": [
+        {
+          "name": "全景",
+          "frames": 213,
+          "fps": 35.98,
+          "medianMs": 25.7,
+          "p90Ms": 35.1,
+          "medianCalls": 949,
+          "medianTriangles": 897151,
+          "internal": [
+            1612,
+            907
+          ]
+        },
+        {
+          "name": "跟船",
+          "frames": 213,
+          "fps": 58.95,
+          "medianMs": 15.2,
+          "p90Ms": 24.1,
+          "medianCalls": 363,
+          "medianTriangles": 564052,
+          "internal": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "name": "拆解",
+          "frames": 213,
+          "fps": 40,
+          "medianMs": 23.7,
+          "p90Ms": 31.4,
+          "medianCalls": 950,
+          "medianTriangles": 897215,
+          "internal": [
+            1612,
+            907
+          ]
+        }
+      ]
+    },
+    {
+      "name": "固定曲面的屏幕误差细分",
+      "runs": [
+        {
+          "name": "全景",
+          "frames": 213,
+          "fps": 47.69,
+          "medianMs": 19.6,
+          "p90Ms": 26.8,
+          "medianCalls": 951,
+          "medianTriangles": 805523,
+          "internal": [
+            1612,
+            907
+          ]
+        },
+        {
+          "name": "跟船",
+          "frames": 213,
+          "fps": 60.03,
+          "medianMs": 15.6,
+          "p90Ms": 23,
+          "medianCalls": 362,
+          "medianTriangles": 563800,
+          "internal": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "name": "拆解",
+          "frames": 213,
+          "fps": 45.9,
+          "medianMs": 20.5,
+          "p90Ms": 28.7,
+          "medianCalls": 951,
+          "medianTriangles": 805523,
+          "internal": [
+            1612,
+            907
+          ]
+        }
+      ]
+    },
+    {
+      "name": "合批普通游客、台板深度和实例细分",
+      "runs": [
+        {
+          "name": "全景",
+          "frames": 213,
+          "fps": 43.5,
+          "medianMs": 21.7,
+          "p90Ms": 30,
+          "medianCalls": 864,
+          "medianTriangles": 749971,
+          "internal": [
+            1612,
+            907
+          ]
+        },
+        {
+          "name": "跟船",
+          "frames": 213,
+          "fps": 60.25,
+          "medianMs": 15.3,
+          "p90Ms": 24.4,
+          "medianCalls": 366,
+          "medianTriangles": 562704,
+          "internal": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "name": "拆解",
+          "frames": 213,
+          "fps": 48.55,
+          "medianMs": 19.7,
+          "p90Ms": 24.9,
+          "medianCalls": 864,
+          "medianTriangles": 750067,
+          "internal": [
+            1612,
+            907
+          ]
+        }
+      ]
+    }
+  ],
+  "diagnostic": [
+    {
+      "name": "原像素",
+      "frames": 145,
+      "fps": 25.03,
+      "medianMs": 36.9,
+      "p90Ms": 54.8,
+      "medianCalls": 863,
+      "medianTriangles": 749907,
+      "internal": [
+        1612,
+        907
+      ]
+    },
+    {
+      "name": "像素八成",
+      "frames": 145,
+      "fps": 28.63,
+      "medianMs": 32.7,
+      "p90Ms": 45.1,
+      "medianCalls": 864,
+      "medianTriangles": 750067,
+      "internal": [
+        1290,
+        725
+      ]
+    },
+    {
+      "name": "半像素",
+      "frames": 145,
+      "fps": 31.79,
+      "medianMs": 29.2,
+      "p90Ms": 41.2,
+      "medianCalls": 867,
+      "medianTriangles": 750291,
+      "internal": [
+        967,
+        544
+      ]
+    },
+    {
+      "name": "阴影开销",
+      "frames": 145,
+      "fps": 30.45,
+      "medianMs": 31.6,
+      "p90Ms": 39.3,
+      "medianCalls": 862,
+      "medianTriangles": 749771,
+      "internal": [
+        1612,
+        907
+      ]
+    },
+    {
+      "name": "材质开销",
+      "frames": 145,
+      "fps": 41.2,
+      "medianMs": 23,
+      "p90Ms": 31.2,
+      "medianCalls": 846,
+      "medianTriangles": 746365,
+      "internal": [
+        1612,
+        907
+      ]
+    }
+  ]
+}

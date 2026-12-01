@@ -3,6 +3,7 @@ import { texture,type V } from './craft';
 
 const fixtures:{parent:T.Object3D;point:T.Vector3;size:number;power:number;hue:number}[]=[];
 export function lightAt(parent:T.Object3D,position:V,radius:number,power:number,hue:number){
+  parent.userData.lightAnchor=true;
   fixtures.push({parent,point:new T.Vector3(...position),size:radius,power,hue});
 }
 /** 只为有光源的纸灯、绢面与油盏绘制小范围散射，暗面、积雪和 HUD 不进入此通道。 */
@@ -35,6 +36,15 @@ export function fixtureGlow(scene:T.Scene){
   };
 }
 export function lightEnvironment(renderer:T.WebGLRenderer,scene:T.Scene){
+  // 场灯都有实际照射半径，半径外的光强为零，省去该点光源的材质反光计算。
+  T.ShaderChunk.lights_fragment_begin=T.ShaderChunk.lights_fragment_begin.replace(
+    'RE_Direct( directLight,','if ( directLight.visible ) RE_Direct( directLight,');
+  T.ShaderChunk.lights_pars_begin=T.ShaderChunk.lights_pars_begin.replace(
+    'vec3 lVector = pointLight.position - geometryPosition;',
+    `vec3 lVector = pointLight.position - geometryPosition;
+     if(pointLight.distance>0.0 && dot(lVector,lVector)>=pointLight.distance*pointLight.distance){
+       light.direction=vec3(0.0);light.color=vec3(0.0);light.visible=false;return;
+     }`);
   const tex=texture(512,256,c=>{
     const g=c.createLinearGradient(0,0,0,256);
     g.addColorStop(0,'#62798f');g.addColorStop(.39,'#91a6ac');g.addColorStop(.51,'#b49a76');g.addColorStop(.58,'#393a3b');g.addColorStop(1,'#39302b');

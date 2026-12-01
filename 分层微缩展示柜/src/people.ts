@@ -250,6 +250,58 @@ export function animatePeople(t:number){
     if(opera&&!illustratedPaper(a.role)){const phase=(Math.floor((t*2.6+a.seed+1000))%4);a.sprite.material=portrait(a.role,a.variant,phase===3?1:phase);}
   }
 }
+
+/** 全柜远景按楼层和纸样绘制普通游客。绕看时仍沿竖轴转身，近景使用各自的原纸偶。 */
+export function distantPeople(levels:T.Group[]){
+  const groups=new Map<string,{floor:T.Group,people:T.Sprite[]}>();
+  for(const {sprite,walk,role} of cast){
+    if(walk||sprite.userData.keyNpc||sprite.name==='换装游客'||role==='opera'||role==='dan')continue;
+    let floor=sprite.parent;
+    while(floor&&!levels.includes(floor as T.Group)&&!floor.userData.moving)floor=floor.parent;
+    if(!floor||!levels.includes(floor as T.Group))continue;
+    const key=[floor.uuid,sprite.material.uuid,sprite.center.x,sprite.center.y,sprite.renderOrder].join('/');
+    let group=groups.get(key);if(!group){group={floor:floor as T.Group,people:[]};groups.set(key,group);}
+    group.people.push(sprite);
+  }
+  const plane=new T.PlaneGeometry(1,1),inverse=new T.Matrix4(),matrix=new T.Matrix4();
+  const batches=[...groups.values()].filter(({people})=>people.length>=3).map(({floor,people})=>{
+    const sprite=people[0],ink=sprite.material;
+    const mat=new T.MeshBasicMaterial({map:ink.map,color:ink.color,transparent:ink.transparent,alphaTest:ink.alphaTest,
+      depthWrite:ink.depthWrite,depthTest:ink.depthTest,opacity:ink.opacity,toneMapped:ink.toneMapped,fog:ink.fog});
+    mat.onBeforeCompile=shader=>{
+      shader.uniforms.paperCenter={value:sprite.center};
+      shader.vertexShader='uniform vec2 paperCenter;\n'+shader.vertexShader.replace('#include <project_vertex>',`
+        mat4 paperWorld=modelMatrix*instanceMatrix;
+        vec2 size=vec2(length(paperWorld[0].xyz),length(paperWorld[1].xyz));
+        vec2 offset=(position.xy+0.5-paperCenter)*size;
+        vec3 right=normalize(vec3(viewMatrix[0][0],0.0,viewMatrix[2][0]));
+        vec4 mvPosition=viewMatrix*vec4(paperWorld[3].xyz+right*offset.x+vec3(0.,offset.y,0.),1.);
+        gl_Position=projectionMatrix*mvPosition;`);
+    };
+    const mesh=new T.InstancedMesh(plane,mat,people.length);
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.renderOrder=sprite.renderOrder;
+    mesh.frustumCulled=false;mesh.visible=false;floor.add(mesh);
+    return {floor,people,mesh};
+  });
+  let active=false;
+  return (far:boolean)=>{
+    for(const {floor,people,mesh} of batches){
+      if(far!==active){
+        for(const person of people){if(far)person.layers.disable(0);else person.layers.enable(0);}
+        mesh.visible=far;
+      }
+      if(!far||!floor.visible)continue;
+      inverse.copy(floor.matrixWorld).invert();let count=0;
+      for(const person of people){
+        let visible:T.Object3D|null=person;
+        while(visible&&visible!==floor&&visible.visible)visible=visible.parent;
+        if(visible===floor){matrix.multiplyMatrices(inverse,person.matrixWorld);mesh.setMatrixAt(count++,matrix);}
+      }
+      mesh.count=count;mesh.instanceMatrix.needsUpdate=true;
+    }
+    active=far;
+  };
+}
 const seated:T.Group[]=[];
 const seatArt=new Map<string,T.MeshBasicMaterial>();
 function spectatorInk(variant:number,back:boolean){

@@ -1,0 +1,696 @@
+[
+  {
+    "id": 1,
+    "name": "西安钟楼",
+    "round": 2,
+    "detail": "看西北露台的悬钟和钟架",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 2,
+    "name": "唐坊灯楼",
+    "round": 1,
+    "detail": "看下层灯窗与格栅",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 3,
+    "name": "上元彩楼",
+    "round": 2,
+    "detail": "看灯窗与下层挑檐",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 4,
+    "name": "曲江茶院",
+    "round": 1,
+    "detail": "看壶柄、茶荷与小盏",
+    "entryDifference": 0.011,
+    "detailDifference": 0
+  },
+  {
+    "id": 5,
+    "name": "西市香铺",
+    "round": 1,
+    "detail": "看炉耳与香灰",
+    "entryDifference": 0.0003,
+    "detailDifference": 0
+  },
+  {
+    "id": 6,
+    "name": "唐西市集",
+    "round": 2,
+    "detail": "近看花器、香炉与锦卷",
+    "entryDifference": 0.0147,
+    "detailDifference": 0.0101
+  },
+  {
+    "id": 7,
+    "name": "曲水流觞",
+    "round": 1,
+    "detail": "沿水道看双耳杯",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 8,
+    "name": "长安织锦机",
+    "round": 1,
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 9,
+    "name": "上元灯彩架",
+    "round": 3,
+    "detail": "看绢面、竹骨与灯穗",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 10,
+    "name": "丝路载乐驼",
+    "round": 2,
+    "detail": "近看拨弦与吹奏",
+    "entryDifference": 0.0226,
+    "detailDifference": 0.0264
+  },
+  {
+    "id": 11,
+    "name": "唐乐舞坪",
+    "round": 1,
+    "detail": "看琵琶弦枕与舞绸起点",
+    "entryDifference": 0.0003,
+    "detailDifference": 0.0001
+  },
+  {
+    "id": 12,
+    "name": "宫阙与雁塔",
+    "round": 1,
+    "detail": "从前庭仰看宫檐与塔身",
+    "entryDifference": 0.0013,
+    "detailDifference": 0.0012
+  },
+  {
+    "id": 13,
+    "name": "大明宫前庭",
+    "round": 1,
+    "detail": "沿台阶看柱头与脊饰",
+    "entryDifference": 0.0006,
+    "detailDifference": 0
+  },
+  {
+    "id": 14,
+    "name": "大雁塔",
+    "round": 2,
+    "detail": "看底层砖券与叠涩檐",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 15,
+    "name": "玄奘小像",
+    "round": 2,
+    "detail": "看锡杖与怀中经卷",
+    "entryDifference": 0.0006,
+    "detailDifference": 0.0008
+  },
+  {
+    "id": 16,
+    "name": "瓦当拓坊",
+    "round": 2,
+    "detail": "看墨包与揭纸",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 17,
+    "name": "秦汉体验街",
+    "round": 2,
+    "detail": "沿街看前三间作坊",
+    "entryDifference": 0.0025,
+    "detailDifference": 0.0172
+  },
+  {
+    "id": 18,
+    "name": "秦汉双阙",
+    "round": 1,
+    "detail": "看秦阙的分层台座",
+    "entryDifference": 0.0003,
+    "detailDifference": 0.002
+  },
+  {
+    "id": 19,
+    "name": "秦砖制坯场",
+    "round": 1,
+    "detail": "看空模、湿坯与刮板",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 20,
+    "name": "汉简书舍",
+    "round": 1,
+    "detail": "读竹简与两道编绳",
+    "entryDifference": 0.0002,
+    "detailDifference": 0
+  },
+  {
+    "id": 21,
+    "name": "篆石小庭",
+    "round": 2,
+    "detail": "看纸面朱印与篆石",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 22,
+    "name": "髹漆工坊",
+    "round": 2,
+    "detail": "看漆盒、耳杯与漆刷",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 23,
+    "name": "秦乐府钟架",
+    "round": 1,
+    "detail": "看悬环、钟乳与编列",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 24,
+    "name": "投壶庭",
+    "round": 1,
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 25,
+    "name": "华山索道",
+    "round": 1,
+    "detail": "随索厢看吊臂与索线",
+    "entryDifference": 0.0003,
+    "detailDifference": 0.0001
+  },
+  {
+    "id": 26,
+    "name": "竹下熊猫",
+    "round": 1,
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 27,
+    "name": "空中鸟影与无人机",
+    "round": 1,
+    "detail": "随朱鹮看长喙与飞羽",
+    "entryDifference": 0,
+    "detailDifference": 0.0001
+  },
+  {
+    "id": 28,
+    "name": "华山峰顶烟花",
+    "round": 1,
+    "detail": "看峰尖上方第一簇烟花",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 29,
+    "name": "城根公园",
+    "round": 5,
+    "detail": "看墙下花径与木凳",
+    "entryDifference": 0.0015,
+    "detailDifference": 0
+  },
+  {
+    "id": 30,
+    "name": "城墙电梯",
+    "round": 4,
+    "detail": "看合拢的门灯与中缝",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 31,
+    "name": "城墙舞龙",
+    "round": 3,
+    "detail": "随龙首看执杆和龙珠",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 32,
+    "name": "东墙双狮",
+    "round": 1,
+    "detail": "跟金狮看布身与前后脚",
+    "entryDifference": 0.0004,
+    "detailDifference": 0
+  },
+  {
+    "id": 33,
+    "name": "上元灯谜",
+    "round": 1,
+    "detail": "读一张悬下的谜笺",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 34,
+    "name": "玄宗与贵妃",
+    "round": 1,
+    "detail": "看抬袖撒钱与贵妃回望",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 35,
+    "name": "洒金桥",
+    "round": 1,
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 36,
+    "name": "曲江水灯",
+    "round": 1,
+    "detail": "近看莲瓣、烛芯与倒影",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 37,
+    "name": "环河画舫",
+    "round": 1,
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 38,
+    "name": "了解三秦长廊",
+    "round": 3,
+    "detail": "读九件沿岸展物图",
+    "entryDifference": 0.0006,
+    "detailDifference": 0
+  },
+  {
+    "id": 39,
+    "name": "绥德石狮",
+    "round": 2,
+    "detail": "看狮口、圈鬃与踩球石爪",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 40,
+    "name": "安塞腰鼓",
+    "round": 1,
+    "detail": "看腰鼓蒙皮与交叉绳",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 41,
+    "name": "说书三弦",
+    "round": 2,
+    "detail": "看琴码与三根弦的接点",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 42,
+    "name": "关中拴马桩",
+    "round": 1,
+    "detail": "看桩头和带绳的铜环",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 43,
+    "name": "凤翔泥坐虎",
+    "round": 1,
+    "detail": "看泥虎的王纹和胸花",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 44,
+    "name": "错金杜虎符",
+    "round": 1,
+    "detail": "看虎符合面与销孔",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 45,
+    "name": "石泉铜蚕",
+    "round": 1,
+    "detail": "看蚕节、触角与叶脉",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 46,
+    "name": "汉中茶篓",
+    "round": 1,
+    "detail": "看篾条与篓口茶叶",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 47,
+    "name": "汉水木舟",
+    "round": 1,
+    "detail": "由船舷看肋骨与桨叶",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 48,
+    "name": "秦腔戏台",
+    "round": 1,
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 49,
+    "name": "秦腔脸谱",
+    "round": 1,
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 50,
+    "name": "华州皮影",
+    "round": 1,
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 51,
+    "name": "华清汤池",
+    "round": 3,
+    "detail": "从另一侧看池底进水口",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 52,
+    "name": "女妃与护卫俑",
+    "round": 1,
+    "detail": "看坐榻和搭在池边的手",
+    "entryDifference": 0.0005,
+    "detailDifference": 0
+  },
+  {
+    "id": 53,
+    "name": "三秦山川沙盘",
+    "round": 2,
+    "detail": "俯看沟壑、平原与山折",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 54,
+    "name": "碑林拓印台",
+    "round": 1,
+    "detail": "看扑墨与揭纸的边缘",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 55,
+    "name": "碑林拓片",
+    "round": 1,
+    "detail": "看墨地与留白字口",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 56,
+    "name": "瓦当纹样柜",
+    "round": 1,
+    "detail": "看云纹旋起的瓦面",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 57,
+    "name": "民俗壁画廊",
+    "round": 2,
+    "detail": "沿画框看廊内展画",
+    "entryDifference": 0.0001,
+    "detailDifference": 0.0001
+  },
+  {
+    "id": 58,
+    "name": "西岳山图",
+    "round": 1,
+    "detail": "看山图的崖线与日轮",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 59,
+    "name": "耀州青瓷",
+    "round": 3,
+    "detail": "近看瓷坯侧面的刻花",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 60,
+    "name": "凤翔泥塑",
+    "round": 1,
+    "detail": "并看白坯与彩虎",
+    "entryDifference": 0,
+    "detailDifference": 0.0002
+  },
+  {
+    "id": 61,
+    "name": "泥塑展画",
+    "round": 1,
+    "detail": "看泥虎眉眼与勾线",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 62,
+    "name": "木版年画",
+    "round": 1,
+    "detail": "看套版角和揭印",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 63,
+    "name": "陕北剪纸",
+    "round": 1,
+    "detail": "看剪样的透空刀口",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 64,
+    "name": "关中剪纸展画",
+    "round": 1,
+    "detail": "看团花的连桥与透空",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 65,
+    "name": "窑洞腰鼓",
+    "round": 2,
+    "detail": "看鼓手抬腕落槌",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 66,
+    "name": "汉中茶席",
+    "round": 1,
+    "detail": "看壶嘴向盖碗分茶",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 67,
+    "name": "关中食街",
+    "round": 1,
+    "detail": "从街口沿五张食案看",
+    "entryDifference": 0.0007,
+    "detailDifference": 0.0094
+  },
+  {
+    "id": 68,
+    "name": "肉夹馍",
+    "round": 4,
+    "detail": "看馍壳切口里的卤肉",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 69,
+    "name": "凉皮",
+    "round": 2,
+    "detail": "从碗前看凉皮和黄瓜丝",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 70,
+    "name": "冰峰汽水",
+    "round": 1,
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 71,
+    "name": "羊肉泡馍",
+    "round": 1,
+    "detail": "看汤面油花与掰碎的馍",
+    "entryDifference": 0.0002,
+    "detailDifference": 0
+  },
+  {
+    "id": 72,
+    "name": "锅盔",
+    "round": 2,
+    "detail": "看锅盔的断续烙痕",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 73,
+    "name": "长安衣局",
+    "round": 1,
+    "detail": "看唐衣的高腰与披帛",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 74,
+    "name": "换装登城梯厅",
+    "round": 1,
+    "detail": "近看梯厅门和呼梯钮",
+    "entryDifference": 0.0022,
+    "detailDifference": 0.0087
+  },
+  {
+    "id": 75,
+    "name": "钟楼站",
+    "round": 2,
+    "detail": "看东行平交与信号灯",
+    "entryDifference": 0.0007,
+    "detailDifference": 0.0015
+  },
+  {
+    "id": 76,
+    "name": "南门扶梯",
+    "round": 1,
+    "detail": "看动梯的踏面与梳齿",
+    "entryDifference": 0.0004,
+    "detailDifference": 0
+  },
+  {
+    "id": 77,
+    "name": "乘车导向图",
+    "round": 1,
+    "detail": "读平交圈与三种方向",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 78,
+    "name": "换乘咨询台",
+    "round": 2,
+    "detail": "看咨询铃与换乘小图",
+    "entryDifference": 0.0006,
+    "detailDifference": 0
+  },
+  {
+    "id": 79,
+    "name": "行李寄存柜",
+    "round": 2,
+    "detail": "逐格看编号、锁槽与合页",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 80,
+    "name": "自助售票机",
+    "round": 1,
+    "detail": "近看选线屏与出票口",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 81,
+    "name": "进站闸机",
+    "round": 1,
+    "detail": "看进站感应区与闸翼",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 82,
+    "name": "站台日常",
+    "round": 1,
+    "detail": "从长椅看候车人",
+    "entryDifference": 0.0011,
+    "detailDifference": 0.0002
+  },
+  {
+    "id": 83,
+    "name": "站台时钟",
+    "round": 1,
+    "detail": "看分针、秒针与细刻度",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 84,
+    "name": "站台售卖机",
+    "round": 2,
+    "detail": "看售卖机的货架与取货口",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 85,
+    "name": "东行轨道",
+    "round": 1,
+    "detail": "贴近东行车的窗带",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 86,
+    "name": "西行轨道",
+    "round": 1,
+    "detail": "从反向看西行车侧门",
+    "entryDifference": 0,
+    "detailDifference": 0
+  },
+  {
+    "id": 87,
+    "name": "纵向轨道",
+    "round": 1,
+    "detail": "看纵贯车头与双轨",
+    "entryDifference": 0.0011,
+    "detailDifference": 0
+  },
+  {
+    "id": 88,
+    "name": "登城电梯站口",
+    "round": 1,
+    "entryDifference": 0.0024,
+    "detailDifference": 0.0024
+  }
+]

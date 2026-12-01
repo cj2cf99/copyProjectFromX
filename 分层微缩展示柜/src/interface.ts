@@ -113,10 +113,14 @@ export function initInterface(onView:(v:View)=>void,onClimate:()=>void,onRelease
   const v=new T.Vector3();
   let layoutKey='';
   function layout(camera:T.Camera,levels:number[]){
+    if(!ui.tags&&ui.view!=='explode'){
+      if(layoutKey!=='hidden'){labels.hidden=true;lines.style.display='none';layoutKey='hidden';}
+      return;
+    }
     const cache=[ui.view,ui.tags,innerWidth,innerHeight,...levels.map(x=>x.toFixed(3)),...camera.matrixWorld.elements.map(x=>x.toFixed(4))].join('/');
     if(cache===layoutKey)return;layoutKey=cache;
     const w=innerWidth,h=innerHeight,small=w<670,occupied:{x:number,y:number,w:number,h:number}[]=[];
-    const visible=ui.tags||ui.view==='explode';labels.hidden=!visible;lines.style.display=visible?'':'none';if(!visible)return;
+    labels.hidden=false;lines.style.display='';
     const project=(x:number,y:number,z:number)=>{v.set(x,y,z).project(camera);return{x:(v.x+1)*w/2,y:(1-v.y)*h/2,depth:v.z};};
     function place(index:number,el:HTMLElement,show:boolean,anchor:ReturnType<typeof project>,x:number,y:number,ww:number,hh:number,layer=false){
       const {path,dot}=paths[index];const toggle=(on:boolean)=>{el.hidden=!on;path.style.display=dot.style.display=on?'':'none';};

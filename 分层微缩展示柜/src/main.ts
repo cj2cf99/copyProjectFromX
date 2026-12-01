@@ -10,7 +10,7 @@ import { buildGallery } from './gallery';
 import { buildMetro } from './metro';
 import { buildLift,heights } from './lift';
 import { liftJourney } from './journey';
-import { animatePeople,paperCount } from './people';
+import { animatePeople,distantPeople,paperCount } from './people';
 import { preparePaper } from './art';
 import { prepareExhibitArt } from './exhibit-art';
 import { prepareClay } from './clay';
@@ -42,6 +42,7 @@ function run(){
   const meter=renderMeter(renderer);
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.shadowMap.autoUpdate=false;
   const camera=new T.PerspectiveCamera(31,1,.12,550),scene=new T.Scene();
+  scene.matrixAutoUpdate=false;
   lightEnvironment(renderer,scene);
   const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.dampingFactor=.11;controls.rotateSpeed=.65;controls.zoomSpeed=.90;
   controls.minDistance=1.55;controls.maxDistance=396;controls.minPolarAngle=.17;controls.maxPolarAngle=Math.PI*.496;controls.enablePan=true;
@@ -56,7 +57,9 @@ function run(){
     const p=new Part(groups[i]);plaque(p,label,0,i===0?-.97:i===1?-.25:-.44,halfD+(i===2?.30:.16),4.85,i===2?.37:.29,'#3e413a','#eec486');p.finish();
   }
   groups.forEach(batchFixed);
-  for(const g of groups)g.traverse(o=>{if(o instanceof T.Mesh&&o!==ground.water&&!o.material.transparent){o.castShadow=!o.userData.trainBody;o.receiveShadow=true;}});
+  for(const group of groups){group.updateMatrix();group.matrixAutoUpdate=false;}
+  const crowd=distantPeople(groups);
+  for(const g of groups)g.traverse(o=>{if(o instanceof T.Mesh&&o!==ground.water&&!o.material.transparent&&!o.userData.depthOnly){o.castShadow=!o.userData.trainBody;o.receiveShadow=true;}});
   const pools=[
     [0,-1.8,3.3,2.25,8,7,0xffae55],[0,19.8,3.6,9.2,8,8,0xffaa4c],
     [1,.25,2.85,13.4,13,8,0xffb45b],[1,-9.65,2.85,12.80,9.5,7,0xffb055],
@@ -150,7 +153,7 @@ function run(){
     renderer.setPixelRatio(Math.min(devicePixelRatio,w<650?1.5:1.32));renderer.setSize(w,h,false);
     if(guiding){camera.fov=T.MathUtils.radToDeg(2*Math.atan(Math.max(Math.tan(T.MathUtils.degToRad(15.5)),.39/camera.aspect)));camera.updateProjectionMatrix();climate();return;}
     targets(wanted,pinned);camera.position.copy(toCam);controls.target.copy(toAt);controls.update();transition=1;
-    for(let i=0;i<3;i++){levels[i]=baseOffsets[wanted][i];groups[i].position.y=levels[i];}
+    for(let i=0;i<3;i++){levels[i]=baseOffsets[wanted][i];setLevel(i);}
     climate();
   }
   controls.addEventListener('start',()=>{dragging=true;if(transition<1){from.copy(camera.position);fromAt.copy(controls.target);}});
@@ -168,6 +171,9 @@ function run(){
     const k=f*f*(3-2*f);
     if(!dragging){camera.position.lerpVectors(from,toCam,k);controls.target.lerpVectors(fromAt,toAt,k);}
     for(let i=0;i<3;i++)levels[i]=T.MathUtils.lerp(startHeights[i],baseOffsets[wanted][i],k);
+  }
+  function setLevel(i:number){
+    if(groups[i].position.y!==levels[i]){groups[i].position.y=levels[i];groups[i].updateMatrix();}
   }
   function draw(now:number){
     if(spots[pinned]?.follow==='boat'){
@@ -188,7 +194,7 @@ function run(){
     if(guiding){levels.splice(0,3,...heights);const v:View=high===2?'metro':high===1?'gallery':'all';
       if(v!==wanted){wanted=v;hud.ui.view=v;hud.sync();lastShadow=-1000;}}
     for(let i=0;i<3;i++){
-      groups[i].position.y=levels[i];
+      setLevel(i);
       groups[i].visible=guiding?i>=high:(wanted==='metro'&&i<2||wanted==='gallery'&&i===0)?levels[i]<11:true;
     }
     airborne.visible=groups[0].visible;airborne.position.y=levels[0];snowFloor.value=levels[0]-.75;
@@ -223,12 +229,16 @@ function run(){
       lanternCount=skyShow(sim,sim-burst,hud.ui.day?'day':hud.ui.snow?'snow':'lantern',px);
       snow.material.uniforms.time.value=sim;snow.material.uniforms.pixel.value=px;
     }
-    scene.updateMatrixWorld();updateFineDetails(camera,px);glow(px,hud.ui.day?.38:.90);hud.layout(camera,levels);
+    scene.updateMatrixWorld();crowd(!close);updateFineDetails(camera,px,levels);glow(px,hud.ui.day?.38:.90);hud.layout(camera,levels);
     const mirror=ground.water.getRenderTarget(),mw=close?640:320;
     if(mirror.width!==mw){mirror.setSize(mw,close?448:224);lastReflection=-1000;}
     snow.geometry.setDrawRange(0,close?1700:850);
     if(alwaysReflect||transition<1||now-lastShadow>(close?125:265)){renderer.shadowMap.needsUpdate=true;lastShadow=now;}
-    renderer.info.reset();meter.start(now,!hold);renderer.render(scene,camera);meter.end(now,close);alwaysReflect=false;
+    renderer.info.reset();meter.start(now,!hold);
+    // 光晕已经取得本帧的世界矩阵，主画面及水面倒影共用这次更新。
+    scene.matrixWorldAutoUpdate=false;
+    try{renderer.render(scene,camera);}finally{scene.matrixWorldAutoUpdate=true;}
+    meter.end(now,close);alwaysReflect=false;
   }
   const setState=(cfg:{view?:View;day?:boolean;snow?:boolean;time?:number;tags?:boolean;focus?:number;detail?:boolean;release?:boolean;hold?:boolean})=>{
     if(cfg.time!==undefined)sim=cfg.time;

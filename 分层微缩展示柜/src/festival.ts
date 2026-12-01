@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Part,card,hoop,rng,surface,tau,texture,type V } from './craft';
 import { M } from './materials';
 import { P,luminous,plaque } from './display';
@@ -152,25 +153,42 @@ function lanternFair(parent:T.Group){
   p.finish();
 }
 export function floatingLights(parent:T.Group){
-  const root=joint(parent,'曲江水灯'),count=waterLights.length,petals=12;
+  const root=joint(parent,'曲江水灯'),count=waterLights.length;
   const pink=luminous(0xff8b89,.56),honey=luminous(0xffca72,.74),glow=new T.MeshBasicMaterial({map:texture(64,64,c=>{
     const g=c.createRadialGradient(32,32,0,32,32,31);g.addColorStop(0,'rgba(255,181,83,.73)');g.addColorStop(.34,'rgba(237,120,77,.41)');g.addColorStop(1,'rgba(244,147,78,0)');c.fillStyle=g;c.fillRect(0,0,64,64);
   }),transparent:true,depthWrite:false,blending:T.AdditiveBlending});
-  const petal=surface(6,9,(u,v)=>{const side=(u-.5)*.245*Math.sin(Math.PI*v)**.65;
-    return[side,.027+.152*v*v+.037*(u-.5)**2,.024+.236*v];});pink.side=honey.side=T.DoubleSide;
+  const petalAt=(u:number,v:number):V=>[(u-.5)*.245*Math.sin(Math.PI*v)**.65,.027+.152*v*v+.037*(u-.5)**2,.024+.236*v];
+  pink.side=honey.side=T.DoubleSide;
   function instances(geo:T.BufferGeometry,m:T.Material,n:number){const mesh=new T.InstancedMesh(geo,m,n);mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.frustumCulled=false;root.add(mesh);return mesh;}
-  const layers=[instances(petal,pink,count*8),instances(petal,honey,count*4)],wicks=instances(new T.SphereGeometry(1,10,8),M.flame,count);
+  function ring(inner:boolean,detailed:boolean){
+    const petals=inner?4:8,shape=surface(detailed?6:3,detailed?9:4,petalAt);
+    if(inner)shape.scale(.75,1.24,.67);
+    const parts=Array.from({length:petals},(_,k)=>shape.clone().rotateY(k*tau/petals));
+    const joined=mergeGeometries(parts)!;parts.forEach(p=>p.dispose());shape.dispose();
+    return instances(joined,inner?honey:pink,count);
+  }
+  const near=[ring(false,true),ring(true,true)],far=[ring(false,false),ring(true,false)];
+  const wicks=instances(new T.SphereGeometry(1,10,8),M.flame,count);
   const bases=instances(new T.CylinderGeometry(.19,.16,.039,12),M.brass,count),reflections=instances(card,glow,count);
-  const xform=new T.Object3D();
-  return(t:number)=>{
+  bases.name='水灯灯座';
+  const xform=new T.Object3D(),eye=new T.Vector3();
+  return(t:number,camera:T.Camera)=>{
+    root.worldToLocal(camera.getWorldPosition(eye));
+    const focal=innerHeight*.5*camera.projectionMatrix.elements[5];
+    let nearCount=0,farCount=0;
     for(let i=0;i<count;i++){const a=i*2.399,{x,z,size:s}=waterLightAt(i,t),y=canal.level+.054+.011*Math.sin(2*t+a);
       xform.position.set(x,y,z);xform.rotation.set(0,0,0);xform.scale.set(s,1,s);xform.updateMatrix();bases.setMatrixAt(i,xform.matrix);
       xform.position.y=y+.157*s;xform.scale.set(.046*s,(.125+.011*Math.sin(t*4+a))*s,.046*s);xform.updateMatrix();wicks.setMatrixAt(i,xform.matrix);
-      for(let j=0;j<petals;j++){const inner=j>=8,n=inner?4:8,k=inner?j-8:j,rot=a+k*tau/n+.17*Math.sin(t*.26+i);
-        xform.position.set(x,y+(inner?.023:0),z);xform.rotation.set(0,rot,0);xform.scale.set(s*(inner?.75:1),s*(inner?1.24:1),s*(inner?.67:1));xform.updateMatrix();layers[+inner].setMatrixAt(i*n+k,xform.matrix);}
+      const detailed=focal*.25*s>12*Math.hypot(eye.x-x,eye.y-y,eye.z-z);
+      const layers=detailed?near:far,index=detailed?nearCount++:farCount++;
+      xform.position.set(x,y,z);xform.rotation.set(0,a+.17*Math.sin(t*.26+i),0);xform.scale.setScalar(s);
+      xform.updateMatrix();layers[0].setMatrixAt(index,xform.matrix);
+      xform.position.y+=.023;xform.updateMatrix();layers[1].setMatrixAt(index,xform.matrix);
       xform.position.set(x,canal.level+.018,z+.09);xform.rotation.set(-Math.PI/2,0,.19*Math.sin(t+a));xform.scale.set(.83*s,1.05*s,1);xform.updateMatrix();reflections.setMatrixAt(i,xform.matrix);
     }
-    for(const m of [...layers,wicks,bases,reflections])m.instanceMatrix.needsUpdate=true;
+    for(const m of near)m.count=nearCount;
+    for(const m of far)m.count=farCount;
+    for(const m of [...near,...far,wicks,bases,reflections]){m.visible=m.count>0;m.instanceMatrix.needsUpdate=true;}
   };
 }
 function fireworks(parent:T.Group){

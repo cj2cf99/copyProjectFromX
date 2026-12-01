@@ -23,9 +23,10 @@ function snow(m: T.MeshStandardMaterial) {
         vPlace=(modelMatrix*place).xyz;`);
     shader.fragmentShader='uniform float uSnow; uniform float uSnowFloor; varying float vUp; varying vec3 vPlace;\n'+shader.fragmentShader
       .replace('#include <map_fragment>',`#include <map_fragment>
+        if(uSnow>0.0){
         float fleck=sin(vPlace.x*19.+cos(vPlace.z*17.))*cos(vPlace.z*26.+vPlace.y*9.);
         float cover=uSnow*step(uSnowFloor,vPlace.y)*smoothstep(.12,.73,vUp+.12*fleck);
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.57,.67,.70)+.045*fleck,cover*.93);`);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.57,.67,.70)+.045*fleck,cover*.93);}`);
   };
   return m;
 }

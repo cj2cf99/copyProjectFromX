@@ -9,6 +9,9 @@ export const card = new T.PlaneGeometry(1, 1);
 export const orb = new T.SphereGeometry(1, 12, 8);
 const cylinders = new Map<string, T.CylinderGeometry>();
 const hoops = new Map<string, T.TorusGeometry>();
+type DistantShape={geometry:T.BufferGeometry,error:number,radial?:boolean};
+export const distantShapes=new WeakMap<T.BufferGeometry,DistantShape>();
+distantShapes.set(orb,{geometry:new T.SphereGeometry(1,8,5),error:.12});
 const obj = new T.Object3D();
 const delta = new T.Vector3();
 export function rng(seed: number) {
@@ -19,16 +22,57 @@ export function rng(seed: number) {
 }
 export function cylinder(n = 12, top = 1) {
   const key = n + '/' + top;
-  if (!cylinders.has(key)) cylinders.set(key, new T.CylinderGeometry(top, 1, 1, n));
+  if (!cylinders.has(key)){
+    const g=new T.CylinderGeometry(top,1,1,n);cylinders.set(key,g);
+    if(n>6)distantShapes.set(g,{geometry:new T.CylinderGeometry(top,1,1,6),error:.135*Math.max(top,1),radial:true});
+  }
   return cylinders.get(key)!;
 }
 export function hoop(radius: number, tube: number, n = 56) {
   const key = [radius, tube, n].join('/');
-  if (!hoops.has(key)) hoops.set(key, new T.TorusGeometry(radius, tube, 6, n));
+  if (!hoops.has(key)){
+    const g=new T.TorusGeometry(radius,tube,6,n);hoops.set(key,g);
+    const segments=Math.min(n,20);
+    distantShapes.set(g,{geometry:new T.TorusGeometry(radius,tube,4,segments),error:(radius+tube)*(1-Math.cos(Math.PI/segments))+tube*.293});
+  }
   return hoops.get(key)!;
 }
 
 type Copies = Map<T.BufferGeometry, T.Matrix4[]>;
+/** 同批零件统一用索引合并，让相邻三角形复用原有顶点与法线。 */
+function copyWithIndex(source:T.BufferGeometry,matrix:T.Matrix4){
+  const piece=source.clone();
+  if(!piece.index){
+    const count=piece.getAttribute('position').count;
+    const indices=count>65535?new Uint32Array(count):new Uint16Array(count);
+    for(let i=0;i<count;i++)indices[i]=i;
+    piece.setIndex(new T.BufferAttribute(indices,1));
+  }
+  return piece.applyMatrix4(matrix);
+}
+export function indexedPiece(source:T.BufferGeometry,matrix:T.Matrix4){
+  const piece=copyWithIndex(source,matrix),distant=distantShapes.get(source);
+  if(distant){
+    const e=matrix.elements,scale=distant.radial?Math.max(Math.hypot(e[0],e[1],e[2]),Math.hypot(e[8],e[9],e[10])):matrix.getMaxScaleOnAxis();
+    const error=distant.error*scale;
+    if(error<=.034)distantShapes.set(piece,{geometry:copyWithIndex(distant.geometry,matrix),error});
+  }
+  return piece;
+}
+/** 一组中只降低小曲面的细分。屋檐、板面、字牌及其他原始网格同时出现在两个版本中。 */
+export function joinPieces(pieces:T.BufferGeometry[]){
+  if(pieces.length===1)return pieces[0];
+  const full=mergeGeometries(pieces)!;
+  let error=0;
+  const low=pieces.map(p=>{
+    const d=distantShapes.get(p);if(!d)return p;
+    error=Math.max(error,d.error);return d.geometry;
+  });
+  if(error)distantShapes.set(full,{geometry:mergeGeometries(low)!,error});
+  for(const p of pieces)p.dispose();
+  return full;
+}
+
 /** 同一构件内的重复零件使用实例，其余按材质合批，活动部件各保留一个局部坐标系。 */
 export class Part {
   readonly root = new T.Group();
@@ -76,16 +120,13 @@ export class Part {
           this.root.add(mesh);
         } else {
           for (const matrix of matrices) {
-            const item = geo.index ? geo.toNonIndexed() : geo.clone();
-            item.applyMatrix4(matrix);
-            pieces.push(item);
+            pieces.push(indexedPiece(geo,matrix));
           }
         }
       }
       if (pieces.length) {
-        const merged = mergeGeometries(pieces)!;
+        const merged = joinPieces(pieces);
         this.root.add(new T.Mesh(merged, mat));
-        pieces.forEach(g => g.dispose());
       }
     }
     this.copies.clear();

@@ -1,0 +1,142 @@
+{
+  "browser": "Chrome/158.0.8127.88",
+  "gpu": "ANGLE (AMD, AMD Radeon 780M Graphics (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "output": [
+    1920,
+    1080
+  ],
+  "htmlSha256": "a614166322e3d02770120b27dccecf67ec226948d8adc694d38e7fff5c8a43d7",
+  "runs": [
+    {
+      "name": "全景",
+      "frames": 213,
+      "fps": 58.44,
+      "medianMs": 16.3,
+      "p90Ms": 21.1,
+      "medianCalls": 867,
+      "medianTriangles": 756791,
+      "internal": [
+        1612,
+        907
+      ],
+      "debug": {
+        "frameMs": 17.49,
+        "fps": 57.2,
+        "gpuMs": 10.28,
+        "internal": [
+          1612,
+          907
+        ],
+        "pass": {
+          "main": {
+            "calls": 864,
+            "triangles": 756399
+          },
+          "mirror": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "shadow": {
+            "calls": 0,
+            "triangles": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "跟船",
+      "frames": 213,
+      "fps": 59.88,
+      "medianMs": 17.4,
+      "p90Ms": 23.3,
+      "medianCalls": 365,
+      "medianTriangles": 562704,
+      "internal": [
+        1920,
+        1080
+      ],
+      "debug": {
+        "frameMs": 16.72,
+        "fps": 59.8,
+        "gpuMs": 6.84,
+        "internal": [
+          1920,
+          1080
+        ],
+        "pass": {
+          "main": {
+            "calls": 345,
+            "triangles": 553162
+          },
+          "mirror": {
+            "calls": 226,
+            "triangles": 462946
+          },
+          "shadow": {
+            "calls": 0,
+            "triangles": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "拆解",
+      "frames": 213,
+      "fps": 58.56,
+      "medianMs": 16.5,
+      "p90Ms": 20,
+      "medianCalls": 867,
+      "medianTriangles": 750355,
+      "internal": [
+        1612,
+        907
+      ],
+      "debug": {
+        "frameMs": 16.71,
+        "fps": 59.8,
+        "gpuMs": 9.93,
+        "internal": [
+          1612,
+          907
+        ],
+        "pass": {
+          "main": {
+            "calls": 864,
+            "triangles": 749963
+          },
+          "mirror": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "shadow": {
+            "calls": 0,
+            "triangles": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "全景连续绕看",
+      "frames": 213,
+      "fps": 59.69,
+      "medianMs": 16.3,
+      "p90Ms": 20.8,
+      "medianCalls": 868,
+      "medianTriangles": 750587,
+      "internal": [
+        1612,
+        907
+      ],
+      "cameraStart": [
+        29.145,
+        28.651,
+        85.371
+      ],
+      "cameraEnd": [
+        -64.189,
+        28.651,
+        62.625
+      ]
+    }
+  ]
+}

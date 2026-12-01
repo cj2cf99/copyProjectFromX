@@ -32,7 +32,7 @@ async function board({title,panels,width,height}){
   }
   return canvas.toDataURL('image/webp',.93).split(',')[1];
 }
-export async function exhibitReview(evaluate,places,out,argument){
+export async function exhibitReview(evaluate,places,out,argument,finalOut){
   const directory=path.join(out,'逐件精修'),base=path.join(directory,'基线');
   await mkdir(base,{recursive:true});
   const call=(fn,input)=>evaluate('('+fn.toString()+')('+JSON.stringify(input)+')');
@@ -40,6 +40,8 @@ export async function exhibitReview(evaluate,places,out,argument){
   const shot=(id,pose,detail=false)=>call(photograph,{options:{...options(id),detail},pose,width,height});
   const decode=s=>Buffer.from(s,'base64');
   if(argument==='--item-final'){
+    const destination=finalOut??directory;
+    await mkdir(destination,{recursive:true});
     const result=[];
     const ids=(process.argv.find(a=>a.startsWith('--order='))?.slice(8).split(',').map(Number))??places.map((_,i)=>i+1);
     assert.deepEqual([...ids].sort((a,b)=>a-b),places.map((_,i)=>i+1),'终检次序必须恰好包含所有展项');
@@ -71,11 +73,11 @@ export async function exhibitReview(evaluate,places,out,argument){
       const local=await call(difference,{a:detail.image,b:oldBoard,crop:true});
       if(delta>.025||local>.025){
         const data=await call(board,{title:signature(id)+' '+place.name,panels:[{label:'上次评定入口',image:oldEntry},{label:'最终入口',image:entry.image},{label:'最终局部',image:detail.image},{label:'最终入口复看',image:entry.image}],width,height});
-        await mkdir(path.join(directory,'终检差异'),{recursive:true});await writeFile(path.join(directory,'终检差异',signature(id)+'.webp'),decode(data));
+        await mkdir(path.join(destination,'终检差异'),{recursive:true});await writeFile(path.join(destination,'终检差异',signature(id)+'.webp'),decode(data));
       }
       result.push({id,name:place.name,round:latest,detail:place.detail?.label,entryDifference:delta,detailDifference:local});
     }
-    await writeFile(path.join(directory,'88件最终复核.json'),JSON.stringify(result,null,2)+'\n');console.log('88 件实拍复核，局部按钮',result.filter(e=>e.detail).length,'处；需目检的图像差异',result.filter(e=>e.entryDifference>.025||e.detailDifference>.025).map(e=>e.id).join(','));return;
+    await writeFile(path.join(destination,'88件最终复核.json'),JSON.stringify(result,null,2)+'\n');console.log('88 件实拍复核，局部按钮',result.filter(e=>e.detail).length,'处；需目检的图像差异',result.filter(e=>e.entryDifference>.025||e.detailDifference>.025).map(e=>e.id).join(','));return;
   }
   if(argument==='--item-baseline'){
     const metadata={};

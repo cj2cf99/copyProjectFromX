@@ -1,0 +1,102 @@
+{
+  "commit": "606b6ddc947f3fe85a27cb321b7058d4ca9a766b",
+  "baselineSha256": "0780c31de9133dacf352ec63121b74bc6c332d5b6ff025309243c4220cb0bd72",
+  "htmlSha256": "a614166322e3d02770120b27dccecf67ec226948d8adc694d38e7fff5c8a43d7",
+  "browser": "Chrome/158.0.8127.88",
+  "gpu": "ANGLE (AMD, AMD Radeon 780M Graphics (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "output": [
+    1920,
+    1080
+  ],
+  "trials": [],
+  "visuals": [
+    {
+      "name": "全景",
+      "file": "全景-前后.webp",
+      "width": 1920,
+      "height": 1080,
+      "meanChannelError": 0.0741,
+      "changedFraction": 0.0006
+    },
+    {
+      "name": "三层拆解",
+      "file": "三层拆解-前后.webp",
+      "width": 1920,
+      "height": 1080,
+      "meanChannelError": 0.0931,
+      "changedFraction": 0.00065
+    },
+    {
+      "name": "雪中钟楼",
+      "file": "雪中钟楼-前后.webp",
+      "width": 1920,
+      "height": 1080,
+      "meanChannelError": 0.0918,
+      "changedFraction": 0.00085
+    },
+    {
+      "name": "洒金桥跟船",
+      "file": "洒金桥跟船-前后.webp",
+      "width": 1920,
+      "height": 1080,
+      "meanChannelError": 0.0001,
+      "changedFraction": 0
+    },
+    {
+      "name": "驼背乐台",
+      "file": "驼背乐台-前后.webp",
+      "width": 1920,
+      "height": 1080,
+      "meanChannelError": 0.0271,
+      "changedFraction": 0.00029
+    },
+    {
+      "name": "花香锦三摊",
+      "file": "花香锦三摊-前后.webp",
+      "width": 1920,
+      "height": 1080,
+      "meanChannelError": 0.021,
+      "changedFraction": 0.00028
+    },
+    {
+      "name": "瓦当与拓纸",
+      "file": "瓦当与拓纸-前后.webp",
+      "width": 1920,
+      "height": 1080,
+      "meanChannelError": 0,
+      "changedFraction": 0
+    },
+    {
+      "name": "西北露台悬钟",
+      "file": "西北露台悬钟-前后.webp",
+      "width": 1920,
+      "height": 1080,
+      "meanChannelError": 0,
+      "changedFraction": 0
+    },
+    {
+      "name": "筒瓦与滴水",
+      "file": "筒瓦与滴水-前后.webp",
+      "width": 1920,
+      "height": 1080,
+      "meanChannelError": 0,
+      "changedFraction": 0
+    },
+    {
+      "name": "曲江莲灯",
+      "file": "曲江莲灯-前后.webp",
+      "width": 1920,
+      "height": 1080,
+      "meanChannelError": 0,
+      "changedFraction": 0
+    },
+    {
+      "name": "分茶茶流",
+      "file": "分茶茶流-前后.webp",
+      "width": 1920,
+      "height": 1080,
+      "meanChannelError": 0,
+      "changedFraction": 0
+    }
+  ]
+}

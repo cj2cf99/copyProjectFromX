@@ -14,6 +14,7 @@ import {exhibitReview} from './exhibit-review.mjs';
 import {exhibitSheets} from './exhibit-sheets.mjs';
 import {checkJourney} from './journey-checks.mjs';
 import {checkPerformance,observedFrames} from './performance-checks.mjs';
+import {compareRender,compareWarm} from './render-comparison.mjs';
 import {checkSightlines} from './sightline-checks.mjs';
 const places=JSON.parse(await readFile(new URL('../src/places.json',import.meta.url),'utf8'));
 const indexOf=name=>{const i=places.findIndex(s=>s.name===name);assert.ok(i>=0,name);return i;};
@@ -23,7 +24,8 @@ import {halfW,halfD,bath} from '../src/plan.ts';
 import {clipProbe,npcProbe,museumProbe,festivalProbe,atlasProbe} from './visual-checks.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
-const out=process.argv.includes('--refinement')?path.join(root,'verification','逐件精修','终检'):path.join(root,'verification');
+const out=process.argv.includes('--tuned')?path.join(root,'verification','性能优化'):
+  process.argv.includes('--refinement')?path.join(root,'verification','逐件精修','终检'):path.join(root,'verification');
 const quick=process.argv.includes('--quick');
 const html=path.join(root,'dist','穿越时空的钟楼.html');
 const rootEntry=path.join(root,'index.html');
@@ -50,6 +52,7 @@ const closed=new Promise(resolve=>child.on('exit',resolve));
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 let ws,seq=0,session;
 const waiting=new Map(),faults=[],requests=[],scenes=[],checks={};
+const additionalSessions=new Set();
 function command(method,params={},sessionId=session){
   const id=++seq;
   return new Promise((resolve,reject)=>{
@@ -64,7 +67,7 @@ function handle(raw) {
     const pending=waiting.get(msg.id);waiting.delete(msg.id);
     if(msg.error)pending.reject(new Error(msg.error.message));else pending.resolve(msg.result);return;
   }
-  if(msg.sessionId!==session)return;
+  if(msg.sessionId!==session&&!additionalSessions.has(msg.sessionId))return;
   const p=msg.params;
   if(msg.method==='Network.requestWillBeSent') requests.push(p.request.url);
   if(msg.method==='Runtime.exceptionThrown')faults.push(p.exceptionDetails.exception?.description||p.exceptionDetails.text);
@@ -125,10 +128,40 @@ try{
   }
   const sheetRound=process.argv.find(arg=>/^--exhibits=[0-5]$/.test(arg));
   const review=process.argv.find(a=>a==='--item-baseline'||a==='--item-final'||a.startsWith('--item-review='));
-  if(process.argv.includes('--item-conditions')){
+  const comparison=process.argv.find(arg=>arg.startsWith('--render-compare='));
+  const warm=process.argv.find(arg=>arg.startsWith('--render-warm='));
+  if(warm){
+    await compareWarm({root,profile,out,html,command,hero,boatIndex:indexOf('环河画舫'),revision:warm.split('=')[1],browser:version.product,gpu,targetId,session,additionalSessions});
+    assert.deepEqual(faults,[]);assert.ok(!requests.some(u=>/^https?:/i.test(u)));passed=true;
+  }else if(comparison){
+    await compareRender({root,profile,out,html,command,evaluate,state,hero,boatIndex:indexOf('环河画舫'),revision:comparison.split('=')[1],browser:version.product,gpu});
+    assert.deepEqual(faults,[]);assert.ok(!requests.some(u=>/^https?:/i.test(u)));passed=true;
+  }else if(process.argv.includes('--geometry-profile')){
+    await command('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:1,mobile:false});
+    function profileMeshes({T,scene,camera,renderer}){
+      const frustum=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+      const buckets={},top=[],materials=new Set();
+      scene.traverseVisible(o=>{
+        if(!(o.isMesh||o.isSprite||o.isPoints||o.isLine))return;
+        if(o.frustumCulled&&!(o.isSprite?frustum.intersectsSprite(o):frustum.intersectsObject(o)))return;
+        let ancestor=o,named='',moving=false;
+        while(ancestor){if(!named&&ancestor.name)named=ancestor.name;if(ancestor.userData.moving)moving=true;ancestor=ancestor.parent;}
+        const tri=o.isSprite?2:Math.round((o.geometry.index?.count??o.geometry.attributes.position.count)*(o.isInstancedMesh?o.count:1)/3);
+        const type=(moving?'活动 ':'固定 ')+(o.isSprite?'纸人':o.isInstancedMesh?'实例':o.isMesh?'网格':'其他');
+        const data=buckets[type]??=[0,0,0];data[0]++;data[1]+=tri;data[2]+=o.geometry?.index?1:0;materials.add(o.material.id);
+        top.push([tri,named,o.material.name||o.material.type,o.geometry.type,o.geometry.attributes.position.count,o.isInstancedMesh?o.count:1]);
+      });
+      return {buckets,materials:materials.size,top:top.sort((a,b)=>b[0]-a[0]).slice(0,14),geometries:renderer.info.memory.geometries};
+    }
+    for(const [name,pose] of [['全景',{view:'all'}],['跟船',{focus:indexOf('环河画舫')}]]){
+      await state({...hero,...pose});console.log(name,JSON.stringify(await evaluate('window.__dioramaProbe('+profileMeshes.toString()+')')));
+    }
+    passed=true;
+  }else if(process.argv.includes('--item-conditions')){
     await exhibitConditions({root,html,out,places,evaluate,command,state});assert.deepEqual(faults,[]);assert.ok(!requests.some(u=>/^https?:/i.test(u)));passed=true;
   }else if(review){
-    await exhibitReview(evaluate,places,out,review);assert.deepEqual(faults,[]);assert.ok(!requests.some(u=>/^https?:/i.test(u)));passed=true;
+    await exhibitReview(evaluate,places,path.join(root,'verification'),review,process.argv.includes('--tuned')?out:undefined);
+    assert.deepEqual(faults,[]);assert.ok(!requests.some(u=>/^https?:/i.test(u)));passed=true;
   }else if(process.argv.some(a=>a==='--performance'||a==='--performance-baseline')){
     const runs=await checkPerformance(command,evaluate,state,hero,indexOf('环河画舫'));
     assert.deepEqual(faults,[]);assert.ok(!requests.some(u=>/^https?:/i.test(u)));

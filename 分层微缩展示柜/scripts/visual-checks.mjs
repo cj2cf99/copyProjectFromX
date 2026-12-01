@@ -72,7 +72,7 @@ export function festivalProbe({T,groups}){
     if(['汉女衣','汉男衣','唐女衣','唐男衣'].includes(o.name))garments.push(o.name);
   });
   const sky=groups[0].getObjectByName('华山峰顶烟花'),effect=sky.children.find(o=>o.isPoints);
-  const floats=lights.children.find(o=>o.isInstancedMesh&&o.count<100);
+  const floats=lights.getObjectByName('水灯灯座')??lights.children.find(o=>o.isInstancedMesh&&o.count<100);
   const m=new T.Matrix4();floats.getMatrixAt(0,m);
   return{head:head.getWorldPosition(ray).toArray(),lion:lion.position.toArray(),walk,routes,women:[...women].sort(),men:[...men].sort(),clothes:costumes.length,garments,
     fireworks:{origin:sky.position.toArray(),clock:effect.material.uniforms.clock.value,points:effect.geometry.attributes.position.count},

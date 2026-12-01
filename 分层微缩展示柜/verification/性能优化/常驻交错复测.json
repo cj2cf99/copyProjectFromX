@@ -1,0 +1,835 @@
+{
+  "commit": "606b6ddc947f3fe85a27cb321b7058d4ca9a766b",
+  "baselineSha256": "0780c31de9133dacf352ec63121b74bc6c332d5b6ff025309243c4220cb0bd72",
+  "htmlSha256": "a614166322e3d02770120b27dccecf67ec226948d8adc694d38e7fff5c8a43d7",
+  "browser": "Chrome/158.0.8127.88",
+  "gpu": "ANGLE (AMD, AMD Radeon 780M Graphics (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "output": [
+    1920,
+    1080
+  ],
+  "durationMs": 3000,
+  "warmupFrames": 90,
+  "trials": [
+    {
+      "trial": 1,
+      "name": "全景",
+      "order": [
+        "基线",
+        "优化"
+      ],
+      "runs": {
+        "基线": {
+          "frames": 151,
+          "fps": 50.1,
+          "medianMs": 19,
+          "p90Ms": 24.6,
+          "medianCalls": 1111,
+          "medianTriangles": 940031,
+          "internal": [
+            1612,
+            907
+          ],
+          "elapsedMs": 3014.2
+        },
+        "优化": {
+          "frames": 180,
+          "fps": 59.96,
+          "medianMs": 16.3,
+          "p90Ms": 20.9,
+          "medianCalls": 868,
+          "medianTriangles": 750451,
+          "internal": [
+            1612,
+            907
+          ],
+          "elapsedMs": 3001.8
+        }
+      }
+    },
+    {
+      "trial": 1,
+      "name": "跟船",
+      "order": [
+        "优化",
+        "基线"
+      ],
+      "runs": {
+        "优化": {
+          "frames": 180,
+          "fps": 59.99,
+          "medianMs": 17.7,
+          "p90Ms": 22.5,
+          "medianCalls": 366,
+          "medianTriangles": 562744,
+          "internal": [
+            1920,
+            1080
+          ],
+          "elapsedMs": 3000.7
+        },
+        "基线": {
+          "frames": 178,
+          "fps": 59.31,
+          "medianMs": 16.2,
+          "p90Ms": 22.7,
+          "medianCalls": 410,
+          "medianTriangles": 557170,
+          "internal": [
+            1920,
+            1080
+          ],
+          "elapsedMs": 3001.2
+        }
+      }
+    },
+    {
+      "trial": 1,
+      "name": "拆解",
+      "order": [
+        "基线",
+        "优化"
+      ],
+      "runs": {
+        "基线": {
+          "frames": 109,
+          "fps": 36.32,
+          "medianMs": 26.5,
+          "p90Ms": 35.8,
+          "medianCalls": 1111,
+          "medianTriangles": 940031,
+          "internal": [
+            1612,
+            907
+          ],
+          "elapsedMs": 3001.1
+        },
+        "优化": {
+          "frames": 110,
+          "fps": 36.66,
+          "medianMs": 26.1,
+          "p90Ms": 38.4,
+          "medianCalls": 868,
+          "medianTriangles": 750451,
+          "internal": [
+            1612,
+            907
+          ],
+          "elapsedMs": 3000.4
+        }
+      }
+    },
+    {
+      "trial": 1,
+      "name": "全景连续绕看",
+      "order": [
+        "优化",
+        "基线"
+      ],
+      "runs": {
+        "优化": {
+          "frames": 94,
+          "fps": 31.29,
+          "medianMs": 29.5,
+          "p90Ms": 41.5,
+          "medianCalls": 868,
+          "medianTriangles": 750451,
+          "internal": [
+            1612,
+            907
+          ],
+          "elapsedMs": 3004.6,
+          "cameraStart": [
+            28.715,
+            28.651,
+            85.521
+          ],
+          "cameraEnd": [
+            -19.069,
+            28.651,
+            88.239
+          ]
+        },
+        "基线": {
+          "frames": 96,
+          "fps": 31.96,
+          "medianMs": 29.3,
+          "p90Ms": 39.3,
+          "medianCalls": 1111,
+          "medianTriangles": 940031,
+          "internal": [
+            1612,
+            907
+          ],
+          "elapsedMs": 3003.8,
+          "cameraStart": [
+            29.006,
+            28.651,
+            85.42
+          ],
+          "cameraEnd": [
+            -18.618,
+            28.651,
+            88.338
+          ]
+        }
+      }
+    },
+    {
+      "trial": 2,
+      "name": "全景",
+      "order": [
+        "优化",
+        "基线"
+      ],
+      "runs": {
+        "优化": {
+          "frames": 178,
+          "fps": 59,
+          "medianMs": 16.6,
+          "p90Ms": 21.4,
+          "medianCalls": 868,
+          "medianTriangles": 750451,
+          "internal": [
+            1612,
+            907
+          ],
+          "elapsedMs": 3016.7
+        },
+        "基线": {
+          "frames": 142,
+          "fps": 46.98,
+          "medianMs": 20,
+          "p90Ms": 27.2,
+          "medianCalls": 1111,
+          "medianTriangles": 940031,
+          "internal": [
+            1612,
+            907
+          ],
+          "elapsedMs": 3022.3
+        }
+      }
+    },
+    {
+      "trial": 2,
+      "name": "跟船",
+      "order": [
+        "基线",
+        "优化"
+      ],
+      "runs": {
+        "基线": {
+          "frames": 181,
+          "fps": 60.22,
+          "medianMs": 15.8,
+          "p90Ms": 24.2,
+          "medianCalls": 410,
+          "medianTriangles": 556786,
+          "internal": [
+            1920,
+            1080
+          ],
+          "elapsedMs": 3005.6
+        },
+        "优化": {
+          "frames": 181,
+          "fps": 60.19,
+          "medianMs": 16.4,
+          "p90Ms": 22.9,
+          "medianCalls": 366,
+          "medianTriangles": 562742,
+          "internal": [
+            1920,
+            1080
+          ],
+          "elapsedMs": 3007.3
+        }
+      }
+    },
+    {
+      "trial": 2,
+      "name": "拆解",
+      "order": [
+        "优化",
+        "基线"
+      ],
+      "runs": {
+        "优化": {
+          "frames": 175,
+          "fps": 58.32,
+          "medianMs": 16.6,
+          "p90Ms": 21.3,
+          "medianCalls": 868,
+          "medianTriangles": 750451,
+          "internal": [
+            1612,
+            907
+          ],
+          "elapsedMs": 3000.7
+        },
+        "基线": {
+          "frames": 129,
+          "fps": 42.61,
+          "medianMs": 20.8,
+          "p90Ms": 32.1,
+          "medianCalls": 1111,
+          "medianTriangles": 940031,
+          "internal": [
+            1612,
+            907
+          ],
+          "elapsedMs": 3027.7
+        }
+      }
+    },
+    {
+      "trial": 2,
+      "name": "全景连续绕看",
+      "order": [
+        "基线",
+        "优化"
+      ],
+      "runs": {
+        "基线": {
+          "frames": 103,
+          "fps": 33.94,
+          "medianMs": 27.6,
+          "p90Ms": 36.6,
+          "medianCalls": 1111,
+          "medianTriangles": 940031,
+          "internal": [
+            1612,
+            907
+          ],
+          "elapsedMs": 3035.2,
+          "cameraStart": [
+            29.097,
+            28.651,
+            85.388
+          ],
+          "cameraEnd": [
+            -21.318,
+            28.651,
+            87.71
+          ]
+        },
+        "优化": {
+          "frames": 154,
+          "fps": 51.24,
+          "medianMs": 18.6,
+          "p90Ms": 25,
+          "medianCalls": 868,
+          "medianTriangles": 750451,
+          "internal": [
+            1612,
+            907
+          ],
+          "elapsedMs": 3005.5,
+          "cameraStart": [
+            29.097,
+            28.651,
+            85.388
+          ],
+          "cameraEnd": [
+            -43.152,
+            28.651,
+            79.051
+          ]
+        }
+      }
+    },
+    {
+      "trial": 3,
+      "name": "全景",
+      "order": [
+        "基线",
+        "优化"
+      ],
+      "runs": {
+        "基线": {
+          "frames": 158,
+          "fps": 52.56,
+          "medianMs": 18,
+          "p90Ms": 24.2,
+          "medianCalls": 1111,
+          "medianTriangles": 940031,
+          "internal": [
+            1612,
+            907
+          ],
+          "elapsedMs": 3006.3
+        },
+        "优化": {
+          "frames": 172,
+          "fps": 57.31,
+          "medianMs": 16.6,
+          "p90Ms": 22,
+          "medianCalls": 868,
+          "medianTriangles": 754147,
+          "internal": [
+            1612,
+            907
+          ],
+          "elapsedMs": 3001.4
+        }
+      }
+    },
+    {
+      "trial": 3,
+      "name": "跟船",
+      "order": [
+        "优化",
+        "基线"
+      ],
+      "runs": {
+        "优化": {
+          "frames": 180,
+          "fps": 59.95,
+          "medianMs": 15.4,
+          "p90Ms": 24.1,
+          "medianCalls": 366,
+          "medianTriangles": 562744,
+          "internal": [
+            1920,
+            1080
+          ],
+          "elapsedMs": 3002.4
+        },
+        "基线": {
+          "frames": 181,
+          "fps": 60.18,
+          "medianMs": 15.2,
+          "p90Ms": 24.1,
+          "medianCalls": 409,
+          "medianTriangles": 556690,
+          "internal": [
+            1920,
+            1080
+          ],
+          "elapsedMs": 3007.5
+        }
+      }
+    },
+    {
+      "trial": 3,
+      "name": "拆解",
+      "order": [
+        "基线",
+        "优化"
+      ],
+      "runs": {
+        "基线": {
+          "frames": 115,
+          "fps": 38.27,
+          "medianMs": 24,
+          "p90Ms": 33.7,
+          "medianCalls": 1111,
+          "medianTriangles": 940031,
+          "internal": [
+            1612,
+            907
+          ],
+          "elapsedMs": 3005.1
+        },
+        "优化": {
+          "frames": 148,
+          "fps": 49.01,
+          "medianMs": 18.5,
+          "p90Ms": 25.6,
+          "medianCalls": 868,
+          "medianTriangles": 750451,
+          "internal": [
+            1612,
+            907
+          ],
+          "elapsedMs": 3019.5
+        }
+      }
+    },
+    {
+      "trial": 3,
+      "name": "全景连续绕看",
+      "order": [
+        "优化",
+        "基线"
+      ],
+      "runs": {
+        "优化": {
+          "frames": 111,
+          "fps": 36.85,
+          "medianMs": 24.8,
+          "p90Ms": 34.8,
+          "medianCalls": 868,
+          "medianTriangles": 750451,
+          "internal": [
+            1612,
+            907
+          ],
+          "elapsedMs": 3012.3,
+          "cameraStart": [
+            29.097,
+            28.651,
+            85.388
+          ],
+          "cameraEnd": [
+            -24.884,
+            28.651,
+            86.742
+          ]
+        },
+        "基线": {
+          "frames": 121,
+          "fps": 40.09,
+          "medianMs": 22.7,
+          "p90Ms": 34.8,
+          "medianCalls": 1109,
+          "medianTriangles": 939839,
+          "internal": [
+            1612,
+            907
+          ],
+          "elapsedMs": 3018.1,
+          "cameraStart": [
+            29.097,
+            28.651,
+            85.388
+          ],
+          "cameraEnd": [
+            -29.28,
+            28.651,
+            85.324
+          ]
+        }
+      }
+    },
+    {
+      "trial": 4,
+      "name": "全景",
+      "order": [
+        "优化",
+        "基线"
+      ],
+      "runs": {
+        "优化": {
+          "frames": 155,
+          "fps": 51.63,
+          "medianMs": 18.6,
+          "p90Ms": 24.3,
+          "medianCalls": 868,
+          "medianTriangles": 750451,
+          "internal": [
+            1612,
+            907
+          ],
+          "elapsedMs": 3002.3
+        },
+        "基线": {
+          "frames": 124,
+          "fps": 41.21,
+          "medianMs": 22.4,
+          "p90Ms": 31.4,
+          "medianCalls": 1111,
+          "medianTriangles": 940031,
+          "internal": [
+            1612,
+            907
+          ],
+          "elapsedMs": 3009
+        }
+      }
+    },
+    {
+      "trial": 4,
+      "name": "跟船",
+      "order": [
+        "基线",
+        "优化"
+      ],
+      "runs": {
+        "基线": {
+          "frames": 181,
+          "fps": 60.14,
+          "medianMs": 15.4,
+          "p90Ms": 24.1,
+          "medianCalls": 410,
+          "medianTriangles": 556692,
+          "internal": [
+            1920,
+            1080
+          ],
+          "elapsedMs": 3009.4
+        },
+        "优化": {
+          "frames": 181,
+          "fps": 60.13,
+          "medianMs": 15.7,
+          "p90Ms": 23.7,
+          "medianCalls": 366,
+          "medianTriangles": 562742,
+          "internal": [
+            1920,
+            1080
+          ],
+          "elapsedMs": 3010.1
+        }
+      }
+    },
+    {
+      "trial": 4,
+      "name": "拆解",
+      "order": [
+        "优化",
+        "基线"
+      ],
+      "runs": {
+        "优化": {
+          "frames": 137,
+          "fps": 45.35,
+          "medianMs": 21.8,
+          "p90Ms": 28.3,
+          "medianCalls": 868,
+          "medianTriangles": 750451,
+          "internal": [
+            1612,
+            907
+          ],
+          "elapsedMs": 3021
+        },
+        "基线": {
+          "frames": 124,
+          "fps": 41.07,
+          "medianMs": 23,
+          "p90Ms": 30.2,
+          "medianCalls": 1111,
+          "medianTriangles": 940031,
+          "internal": [
+            1612,
+            907
+          ],
+          "elapsedMs": 3019.1
+        }
+      }
+    },
+    {
+      "trial": 4,
+      "name": "全景连续绕看",
+      "order": [
+        "基线",
+        "优化"
+      ],
+      "runs": {
+        "基线": {
+          "frames": 128,
+          "fps": 42.64,
+          "medianMs": 22.4,
+          "p90Ms": 28.9,
+          "medianCalls": 1111,
+          "medianTriangles": 940031,
+          "internal": [
+            1612,
+            907
+          ],
+          "elapsedMs": 3001.7,
+          "cameraStart": [
+            29.097,
+            28.651,
+            85.388
+          ],
+          "cameraEnd": [
+            -32.31,
+            28.651,
+            84.195
+          ]
+        },
+        "优化": {
+          "frames": 164,
+          "fps": 54.4,
+          "medianMs": 17.4,
+          "p90Ms": 22.9,
+          "medianCalls": 868,
+          "medianTriangles": 750491,
+          "internal": [
+            1612,
+            907
+          ],
+          "elapsedMs": 3014.8,
+          "cameraStart": [
+            29.097,
+            28.651,
+            85.388
+          ],
+          "cameraEnd": [
+            -46.729,
+            28.651,
+            76.933
+          ]
+        }
+      }
+    },
+    {
+      "trial": 5,
+      "name": "全景",
+      "order": [
+        "基线",
+        "优化"
+      ],
+      "runs": {
+        "基线": {
+          "frames": 107,
+          "fps": 35.41,
+          "medianMs": 27.6,
+          "p90Ms": 36.5,
+          "medianCalls": 1111,
+          "medianTriangles": 940031,
+          "internal": [
+            1612,
+            907
+          ],
+          "elapsedMs": 3021.9
+        },
+        "优化": {
+          "frames": 156,
+          "fps": 51.97,
+          "medianMs": 18.3,
+          "p90Ms": 22.8,
+          "medianCalls": 868,
+          "medianTriangles": 754147,
+          "internal": [
+            1612,
+            907
+          ],
+          "elapsedMs": 3001.9
+        }
+      }
+    },
+    {
+      "trial": 5,
+      "name": "跟船",
+      "order": [
+        "优化",
+        "基线"
+      ],
+      "runs": {
+        "优化": {
+          "frames": 180,
+          "fps": 59.84,
+          "medianMs": 16.5,
+          "p90Ms": 23.6,
+          "medianCalls": 366,
+          "medianTriangles": 562744,
+          "internal": [
+            1920,
+            1080
+          ],
+          "elapsedMs": 3008
+        },
+        "基线": {
+          "frames": 176,
+          "fps": 58.43,
+          "medianMs": 15.5,
+          "p90Ms": 24,
+          "medianCalls": 410,
+          "medianTriangles": 556692,
+          "internal": [
+            1920,
+            1080
+          ],
+          "elapsedMs": 3012.4
+        }
+      }
+    },
+    {
+      "trial": 5,
+      "name": "拆解",
+      "order": [
+        "基线",
+        "优化"
+      ],
+      "runs": {
+        "基线": {
+          "frames": 129,
+          "fps": 43,
+          "medianMs": 21.9,
+          "p90Ms": 28.5,
+          "medianCalls": 1111,
+          "medianTriangles": 940031,
+          "internal": [
+            1612,
+            907
+          ],
+          "elapsedMs": 3000
+        },
+        "优化": {
+          "frames": 141,
+          "fps": 46.81,
+          "medianMs": 19.9,
+          "p90Ms": 25.9,
+          "medianCalls": 868,
+          "medianTriangles": 750451,
+          "internal": [
+            1612,
+            907
+          ],
+          "elapsedMs": 3012.4
+        }
+      }
+    },
+    {
+      "trial": 5,
+      "name": "全景连续绕看",
+      "order": [
+        "优化",
+        "基线"
+      ],
+      "runs": {
+        "优化": {
+          "frames": 152,
+          "fps": 50.4,
+          "medianMs": 18.8,
+          "p90Ms": 23,
+          "medianCalls": 868,
+          "medianTriangles": 750451,
+          "internal": [
+            1612,
+            907
+          ],
+          "elapsedMs": 3015.6,
+          "cameraStart": [
+            29.097,
+            28.651,
+            85.388
+          ],
+          "cameraEnd": [
+            -42.344,
+            28.651,
+            79.498
+          ]
+        },
+        "基线": {
+          "frames": 106,
+          "fps": 34.91,
+          "medianMs": 25.1,
+          "p90Ms": 37.1,
+          "medianCalls": 1111,
+          "medianTriangles": 940031,
+          "internal": [
+            1612,
+            907
+          ],
+          "elapsedMs": 3036.5,
+          "cameraStart": [
+            29.097,
+            28.651,
+            85.388
+          ],
+          "cameraEnd": [
+            -22.66,
+            28.651,
+            87.365
+          ]
+        }
+      }
+    }
+  ]
+}
