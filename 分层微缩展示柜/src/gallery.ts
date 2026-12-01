@@ -7,8 +7,7 @@ import { person,seatSpectator } from './people';
 import { liftX,liftZ } from './landmarks';
 import { museumPanel } from './murals';
 import { halfW,halfD,galleryShift,bath,shaftHole } from './plan';
-import { sodaCounter } from './exhibit-art';
-import { foodSamples } from './food';
+import { foodStreet } from './food-street';
 import { wardrobe } from './wardrobe';
 import { craftHalls } from './craft-halls';
 import { bathTableau } from './bath';
@@ -92,22 +91,6 @@ function hotSpring(parent:T.Group){
     s.position.set(x+Math.cos(a)*(1.32+.26*f)+.11*Math.sin(t*.57+a),bath.water+.09+.87*f,z+Math.sin(a)*.95);
     s.scale.set(.20+.57*f,.33+.78*f,1);s.material.opacity= .21*Math.sin(Math.PI*f);});
 }
-const dishes=['肉夹馍','凉皮','冰峰','羊肉泡馍','锅盔'];
-function foodStall(p:Part,parent:T.Group,i:number,x:number,z:number){
-  const w=1.84,color=[P.teal,M.crimson,P.jade,M.amber,M.vermilion][i];
-  p.box(M.darkWood,x,.57,z,w,1.12,1.09);
-  p.box(color,x,.59,z+.56,w-.075,.71,.05);
-  p.box(M.wheelWood,x,1.16,z,w+.14,.13,1.23);
-  for(const s of [-1,1])p.cyl(M.timber,x+s*.84,1.42,z-.38,.043,2.57,8);
-  p.box(color,x,2.54,z,w+.14,.12,1.34);
-  p.put(surface(12,2,(u,v)=>[x+(u-.5)*(w+.21),2.51-.25*v+.035*Math.cos(u*12*Math.PI),z-.62+1.36*v],true),color);
-  plaque(p,dishes[i],x,2.28,z+.74,w-.06,.34,i%2?'#873d30':'#285650','#ffe0a3');
-  lantern(p,x-.71,2.00,z+.56,.108,i%2===0);
-  if(i===2){
-    sodaCounter(p,x,z);
-  }else foodSamples(p,i,x,z);
-  person(parent,'merchant',x+.35, .04,z-.68,1.12,i);
-}
 export function buildGallery(world:T.Group){
   const base=new Part(world);tierDeck(base,0,1);
   const floor=floorTiles('#93816c','#8e7768','#60594f',6);
@@ -124,12 +107,12 @@ export function buildGallery(world:T.Group){
   for(const [x,z,w,d] of [[0,7.91,27.7,1.91],[0,-6.76,27.7,1.64],[-13.02,.45,1.66,13.50],[13.02,.45,1.66,13.50]])slab(p,x,.026,z,w,d,ring);
   for(const z of [-7.66,-5.89,6.91,8.91])p.box(M.brass,0,.037,z,27.85,.022,.037);
   for(const x of [-13.91,-12.11,12.11,13.91])p.box(M.brass,x,.038,-.04,.039,.022,14.18);
-  for(let i=0;i<5;i++)foodStall(p,parent,i,-8.90+2.09*i,-3.57);
+  const serve=foodStreet(parent);
   // 前排另设食案与食客，从全景剖面也能辨出饮食街。
   for(const zz of [1.32,4.89]){
     p.box(M.timber,-4.52,.72,zz,1.68,.13,.85);for(const x of [-5.15,-3.89])p.box(M.darkWood,x,.36,zz,.12,.72,.62);
     for(let j=-1;j<=1;j++){p.cyl(P.ivory,-4.53+j*.45,.84,zz,.15,.085,12,1.28);p.cyl(M.amber,-4.53+j*.45,.89,zz,.156,.021,12);}
-    person(parent,'modern',-4.57,.04,zz+.82,.95,3);person(parent,'modern',-5.49,.04,zz-.18,.95,1);
+    person(parent,'modern',zz<2?-4.04:-5.37,.04,zz+(zz<2?.82:-.53),zz<2?1.49:1.54,zz<2?3:1,false);
   }
   const play=operaHouse(p,parent);wardrobe(p,parent,brocade);const steam=hotSpring(parent);
   // 后街形成连续的环廊，墙上是城门看得见的弧形展龛与旅图。
@@ -173,12 +156,11 @@ export function buildGallery(world:T.Group){
     }
     plaque(p,['莲纹','云纹','葵纹'][j],xx,.52,-3.03,.63,.23);
   }
-  plaque(p,'百味长安',-4.67,2.96,-4.49,2.38,.39);
-  for(const [x,z] of [[-12.87,-.4],[-12.3,6.78],[3.94,-4.1],[4.72,5.75],[11.76,6.08],[-6.79,6.15]])postLamp(p,x,0,z,1.40);
-  for(const [x,z,k] of [[-7,-1,3],[-3.72,-1.49,1],[1.60,-1.82,2],[5.50,-1.9,5],[7.20,-1.67,1],[11.54,.33,3],[-11.47,7.45,1],[-7.13,6.87,4],[4.9,7.85,2],[-4,-6.73,5],[3.19,-6.75,3],[12.61,-4.93,4],[-11.35,-4.79,2],[6.31,3.25,2]])person(parent,'modern',x,.04,z,.93,k);
+  for(const [x,z] of [[-12.87,-.4],[-12.3,6.78],[4.36,-5.14],[4.72,5.75],[11.76,6.08],[-6.79,6.15]])postLamp(p,x,0,z,1.40);
+  for(const [x,z,k] of [[-7,-1,3],[-3.72,-1.49,1],[2.98,-.89,2],[5.50,-1.9,5],[7.20,-1.67,1],[11.54,.33,3],[-11.47,7.45,1],[-7.13,6.87,4],[4.9,7.85,2],[-4,-6.73,5],[3.19,-6.75,3],[12.61,-4.93,4],[-11.35,-4.79,2],[6.31,3.25,2]])person(parent,'modern',x,.04,z,1.42+.035*(k%4),k);
   for(const x of [-13.96,13.96])for(const z of [-8.54,-.71,8.33]){
     p.box(M.darkWood,x,2.01,z,.21,4.02,.22);p.box(M.brass,x,.21,z,.31,.06,.32);
   }
   plaque(p,'换装 · 登城',liftX-1.12,1.59,liftZ-galleryShift+1.05,1.39,.31);
-  p.finish();return(t:number)=>{play(t);steam(t);crafts(t);};
+  p.finish();return(t:number)=>{play(t);steam(t);crafts(t);serve(t);};
 }

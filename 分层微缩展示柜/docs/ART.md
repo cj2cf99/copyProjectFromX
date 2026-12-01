@@ -22,7 +22,7 @@ Use case: illustration-story. A single production transparent sprite atlas, two 
 
 ## 陶俑面部投影
 
-内置 ImageGen 为本次扩建生成了两张正面陶质面部材质。游戏内将图像投到真正的三维头部，按观察面的朝向与陶泥材质衔接。编译后的 HTML 已内嵌这两张 WebP。[秦式护卫](../src/art/qin-clay.webp)　[唐风女妃](../src/art/tang-clay.webp)
+早期版本使用内置 ImageGen 生成的两张正面陶质面部材质。当前女妃继续使用唐风画稿，三位秦式护卫采用下文的兵马俑实拍。旧稿保留作历史对照。[秦式护卫](../src/art/qin-clay.webp)　[唐风女妃](../src/art/tang-clay.webp)
 
 ### 秦式护卫材质的生成输入
 
@@ -70,4 +70,22 @@ Transparent isolated asset sheet, landscape 3:1 aspect. Exactly FIVE separate fu
 MNXANL 于 2023 年在陕西华阴拍摄冰峰玻璃瓶，以 CC BY-SA 4.0 公开。工程保留实拍雪峰、红色印字、下方白标，以及透过瓶腹可见的橙色液体与玻璃纹理。瓶口去除背景，侧面与背面取同一瓶上无字处的颜色，按曲面展开并编码为[瓶标贴图](../src/art/bingfeng-label.webp)。该衍生贴图采用 CC BY-SA 4.0，实物原照与许可亦列在离线页面对应展签内。[华阴冰峰瓶原图](https://commons.wikimedia.org/wiki/File:202309_Ice_Peak_Glass_Bottle_in_Huayin.jpg)　[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 
 [工坊纸偶图集](../src/art/workshop-cast.webp)取自本工程原有的五朝服饰画稿。织女用坐姿裁片，投壶两人用汉式男女袍服，各自的袖纹来自同一件衣服。三张实物照片按 `official.jpg`、`lady.jpg`、`soda.jpg` 存入同一目录后，可用 `python scripts/prepare-exhibit-art.py 照片目录` 重新制图。
+
+## 关中食街与兵马俑的实拍贴图
+
+| 展物 | 摄影与处理 | 原照与许可 |
+| --- | --- | --- |
+| 肉夹馍 | P. Xie 摄。裁取白吉馍饼壳。 | [照片](https://commons.wikimedia.org/wiki/File:Roujiamo-cn.jpg) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| 肉夹馍 | Steetsweet 摄。切口的纤维取自古城樊氏腊汁肉夹馍。 | [原照](https://commons.wikimedia.org/wiki/File:古城樊氏腊汁肉夹馍1.JPG) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| 凉皮 | Liuxingy 摄于西安。校正盘面透视，采样面带和红油。 | [照片](https://commons.wikimedia.org/wiki/File:%E8%A5%BF%E5%AE%89%E7%BE%8E%E9%A3%9F%E5%87%89%E7%9A%AE.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| 羊肉泡馍 | Jucember 摄。选取汤面、羊肉和馍粒。 | [照片](https://commons.wikimedia.org/wiki/File:Yang_Rou_Pao_Mo.jpg) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| 锅盔 | Feikulou 摄于陕西年集。裁取整饼与切块表面。 | [照片](https://commons.wikimedia.org/wiki/File:Guokui_bread.png) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| 女妃与护卫俑 | J. Arpon 摄。弓手面部经色调和平面投影校正，同张照片的领口、披膊和整片胸甲分别配准到相应曲面，三人的胸甲共用这件弓手俑的照片。 | [照片](https://commons.wikimedia.org/wiki/File:Terracota_warrior_close-up.jpg) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| 女妃与护卫俑 | Bianchi David 摄。第二张俑面经裁切配准。 | [照片](https://commons.wikimedia.org/wiki/File:TERRACOTTA_WARRIOR.jpg) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| 女妃与护卫俑 | Selahsings 摄。将军俑面部经裁切配准。 | [照片](https://commons.wikimedia.org/wiki/File:Terrracotta_Warriors_-_Armored_General.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| 女妃与护卫俑 | Jon Michael 摄。跪射俑的甲片和系带裁作身甲纹理。 | [照片](https://commons.wikimedia.org/wiki/File:TerraCottaWarrior_detail.jpg) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+
+每张衍生贴图沿用对应照片的许可。食物图集中各区分别保留上述署名和许可，离线成品的对应展签可展开「实物照片来源」。端面使用俯视校正，饼馅按侧面展开，甲片的纹理跨小片连续取样。唐乐舞坪的三十二格舞者为本项目用曲线逐帧绘制的纸样。
+
+脚本 `scripts/prepare-food-photos.py` 读取 `bun.jpg`、`fan.jpg`、`liangpi.jpg`、`soup.jpg`、`shaanxi-guokui.png`。脚本 `scripts/prepare-warrior-photos.py` 依表中兵马俑顺序读取 `head.jpg`、`guard.jpg`、`general.jpg`、`archer.jpg`。参数均为原照目录，裁框按原图比例计算，输出写入 `src/art`。构建直接读取仓库中的成品贴图。
 

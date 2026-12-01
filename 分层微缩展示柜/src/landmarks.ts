@@ -1,7 +1,7 @@
 import * as T from 'three';
-import { Part,card,hoop,surface,type V } from './craft';
+import { Part,card,hoop,surface,texture,rng,type V } from './craft';
 import { M,slab } from './materials';
-import { hipRoof,roof,lantern } from './architecture';
+import { hipRoof,roof,lantern,bracket } from './architecture';
 import { P,rail,plaque } from './display';
 import { person } from './people';
 
@@ -39,11 +39,7 @@ function hallFace(parent:T.Object3D,angle:number,half:number,y:number,wallH:numb
     p.cyl(M.vermilion,x,wallH*.50,col,.084,wallH,12);
     p.cyl(M.gold,x,.13,col,.091,.047,10);
     p.cyl(M.limestone,x,.05,col,.12,.10,10);
-    p.box(M.jade,x,wallH-.13,col,.19,.13,.19);
-    for(const s of [-1,1]){
-      p.rod(M.jade,[x,wallH-.13,col],[x+s*.21,wallH+.04,col+.18],.055,6);
-      p.box(M.frieze,x+s*.15,wallH+.04,col+.18,.26,.085,.22);
-    }
+    bracket(p,x,wallH-.11,col,1.12,0);
   }
   p.box(M.frieze,0,wallH+.14,half+.23,2*half+.44,.18,.21);
   p.box(M.gold,0,wallH+.235,half+.23,2*half+.44,.024,.22);
@@ -93,9 +89,11 @@ export function bellTower(world:T.Object3D){
   p.box(M.frieze,0,5.68,0,2.53,.21,2.53);
   roof(p,square(1.98),square(.105),5.83,1.42,.36,.15,true);
   const crown=36*unit/vertical;
-  p.cyl(M.brass,0,7.31,0,.28,.14,16,.83);
-  p.cyl(M.gold,0,7.44,0,.21,.14,16,1.2);
-  p.ball(M.gold,[0,7.66,0],[.24,.26,.24]);
+  const finial=[[.12,7.21],[.25,7.25],[.28,7.32],[.22,7.36],[.16,7.40],[.19,7.44],[.13,7.48],[.17,7.52],[.255,7.60],[.255,7.69],[.20,7.76],[.13,7.83]];
+  p.put(new T.LatheGeometry(finial.map(([r,h])=>new T.Vector2(r,h)),40),M.gold);
+  for(let i=0;i<12;i++){const a=i*Math.PI/6;
+    p.line(M.brass,[[.14*Math.cos(a),7.49,.14*Math.sin(a)],[.248*Math.cos(a),7.60,.248*Math.sin(a)],[.25*Math.cos(a),7.68,.25*Math.sin(a)]],.013,6);
+  }
   p.cyl(M.gold,0,(7.83+crown)/2,0,.15,crown-7.83,16,.055);
   plaque(p,'钟 楼',0,3.05,2.22,1.12,.34,'#203f44','#ffdc84');
   plaque(p,'晨 钟',0,1.52,2.975,.75,.25,'#4b4336','#f2d29b');
@@ -111,31 +109,58 @@ export function bellTower(world:T.Object3D){
 }
 export function pagoda(parent:T.Object3D,x:number,z:number){
   const p=localPart(parent,x,0,z);
-  const brick=M.blocks.clone();brick.color.setHex(0xdfaa78);brick.emissive.setHex(0x5b402b);brick.emissiveIntensity=.23;
+  const masonry=texture(256,128,c=>{
+    const random=rng(652);c.fillStyle='#b19778';c.fillRect(0,0,256,128);
+    for(let row=0;row<8;row++)for(let col=-1;col<4;col++){
+      const t=Math.floor(random()*12),xx=col*64+(row%2)*32,yy=row*16;
+      c.fillStyle='rgb('+(201+t)+','+(170+t)+','+(126+t)+')';c.fillRect(xx+.8,yy+1,62.9,14.3);
+      c.fillStyle='rgba(238,216,174,.40)';c.fillRect(xx+1,yy+1,62,.8);
+    }
+  });
+  masonry.wrapS=masonry.wrapT=T.RepeatWrapping;masonry.repeat.set(1.22,1.16);
+  const brick=new T.MeshStandardMaterial({map:masonry,roughness:.94});
+  const trim=new T.MeshStandardMaterial({color:0xc9a57b,roughness:.92});
   p.box(M.limestone,0,.10,0,3.4,.20,3.4);
   for(let k=0;k<3;k++)p.box(k%2?M.stone:M.limestone,0,.22+k*.12,0,3.15-k*.22,.14,3.15-k*.22);
   let y=.53;
   for(let i=0;i<7;i++){
     const r=1.17-i*.105,h=i===0?1.20:.70-i*.023, rt=r-.072;
-    p.put(surface(4,1,(u,v)=>{const pts=square(1);const t=u*4,idx=Math.min(3,Math.floor(t)),a=pts[idx],b=pts[(idx+1)%4],f=t-idx,k=r+(rt-r)*v;
-      return[(a[0]+(b[0]-a[0])*f)*k,y+v*h,(a[2]+(b[2]-a[2])*f)*k];},true),brick);
-    for(let s=0;s<4;s++){
-      const a=s*Math.PI/2,dx=Math.sin(a),dz=Math.cos(a);
-      const hh=h*.57,ww=r*.31;
-      if(i<3){
-        for(let k=0;k<7;k++){
-          const th=k*Math.PI/6,along=(ww*.55+.015)*Math.cos(th),yy=y+hh*.96+ww*.55*Math.sin(th);
-          p.box(brick,dx*(r+.003)+Math.cos(a)*along,yy,dz*(r+.003)-Math.sin(a)*along,.056,.058,.046,a);
-        }
-      }
-      p.box(P.ink,dx*(r-.013),y+hh*.52,dz*(r-.013),ww,hh,.037,a);
-      p.ball(P.ink,[dx*(r-.020),y+hh*.96,dz*(r-.020)],[s%2?.031:ww*.50,ww*.48,s%2?ww*.50:.031]);
-      for(const side of [-1,1])p.box(brick,dx*(r-.02)+Math.cos(a)*side*r*.71,y+h*.48,dz*(r-.02)-Math.sin(a)*side*r*.71,.087,h*.92,.075,a);
+    const width=r*(i===0?.226:.194),sill=i===0?.012:h*.13,spring=h*.53,depth=.19;
+    const outline=new T.Shape();outline.moveTo(-r,0);outline.lineTo(r,0);outline.lineTo(r,h);outline.lineTo(-r,h);outline.closePath();
+    const window=new T.Path();window.moveTo(-width,sill);window.lineTo(-width,spring);
+    window.absarc(0,spring,width,Math.PI,0,true);window.lineTo(width,sill);window.closePath();outline.holes.push(window);
+    const wall=new T.ExtrudeGeometry(outline,{depth,bevelEnabled:false,curveSegments:14}),pos=wall.attributes.position;
+    for(let j=0;j<pos.count;j++){
+      const v=pos.getY(j)/h;
+      pos.setXYZ(j,pos.getX(j)*(1-.072*v/r),pos.getY(j),pos.getZ(j)+r-depth-.072*v);
     }
-    for(let b=0;b<3;b++)p.box(b===1?M.brass:brick,0,y+h+.045+b*.064,0,2*(rt+.05+b*.085),.075,2*(rt+.05+b*.085));
+    wall.computeVertexNormals();
+    for(let side=0;side<4;side++){
+      const face=localPart(p.root,0,y,0,side*Math.PI/2);
+      face.put(wall,brick);
+      // 券口贯穿墙厚。内壁退入阴影，正视也能读出两侧窗膛和下面的石槛。
+      face.box(M.vault,0,spring*.63,r-.37,width*2.8,spring*1.55,.04);
+      face.box(trim,0,sill+.008,r-.105,width*2.38,.044,.26);
+      for(let j=0;j<11;j++){
+        const a=j*Math.PI/11+.010,b=(j+1)*Math.PI/11-.010;
+        face.put(surface(3,1,(u,v)=>{const t=a+(b-a)*u,rr=width+.012+.057*v,yy=spring+rr*Math.sin(t);
+          return [rr*Math.cos(t)*(1-.072*yy/(h*r)),yy,r-.072*yy/h+.009+.023*v];},true),j%3?trim:brick);
+      }
+      for(const sign of [-1,1]){
+        face.box(trim,sign*r*.78,h*.48,r-.036,.10,h*.93,.10);
+        face.box(trim,sign*r*.78,h*.91,r-.032,.16,.060,.136);
+      }
+      face.finish();
+    }
+    for(const [b,extra] of [.026,.086,.165,.235].entries()){
+      const w=2*(rt+extra);
+      p.box(b%2?trim:brick,0,y+h+.026+b*.046,0,w,.056,w);
+    }
+    p.box(trim,0,y+h+.201,0,2*(rt+.19),.043,2*(rt+.19));
     y+=h+.22;
   }
-  p.cyl(M.gold,0,y+.23,0,.17,.48,12,.18);p.ball(M.gold,[0,y+.48,0],[.072,.10,.072]);
+  p.put(new T.LatheGeometry([[.26,0],[.25,.055],[.17,.085],[.13,.15],[.16,.19],[.105,.24],[.091,.32],[.058,.39]].map(([r,h])=>new T.Vector2(r,h)),28),trim,[0,y,0]);
+  p.ball(M.brass,[0,y+.423,0],[.072,.089,.072]);
   // 铜铸玄奘与锡杖，位于塔前入口。
   p.box(M.stone,0,.135,2.38,.90,.27,.76);
   const bronze= P.copper;p.cyl(bronze,0,.58,2.38,.235,.62,10,.68);p.ball(bronze,[0,.99,2.38],[.15,.20,.14]);
@@ -176,6 +201,15 @@ export function gate(world:T.Object3D){
   for(const s of [-1,1])archFace(parent,cx,0,cz+s*.63,s>0?0:Math.PI,3.6,2.03,.69,.62,.60);
   for(const s of [-1,1])p.box(M.blocks,cx+s*1.32,1.0,cz,.94,2.0,1.60);
   p.box(M.limestone,cx,2.11,cz,3.77,.21,2.02);
+  p.put(surface(32,1,(u,v)=>{const a=Math.PI*u;return [cx+.69*Math.cos(a),.62+.69*Math.sin(a),cz-.36+.72*v];},true),M.vault);
+  for(const side of [-1,1]){
+    const xx=cx+side*.675;
+    p.box(M.rosewood,xx,.69,cz+.17,.058,1.31,.94);
+    for(let j=0;j<5;j++){
+      p.box(M.timber,xx-side*.032,.68,cz-.24+j*.18,.028,1.28,.025);
+      for(let k=0;k<3;k++)p.ball(M.bronze,[xx-side*.061,.30+k*.33,cz-.24+j*.18],[.018,.025,.025]);
+    }
+  }
   p.box(M.blocks,7.67,.94,cz,1.12,1.88,1.80);
   // 电梯藏在东侧敌台，沿街留一樘门，东向剖开可见轿厢。
   p.box(M.blocks,liftX,1.02,cz-.96,2.48,2.04,.24);
@@ -187,6 +221,8 @@ export function gate(world:T.Object3D){
     for(const s of [-1,1]){if(x>8.1&&x<10.4&&s===1)continue;p.box(M.blocks,x,2.36,cz+s*.91,.255,.42,.2);}
   }
   for(const x of [8.67,9.84,11.01])for(const z of [cz-.61,cz+.61]){p.cyl(M.vermilion,x,2.85,z,.081,1.34);p.box(M.frieze,x,3.44,z,.21,.16,.20);}
+  for(const xx of [8.67,9.84,11.01])for(const side of [-1,1])bracket(p,xx,3.34,cz+side*.61,.98,side>0?0:Math.PI);
+  for(const xx of [8.67,11.01])for(let j=0;j<4;j++)p.box(M.timber,xx,2.72,cz-.42+j*.28,.045,.50,.045);
   p.box(M.frieze,cx,3.51,cz,2.62,.20,1.38);hipRoof(p,cx,cz,3.47,2.05,3.62,.77);
   plaque(p,'长 安',cx,1.76,cz+.96,.85,.26);
   // 观礼台挑出檐柱，正面敞开；栏杆收在两端，抛钱的手和两张脸留出净空。
@@ -209,8 +245,10 @@ export function palace(parent:T.Object3D){
   const p=new Part(parent),x=5.65,z=-5.78;
   for(let i=0;i<3;i++)p.box(i===1?M.stone:M.limestone,x,.10+i*.14,z,5.68-i*.27,.16,3.35-i*.17);
   for(let i=0;i<4;i++)p.box(M.limestone,x,.05+i*.082,z+2.06-i*.14,1.37,.105,.33);
-  p.box(M.lacquer,x,1.01,z-.16,4.02,1.24,1.60);
+  p.box(M.rosewood,x,1.035,z-.83,4.02,1.21,.22);
+  for(const side of [-1,1])p.box(M.lacquer,x+side*1.27,1.035,z-.07,1.48,1.21,1.43);
   for(let i=-2;i<=2;i++){
+    if(i===0)continue;
     p.box(M.silk,x+i*.68,1.21,z+.667,.56,.74,.042);
     for(let j=-1;j<=1;j++)p.box(M.darkWood,x+i*.68+j*.15,1.20,z+.70,.031,.76,.04);
   }
@@ -218,10 +256,20 @@ export function palace(parent:T.Object3D){
     const dx=x-2.10+j*.7;
     p.cyl(M.vermilion,dx,1.18,z+s*1.08,.082,1.55);
     p.cyl(M.limestone,dx,.48,z+s*1.08,.13,.13);
-    p.box(M.frieze,dx,1.88,z+s*1.08,.29,.16,.25);
+    bracket(p,dx,1.81,z+s*1.08,1.18,s===1?0:Math.PI);
     if(j%2===1&&s===1)lantern(p,dx,1.63,z+1.20,.13,true);
   }
   p.box(M.frieze,x,2.01,z,4.65,.23,2.41);
+  // 正中的隔扇内开，门槛、门钉和殿内屏风能从前庭同框看到。
+  for(const side of [-1,1]){
+    const leaf=localPart(p.root,x+side*.46,.43,z+.64,side*.91);
+    leaf.box(M.lacquer,-side*.18,.62,0,.36,1.18,.075);
+    for(let r=0;r<4;r++)for(let j=0;j<2;j++)leaf.ball(M.brass,[-side*(.11+j*.14),.26+r*.21,.045],[.019,.018,.014]);
+    leaf.finish();
+  }
+  p.box(M.darkWood,x,.467,z+.67,.99,.093,.19);
+  p.box(M.frieze,x,1.00,z-.68,.77,.77,.063);
+  for(const s of [-1,1])p.rod(M.wheelWood,[x+s*.59,.46,z+1.59],[x+s*.59,.13,z+2.09],.045,8);
   hipRoof(p,x,z,5.64,3.21,2.15,.95);
   for(const side of [-1,1]){
     for(let k=0;k<3;k++)p.put(new T.ConeGeometry(.048+.018*k,.17+.034*k,7),M.jade,[x+side*(1.68+k*.21),3.12-.11*k,z],[1,1,1],[0,0,-side*.40]);

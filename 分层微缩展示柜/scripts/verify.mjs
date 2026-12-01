@@ -15,6 +15,7 @@ import {exhibitSheets} from './exhibit-sheets.mjs';
 import {checkJourney} from './journey-checks.mjs';
 import {checkPerformance,observedFrames} from './performance-checks.mjs';
 import {compareRender,compareWarm} from './render-comparison.mjs';
+import {photographTableaux,danceLoop} from './tableau-checks.mjs';
 import {checkSightlines} from './sightline-checks.mjs';
 const places=JSON.parse(await readFile(new URL('../src/places.json',import.meta.url),'utf8'));
 const indexOf=name=>{const i=places.findIndex(s=>s.name===name);assert.ok(i>=0,name);return i;};
@@ -24,7 +25,9 @@ import {halfW,halfD,bath} from '../src/plan.ts';
 import {clipProbe,npcProbe,museumProbe,festivalProbe,atlasProbe} from './visual-checks.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
-const out=process.argv.includes('--tuned')?path.join(root,'verification','性能优化'):
+const tableauRound=process.argv.find(arg=>/^--tableaux=(基线|第[一二三四五]轮)$/.test(arg))?.split('=')[1];
+const out=tableauRound||process.argv.includes('--tableau-regression')?path.join(root,'verification','展陈整改',tableauRound??'终检'):
+  process.argv.includes('--tuned')?path.join(root,'verification','性能优化'):
   process.argv.includes('--refinement')?path.join(root,'verification','逐件精修','终检'):path.join(root,'verification');
 const quick=process.argv.includes('--quick');
 const html=path.join(root,'dist','穿越时空的钟楼.html');
@@ -130,7 +133,13 @@ try{
   const review=process.argv.find(a=>a==='--item-baseline'||a==='--item-final'||a.startsWith('--item-review='));
   const comparison=process.argv.find(arg=>arg.startsWith('--render-compare='));
   const warm=process.argv.find(arg=>arg.startsWith('--render-warm='));
-  if(warm){
+  if(process.argv.includes('--dance-loop')){
+    await danceLoop({root,profile,command,evaluate,hero,focus:indexOf('唐乐舞坪')});
+    assert.deepEqual(faults,[]);assert.ok(!requests.some(u=>/^https?:/i.test(u)));passed=true;
+  }else if(tableauRound){
+    await photographTableaux({out,html,command,evaluate,hero,places,round:tableauRound,browser:version.product,gpu});
+    assert.deepEqual(faults,[]);assert.ok(!requests.some(u=>/^https?:/i.test(u)));passed=true;
+  }else if(warm){
     await compareWarm({root,profile,out,html,command,hero,boatIndex:indexOf('环河画舫'),revision:warm.split('=')[1],browser:version.product,gpu,targetId,session,additionalSessions});
     assert.deepEqual(faults,[]);assert.ok(!requests.some(u=>/^https?:/i.test(u)));passed=true;
   }else if(comparison){

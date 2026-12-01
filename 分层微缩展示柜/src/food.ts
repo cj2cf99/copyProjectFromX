@@ -1,70 +1,87 @@
 import * as T from 'three';
-import {Part,surface,texture,rng} from './craft';
+import {Part,surface,tau,type V} from './craft';
 import {material} from './display';
+import photosUrl from './art/food-photographs.webp?inline';
 
-const crust=material(0xdba764,.93),crumb=material(0xf1d9a3,.96);
-const braise=material(0x884632,.80),broth=material(0xb68542,.28),chili=material(0x9b3422,.31);
-const noodle=new T.MeshStandardMaterial({color:0xf3e7b9,roughness:.38,side:T.DoubleSide});
-const herb=material(0x5c823b),bowl=material(0xb3cbc0,.32),piece=new T.DodecahedronGeometry(1);
-const rim=new T.LatheGeometry([[.09,0],[.12,.015],[.19,.068],[.242,.139],[.234,.152],[.218,.135],[.15,.055]].map(([r,h])=>new T.Vector2(r,h)),28);
-const breadSurface=new T.RingGeometry(0,1,48,10).rotateX(-Math.PI/2);
-const vertices=breadSurface.attributes.position;
-for(let i=0;i<vertices.count;i++){
-  const x=vertices.getX(i),z=vertices.getZ(i),r=Math.hypot(x,z);
-  vertices.setY(i,Math.max(0,1-r*r)**.68*(.93+.055*Math.sin(8*x+z)*Math.cos(6*z)));
+const crust=material(0xd2a470,.93),filling=material(0x98674a,.84),bowl=material(0xe3d9c0,.38);
+const dry=new T.MeshStandardMaterial({roughness:.88}),wet=new T.MeshStandardMaterial({roughness:.48});
+export async function prepareFoodPhotos(){
+  const source=new Image();source.src=photosUrl;await source.decode();
+  const map=new T.Texture(source);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;map.needsUpdate=true;
+  for(const m of [dry,wet]){m.map=map;m.emissiveMap=map;m.emissive.setHex(0x554b41);m.emissiveIntensity=.45;}
 }
-breadSurface.computeVertexNormals();
-function bake(deep:boolean){
-  const map=texture(256,256,c=>{
-    const n=32,rd=rng(deep?412:651),field=Array.from({length:n*n},()=>rd());
-    function grain(x:number,y:number,scale:number){
-      const u=x/scale,v=y/scale,i=Math.floor(u),j=Math.floor(v),f=u-i,h=v-j;
-      const at=(a:number,b:number)=>field[(a%n+n)%n+((b%n+n)%n)*n];
-      return (at(i,j)*(1-f)+at(i+1,j)*f)*(1-h)+(at(i,j+1)*(1-f)+at(i+1,j+1)*f)*h;
-    }
-    const frame=c.createImageData(256,256);
-    for(let y=0;y<256;y++)for(let x=0;x<256;x++){
-      const dx=(x-128)/128,dz=(y-128)/128,r=Math.hypot(dx,dz),a=Math.atan2(dz,dx);
-      const rough=grain(x,y,33)*.63+grain(x,y,11)*.27+grain(x,y,3)*.10;
-      const ring=Math.exp(-((r-.66-.047*Math.sin(a*6))**2)/.025);
-      const brown=Math.min(.94,Math.max(0,(rough-.43)*2.5+ring*(deep?.45:.28))),salt=(rd()-.5)*8;
-      const i=(y*256+x)*4;frame.data[i]=231-115*brown+salt;frame.data[i+1]=194-127*brown+salt;frame.data[i+2]=128-81*brown+salt;frame.data[i+3]=255;
-    }c.putImageData(frame,0,0);
-  });return new T.MeshStandardMaterial({map,roughness:.90});
+function mapped(geo:T.BufferGeometry,tile:number,planar=false){
+  const pos=geo.attributes.position,uv=geo.attributes.uv;
+  for(let i=0;i<uv.count;i++){
+    const u=planar?.5+.5*pos.getX(i):uv.getX(i),v=planar?.5-.5*pos.getZ(i):uv.getY(i);
+    uv.setXY(i,(tile%4+.007+.986*u)/4,(1-Math.floor(tile/4)+.007+.986*v)/2);
+  }
+  return geo;
 }
-const cutBread=new T.LatheGeometry([[0,-.13],[.79,-.16],[.96,-.105],[1,.012]].map(([r,h])=>new T.Vector2(r,h)),40);
-const bunCrust=bake(false),flatCrust=bake(true);
+function dome(tile:number,loaf:boolean){
+  return mapped(surface(48,12,(u,v)=>{
+    const a=tau*u,r=v*(1+(loaf?.016:.008)*Math.sin(3*a)*v);
+    const rise=loaf?Math.sqrt(Math.max(0,1-r*r)):.16+1.8*v*(1-v)+.11*Math.sin(a*4+v*7)*v;
+    return [r*Math.cos(a),rise,r*Math.sin(a)];}),tile,true);
+}
+const bread=dome(0,true),brandedBread=dome(7,true),flat=[dome(4,true),dome(5,true)],meal=[dome(2,false),dome(3,false)];
+// 白吉馍从前面剖开，后半圈保留连续的饼身。纹理沿切口展开。
+const pocket=mapped(surface(56,8,(u,v)=>{
+  const a=(u-.5)*tau,front=T.MathUtils.smoothstep(Math.cos(a),-.32,.80);
+  const r=v<.16?.77+v*1.02:.938+.045*Math.sin((v-.16)/.84*Math.PI);
+  return [r*Math.sin(a),v*(.123-.066*front),r*Math.cos(a)];
+}),6);
+const meatSkin=surface(64,8,(u,v)=>{
+  const a=(u-.5)*3.78,lift=Math.sin(Math.PI*u),r=.948+.055*Math.sin(19*a+v)*lift+.023*Math.cos(13*a);
+  return [r*Math.sin(a),.057+v*(.066*lift+.004)+.005*Math.cos(16*a),r*Math.cos(a)];
+});
+const screenX=meatSkin.attributes.position,cutUv=meatSkin.attributes.uv;
+for(let i=0;i<cutUv.count;i++)cutUv.setX(i,T.MathUtils.clamp(.5+.52*screenX.getX(i),0,1));
+const cut=mapped(meatSkin,1);
+const upperEdge=mapped(surface(56,4,(u,v)=>{
+  const a=(u-.5)*tau,mouth=T.MathUtils.smoothstep(Math.cos(a),-.33,.83);
+  const r=(.915+.071*v)*(1+.014*Math.cos(5*a));
+  return [r*Math.sin(a),.105+.012*mouth+.022*v,r*Math.cos(a)];
+}),6);
+const bowlRim=new T.LatheGeometry([[.085,0],[.109,.009],[.115,.028],[.187,.067],[.244,.145],[.247,.157],
+  [.239,.165],[.227,.146],[.157,.079],[.096,.054]].map(([r,h])=>new T.Vector2(r,h)),36);
+const base=new T.LatheGeometry([[.01,0],[.78,.015],[.97,.14],[1,.30],[.94,.41],[.01,.43]].map(([r,h])=>new T.Vector2(r,h)),40);
+export function filledBun(p:Part,x:number,y:number,z:number,size=1,turn=0){
+  const loaf=new Part(p.root);loaf.root.position.set(x,y,z);loaf.root.rotation.y=turn;loaf.root.scale.setScalar(size);
+  const r=.212;
+  loaf.put(pocket,dry,[0,0,0],[r,1,r*.90]);
+  loaf.ball(filling,[0,.083,0],[r*.945,.035,r*.86]);
+  loaf.put(cut,dry,[0,0,.003],[r,1,r*.90]);
+  loaf.put(upperEdge,dry,[0,0,-.004],[r,1,r*.9]);
+  loaf.put(turn<.1?brandedBread:bread,dry,[0,.132,-.005],[r,.051,r*.90],[-.026,0,0]);
+  loaf.finish();
+}
 export function foodSamples(p:Part,id:number,x:number,z:number){
-  for(let k=0;k<3;k++){
-    const xx=x+(k-1)*.55,zz=z+.09+(k%2)*.14;
+  for(let k=0;k<2;k++){
+    const xx=x+(k===0?-.30:.30),zz=z+(k===0?.07:.18),ry=k*.87,table=1.226;
     if(id===0||id===4){
-      const radius=id===0?.214:.246,y=1.30;
-      p.put(new T.LatheGeometry([[0,-.067],[radius*.83,-.067],[radius*.97,-.051],[radius,.024],[radius*.96,.062],[0,.062]].map(([r,h])=>new T.Vector2(r,h)),28),crust,[xx,y,zz]);
-      if(id===0){
-        for(let j=0;j<14;j++){const a=j*2.4,r=.14*Math.sqrt(j/14);
-          p.put(piece,j%4?braise:crumb,[xx+r*Math.cos(a),y+.067,zz+.07+r*.78*Math.sin(a)],[.061,.046,.042],[.2,a,.3]);}
-        p.put(cutBread,crumb,[xx,y+.095,zz-.022],[radius,.22,radius],[-.20,.42*k,.035]);
-        p.put(breadSurface,bunCrust,[xx,y+.095,zz-.022],[radius,.071,radius],[-.20,.42*k,.035]);
-      }else{
-        p.put(breadSurface,flatCrust,[xx,y+.066,zz],[radius,.036,radius],[0,k*.83,0]);
+      const bun=id===0,r=bun?.212:.260;
+      if(bun)filledBun(p,xx,table,zz,1,ry);
+      else{
+        p.put(base,crust,[xx,table,zz],[r,r*.60,r],[0,ry,0]);
+        p.put(flat[k],dry,[xx,table+.063,zz],[r,.041,r],[0,ry,0]);
       }
-
     }else{
-      const y=1.23;
-      p.put(rim,bowl,[xx,y,zz]);p.cyl(id===1?chili:broth,xx,y+.111,zz,.213,.017,24);
-      if(id===1){
-        for(let n=0;n<5;n++){const a=n*.60+.40,r=.155;p.rod(herb,[xx+r*Math.cos(a),y+.176,zz+r*Math.sin(a)],[xx+r*Math.cos(a)+.054,y+.184,zz+r*Math.sin(a)-.052],.012,6);}
-        for(let j=0;j<7;j++){const a=j*2.40+k;
-          p.put(surface(18,1,(u,v)=>{const f=(u-.5)*.35,side=.063*Math.sin(u*Math.PI*2+j)+(v-.5)*.047;
-            return [xx+f*Math.cos(a)-side*Math.sin(a),y+.131+.005*j+.024*Math.sin(u*Math.PI*3+j),zz+f*Math.sin(a)+side*Math.cos(a)];
-          }),noodle);
-        }
-      }else for(let j=0;j<13;j++){
-        const a=j*2.4+k,r=.17*Math.sqrt((j+.5)/13);
-        p.put(piece,j%4?crumb:braise,[xx+r*Math.cos(a),y+.134,zz+r*Math.sin(a)],[j%4?.035:.063,.025,.032],[.19,a,.27]);
+      const noodles=id===1,tile=noodles?2:3;
+      p.put(bowlRim,bowl,[xx,table,zz]);
+      p.put(meal[noodles?0:1],wet,[xx,table+.117,zz],[.222,.057,.222],[0,ry,0]);
+      // 面带、馍粒沿同一张碗面照片取样，抬起的边缘保有侧面厚度，也不会重复整碗图案。
+      const patch=(at:(u:number,v:number)=>V,cols:number,rows:number)=>{
+        const g=mapped(surface(cols,rows,at,true),tile,true);
+        p.put(g,wet,[xx,table+.117,zz],[.222,.057,.222],[0,ry,0]);
+      };
+      if(noodles)for(let j=0;j<4;j++){
+        patch((u,v)=>{const f=(u-.5)*1.28,side=-.51+j*.24+.16*Math.sin(tau*u+j)+(v-.5)*.12;
+          return [f,.53+.27*Math.sin(Math.PI*u)+.075*Math.sin(v*Math.PI),side];},16,3);
+      }else for(let j=0;j<7;j++){
+        const a=j*2.4,r=.29+.39*(j%3)/2;
+        patch((u,v)=>[r*Math.cos(a)+(u-.5)*.14,.45+.21*Math.sin(Math.PI*u)*Math.sin(Math.PI*v),r*Math.sin(a)+(v-.5)*.16],3,3);
       }
-      if(id===3)for(let f=0;f<8;f++){const a=f*2.37+.7*k,r=.177*Math.sqrt((f+.4)/8);p.ball(chili,[xx+r*Math.cos(a),y+.125,zz+r*Math.sin(a)],[.015+.007*(f%3),.003,.010+.006*(f%2)]);}
-      for(let j=0;j<5;j++){const a=j*2.4+k;p.rod(herb,[xx+.13*Math.cos(a),y+.174,zz+.13*Math.sin(a)],[xx+.13*Math.cos(a)+.044,y+.178,zz+.13*Math.sin(a)+.014],.009,5);}
     }
   }
 }

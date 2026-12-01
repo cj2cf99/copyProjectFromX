@@ -56,10 +56,29 @@ export function bridge(p:Part) {
     const faceZ=cz+s*(thick*.5+.048);
     for(const off of [.025,.235]){
       const points:V[]=Array.from({length:49},(_,j)=>{const a=j*Math.PI/48;return[cx+(span+off)*Math.cos(a),arch.spring+(arch.rise+off)*Math.sin(a),faceZ];});
-      p.line(M.brass,points,.032,7);
+      p.line(M.limestone,points,.035,8);
+    }
+    // 桥心锁石从券面微凸，石翼朝桥内退进。船行净空沿用内券曲线。
+    const block=(u:number,v:number):V=>[cx+(u-.5)*(.29+.15*v),arch.spring+arch.rise+.014+.30*v,faceZ+s*(.045+.063*v)];
+    p.put(surface(1,1,block,s<0),M.limestone);
+    for(const edge of [0,1])p.put(surface(1,1,(u,v)=>{const q=block(edge,v);q[2]=faceZ+s*.115*u;return q;},s*(edge?1:-1)>0),M.stone);
+    for(const side of [-1,1]){
+      for(const bay of [2,4,8,10]){
+        if((side>0)!==(bay>6))continue;
+        const u=-1+(bay+.5)/6,xx=cx+u*half,yy=top(u),z=faceZ+s*.03;
+        // 矮栏板的云头与莲瓣留空，仍可从船上看见步道。
+        p.line(M.limestone,[[xx-.28,yy+.19,z],[xx-.20,yy+.23,z],[xx-.14,yy+.31,z],[xx,yy+.26,z],[xx+.14,yy+.31,z],[xx+.21,yy+.23,z],[xx+.28,yy+.19,z]],.038,7);
+        p.ball(M.stone,[xx,yy+.21,z],[.075,.097,.042]);
+      }
     }
     for(const side of [-1,1]){
       const x=cx+side*(half-.23),z=cz+s*(thick*.5+.15),y=top(side*.95);
+      // 起拱线外的桥台以三层石趾收分，迎水端在水线之上形成一圈压顶。
+      for(let course=0;course<3;course++){
+        const toeX=cx+side*(span+.51),toeZ=cz+s*(thick*.5+.084);
+        const width=1.04-.115*course,height=.185;
+        p.box(course===1?M.blocks:M.stone,toeX,.57+height*course,toeZ,width,height-.009,.32-.042*course);
+      }
       p.box(M.stone,x,y+.14,z,.47,.30,.43);p.cyl(M.brass,x,y+.65,z,.086,.80,8);
       lantern(p,x,y+1.23,z,.24,true);p.cyl(M.gold,x,y+1.56,z,.04,.19,8,.45);
       const xx=cx+side*3.15;

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { Part, V, card, interp, lerp, surface } from './craft';
+import { Part, V, card, interp, lerp, surface, texture } from './craft';
 import { M } from './materials';
 import { lightAt } from './optics';
 
@@ -17,6 +17,36 @@ export function lantern(p:Part,x:number,y:number,z:number,r:number,apricot=false
 function rectangle(x:number,z:number,w:number,d:number):V[]{
   return [[x-w/2,0,z-d/2],[x+w/2,0,z-d/2],[x+w/2,0,z+d/2],[x-w/2,0,z+d/2]];
 }
+// 斗口承托交叠的栱臂，第二跳伸到外侧檩下。近看能从柱头一直读到檐底。
+const armProfile=new T.Shape();
+armProfile.moveTo(-.31,.10);armProfile.lineTo(-.31,.033);armProfile.quadraticCurveTo(-.26,.032,-.22,-.008);
+armProfile.quadraticCurveTo(-.17,-.055,-.083,-.055);armProfile.lineTo(.083,-.055);
+armProfile.quadraticCurveTo(.17,-.055,.22,-.008);armProfile.quadraticCurveTo(.26,.032,.31,.033);
+armProfile.lineTo(.31,.10);armProfile.lineTo(.20,.10);armProfile.lineTo(.18,.060);
+armProfile.lineTo(-.18,.060);armProfile.lineTo(-.20,.10);armProfile.closePath();
+const gong=new T.ExtrudeGeometry(armProfile,{depth:.108,bevelEnabled:false,curveSegments:4}).translate(0,0,-.054);
+export function bracket(p:Part,x:number,y:number,z:number,scale:number,facing:number){
+  const dx=Math.sin(facing),dz=Math.cos(facing);
+  p.box(M.lacquer,x,y-.06*scale,z,.20*scale,.14*scale,.20*scale,facing);
+  p.put(gong,M.jade,[x,y,z],[scale,scale,scale],[0,facing+Math.PI/2,0]);
+  for(const step of [0,.215]){
+    const xx=x+dx*step*scale,zz=z+dz*step*scale;
+    p.box(M.wheelWood,xx,y+.10*scale,zz,.13*scale,.09*scale,.13*scale,facing);
+    p.put(gong,M.greenRoll,[xx,y+.155*scale,zz],[scale,scale,scale],[0,facing,0]);
+  }
+}
+
+const glazedPans=M.greenGlaze.clone();
+glazedPans.onBeforeCompile=M.greenGlaze.onBeforeCompile;
+glazedPans.customProgramCacheKey=M.greenGlaze.customProgramCacheKey;
+const tiles=texture(96,112,c=>{
+  const g=c.createLinearGradient(0,0,96,0);
+  g.addColorStop(0,'#a6b6a7');g.addColorStop(.23,'#e1e4d3');g.addColorStop(.52,'#f0efdd');g.addColorStop(1,'#9eafa1');
+  c.fillStyle=g;c.fillRect(0,0,96,112);c.lineWidth=3;c.strokeStyle='#829a92';
+  c.beginPath();c.moveTo(0,99);c.quadraticCurveTo(49,116,96,99);c.stroke();
+  c.lineWidth=1.4;c.strokeStyle='#e7ead3';c.beginPath();c.moveTo(0,96);c.quadraticCurveTo(49,111,96,96);c.stroke();
+});
+tiles.wrapS=tiles.wrapT=T.RepeatWrapping;glazedPans.map=tiles;
 
 /** 屋面的瓦垄沿弯曲坡线铺设，翼角和正脊使用独立的收分曲线。 */
 export function roof(p:Part,outer:V[],inner:V[],y:number,rise:number,lift:number,spacing:number,glazed=false) {
@@ -30,7 +60,14 @@ export function roof(p:Part,outer:V[],inner:V[],y:number,rise:number,lift:number
       const curl=lift*Math.pow(Math.abs(2*u-1),3.2)*t*t;
       return [lerp(a[0],b[0],t),y+rise*Math.pow(1-t,1.82)+curl,lerp(a[2],b[2],t)];
     };
-    p.put(surface(12,7,sample),glazed?M.greenGlaze:M.roof);
+    const skin=surface(glazed?16:12,glazed?9:7,sample);
+    if(glazed){
+      const repeats=Math.round(Math.hypot(outer[k][0]-outer[next][0],outer[k][2]-outer[next][2])/spacing);
+      const courses=Math.max(3,Math.round(Math.hypot(outer[k][0]-inner[k][0],outer[k][2]-inner[k][2],rise)/.20));
+      const uv=skin.attributes.uv;
+      for(let j=0;j<uv.count;j++)uv.setXY(j,uv.getX(j)*repeats-.5,uv.getY(j)*courses);
+    }
+    p.put(skin,glazed?glazedPans:M.roof);
     p.put(surface(12,2,(u,t)=>{const a=sample(u,t);a[1]-=.075;return a;},true),M.soffit);
     const edge=(u:number,h:number):V=>{const v=sample(u,1);v[1]+=h;return v;};
     p.put(surface(14,1,(u,v)=>edge(u,-.02-v*.125)),M.darkWood);
@@ -51,6 +88,12 @@ export function roof(p:Part,outer:V[],inner:V[],y:number,rise:number,lift:number
       if(glazed){
         const dx=outer[next][0]-outer[k][0],dz=outer[next][2]-outer[k][2];
         const nx=dz/width,nz=-dx/width;
+        if(i%2===0){
+          const innerEnd=sample(u,.48),outerEnd=sample(u,.96);
+          innerEnd[1]-=.13;outerEnd[1]-=.12;
+          fine.rod(M.rosewood,innerEnd,outerEnd,spacing*.19,7);
+          fine.rod(M.wheelWood,outerEnd,[outerEnd[0]+nx*.054,outerEnd[1]+.009,outerEnd[2]+nz*.054],spacing*.20,7);
+        }
         fine.rod(M.greenRoll,v,[v[0]+nx*.055,v[1]-.012,v[2]+nz*.055],spacing*.28,10);
         const drip=edge((i+1)/n,-.018);
         fine.cyl(M.greenGlaze,drip[0],drip[1]-.042,drip[2],spacing*.25,.082,4,.14);

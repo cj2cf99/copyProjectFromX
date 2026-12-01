@@ -3,7 +3,12 @@ import { Part,surface,interp,rng,texture,tau,type V } from './craft';
 import { backRest } from './plan';
 import { M } from './materials';
 import { P } from './display';
-import qinUrl from './art/qin-clay.webp?inline';
+import soldierUrl from './art/qin-head-photo.webp?inline';
+import middleUrl from './art/qin-guard-photo.webp?inline';
+import officerUrl from './art/qin-general-photo.webp?inline';
+import armorUrl from './art/qin-armor-photo.webp?inline';
+import upperUrl from './art/qin-upper-photo.webp?inline';
+import breastUrl from './art/qin-breastplate-photo.webp?inline';
 import tangUrl from './art/tang-clay.webp?inline';
 
 const gray=0xa08c73,ivory=0xd6b18b;
@@ -13,18 +18,23 @@ const grain=texture(192,192,c=>{
 });grain.wrapS=grain.wrapT=T.RepeatWrapping;
 const earth=(color:number)=>new T.MeshStandardMaterial({color,map:grain,bumpMap:grain,bumpScale:.0016,roughness:.91});
 const skin=earth(0xbdab94),slip=earth(0xf7d5ad),hair=earth(0x51463c),clothes=earth(0x969487),leather=earth(0x817867),ties=earth(0xc3ae8d);
-const enamels=[earth(0xa99d88),earth(0xa29581),earth(0xb4a28a)];
+const grooves=earth(0x74695a);
 const faceMats:T.MeshStandardMaterial[]=[];
+const armorPhoto=new T.MeshStandardMaterial({roughness:.94,side:T.DoubleSide}),upperPhoto=armorPhoto.clone(),breastPhoto=armorPhoto.clone();
 export async function prepareClay(){
-  const imgs=await Promise.all([qinUrl,tangUrl].map(async url=>{const image=new Image();image.src=url;await image.decode();return image;}));
+  const imgs=await Promise.all([soldierUrl,tangUrl,middleUrl,officerUrl,armorUrl,upperUrl,breastUrl].map(async url=>{const image=new Image();image.src=url;await image.decode();return image;}));
   imgs.forEach((image,i)=>{
     const map=new T.Texture(image);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;map.needsUpdate=true;
-    const base=new T.Color(i?ivory:gray),m=new T.MeshStandardMaterial({map,roughness:.96});
+    if(i===6){breastPhoto.map=map;return;}
+    if(i===5){upperPhoto.name='秦俑领口与披膊';upperPhoto.map=map;return;}
+    if(i===4){armorPhoto.name='跪射俑身甲实拍';armorPhoto.map=map;armorPhoto.bumpMap=map;armorPhoto.bumpScale=.0014;return;}
+    const base=new T.Color(i===1?ivory:gray),m=new T.MeshStandardMaterial({map,roughness:.96});
     m.onBeforeCompile=shader=>{
       shader.uniforms.clayBase={value:base};
       shader.vertexShader='attribute float faceWeight;varying float faceMix;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfaceMix=faceWeight;');
       shader.fragmentShader='uniform vec3 clayBase;varying float faceMix;\n'+shader.fragmentShader.replace('#include <map_fragment>','diffuseColor.rgb*=mix(clayBase,texture2D(map,vMapUv).rgb,faceMix);');
     };
+    m.name=['弓手俑实拍','女妃陶质画稿','护卫俑实拍','将军俑实拍'][i];
     m.customProgramCacheKey=()=>'ceramic-projection';faceMats[i]=m;
   });
 }
@@ -40,7 +50,7 @@ function garment(p:Part,m:T.Material,rows:Ring[],lo:number,height:number,fold:nu
 }
 const skull:Ring[]=[[0,.12,.24,.17],[.06,.47,.58,.14],[.18,.73,.83,.04],[.34,.87,.91,0],[.48,.96,.99,0],
   [.60,1,1,-.02],[.74,.98,.99,-.025],[.85,.90,.95,-.03],[.94,.67,.75,-.04],[1,.24,.36,-.05]];
-function head(p:Part,y:number,lady:boolean,h:number,turn:number){
+function head(p:Part,y:number,lady:boolean,h:number,turn:number,pose=0){
   const part=new Part(p.root);part.root.position.set(0,y,.008);part.root.rotation.y=turn;
   const w=h*(lady?.383:.365),d=h*.39;
   const gaussian=(x:number,v:number,cx:number,cy:number,sx:number,sy:number)=>Math.exp(-Math.pow((x-cx)/sx,2)-Math.pow((v-cy)/sy,2));
@@ -56,10 +66,10 @@ function head(p:Part,y:number,lady:boolean,h:number,turn:number){
   for(let j=0;j<pos.count;j++){
     const angle=(uv.getX(j)-.5)*tau,v=uv.getY(j),xx=pos.getX(j)/w;
     // 依据两张陶质正面图实际眼线与下颌位置做投影，只有面部使用图像，侧后面沿用陶土。
-    uv.setXY(j,.495+xx*(lady?.286:.299),(lady?.046:.013)+v*(lady?.799:.868));
-    weights.push(T.MathUtils.smoothstep(Math.cos(angle),.12,.57));
+    uv.setXY(j,lady?.495+xx*.286:.5+xx*.49,lady?.046+v*.799:.012+.976*v);
+    weights.push(T.MathUtils.smoothstep(Math.cos(angle),lady?.12:.24,lady?.57:.67));
   }
-  g.setAttribute('faceWeight',new T.Float32BufferAttribute(weights,1));part.root.add(new T.Mesh(g,faceMats[lady?1:0]));
+  g.setAttribute('faceWeight',new T.Float32BufferAttribute(weights,1));part.root.add(new T.Mesh(g,faceMats[lady?1:[0,2,3][pose]]));
   const scalp=lady?hair:leather;
   for(const s of [-1,1]){
     part.ball(lady?slip:skin,[s*w*.958,h*.44,-d*.02],[w*.15,h*.125,d*.22]);
@@ -70,17 +80,24 @@ function head(p:Part,y:number,lady:boolean,h:number,turn:number){
     const t=base+(1-base)*v,[rx,rz,off]=section(skull,t);
     return [1.026*w*rx*Math.sin(a),h*t+.015,d*(off+1.025*rz*c)];
   }),scalp);
-  for(let k=0;k<32;k++){
-    const a=k*tau/32,points:V[]=[];
+  const hairCount=lady?32:16;
+  for(let k=0;k<hairCount;k++){
+    const a=k*tau/hairCount,points:V[]=[];
     for(let j=0;j<=6;j++){const f=j/6,an=a+.30*f,base=.365+.43*(1+Math.cos(a))/2+.065*Math.sin(2*a);
       const t=base+(.996-base)*f,[rx,rz,off]=section(skull,t);
       points.push([1.036*w*rx*Math.sin(an),t*h+.019,d*(off+1.04*rz*Math.cos(an))]);}
-    part.line(lady?hair:ties,points,.0038,5);
+    part.line(lady?hair:grooves,points,lady?.0038:.0021,5);
   }
   if(lady){
     part.ball(hair,[0,h*1.06,-d*.18],[w*.75,h*.22,d*.82]);part.ball(hair,[-w*.22,h*1.19,-d*.18],[w*.53,h*.17,d*.64]);
     part.rod(M.brass,[-w*1.05,h*1.16,-d*.28],[w*.84,h*.98,-d*.31],.011,7);
     for(const i of [-1,0,1])part.ball(M.gold,[-w*.99+.016*i,h*1.16+.015*(i%2),-d*.28],[.018,.019,.014]);
+  }else if(pose===1||pose===2){
+    const peak=pose===2?.166:.100;
+    const cap=surface(32,8,(u,v)=>{const a=u*tau,rr=1+.12*v;
+      return [w*.93*rr*Math.sin(a),h*.79+peak*v+.026*Math.cos(a*2),d*.82*rr*Math.cos(a)];});
+    part.put(cap,leather);part.ball(leather,[0,h*.79+peak,-.005],[w*1.02,.032,d*.91]);
+    for(const s of [-1,1])part.line(ties,[[s*w*.85,h*.90,0],[s*w*.96,h*.62,.037],[s*w*.78,h*.34,.054]],.005,6);
   }else{
     part.ball(leather,[-w*.44,h*1.017,-d*.24],[w*.48,h*.15,d*.52]);
     for(let k=0;k<5;k++)part.rod(ties,[-w*.68+k*.018,h*1.01,-d*.02],[-w*.54+k*.018,h*1.10,-d*.22],.008,6);
@@ -126,26 +143,41 @@ function guard(world:T.Object3D,x:number,z:number,yaw:number,pose:number){
   const p=new Part(pivot);p.root.position.y=-.92;
   garment(p,clothes,[[0,.207,.174,0],[.42,.254,.196,0],[.80,.292,.191,-.005],[1,.15,.136,0]],.93,.60,.016);
   for(const side of [-1,1]){
-    for(let j=0;j<3;j++)p.box(enamels[j],side*(.235+j*.032),1.466-j*.045,.002,.19,.067,.31);
-    p.rod(ties,[side*.19,1.48,.105],[side*.30,1.39,.126],.014,6);
+    // 披膊从颈侧向上臂弯曲，边缘翻下形成厚度，肩峰下留实心衬层。
+    const shell=(u:number,v:number):V=>{
+      const a=(v-.5)*Math.PI*1.05,lip=.007*Math.cos(u*Math.PI*6);
+      return [side*(.148+.224*u),1.493-.105*u*u-.079*(1-Math.cos(a))+lip,.171*Math.sin(a)];
+    };
+    const plate=surface(16,18,shell,side>0),uv=plate.attributes.uv;
+    for(let k=0;k<uv.count;k++)uv.setXY(k,.51+.477*uv.getY(k),.98-.96*uv.getX(k));
+    p.put(plate,upperPhoto);
+    for(const edge of [0,1])p.put(surface(16,1,(u,v)=>{const q=shell(u,edge);q[1]-=.028*v;return q;},side*(edge?1:-1)>0),leather);
+    p.put(surface(18,1,(u,v)=>{const q=shell(1,u);q[1]-=.03*v;return q;},side<0),leather);
   }
-  p.cyl(skin,0,1.53,.012,.095,.20,16);
-  head(p,1.55,false,.357,[.04,-.27,.32][pose]);
-  const armor=(a:number,v:number):V=>{const r=.224+.069*Math.sin(v*2.03);
-    return [r*Math.sin(a),.89+.53*v,(.192+.030*Math.sin(v*Math.PI))*Math.cos(a)];};
-  for(let row=0;row<7;row++)for(let col=0;col<16;col++){
-    const v=row/7,a=col*tau/16+(row%2)*.072;
-    const plate=surface(3,2,(u,f)=>{const q=armor(a+(u-.5)*.374,v+.132*f);q[1]+=(f<.1?Math.abs(u-.5)*.014:0);return q;});
-    p.put(plate,enamels[(row+col+pose)%3]);
-    if(col%2===0){const lo=armor(a-.069,v+.06),hi=armor(a+.060,v+.11);
-      lo[0]*=1.018;lo[2]*=1.018;hi[0]*=1.018;hi[2]*=1.018;p.rod(ties,lo,hi,.009,5);}
+  p.put(new T.LatheGeometry([[.105,0],[.089,.023],[.074,.13],[.068,.17]].map(([r,h])=>new T.Vector2(r,h)),24),skin,[0,1.45,.018],[1,1,.85]);
+  head(p,1.55,false,.357,[.04,-.27,.32][pose],pose);
+  // 前片把同一件俑从衣领到腰排的实拍连续投到胸廓，圆周侧后接跪射俑甲片实拍。
+  const rows:Ring[]=[[0,.243,.204,0],[.39,.273,.221,0],[.69,.291,.219,0],[.77,.283,.211,0],[.91,.194,.162,0],[1,.103,.104,.014]];
+  function armor(a:number,v:number):V{
+    const [w,d,offset]=section(rows,v);
+    const ridge=.0038*Math.cos(Math.PI*2*(v*5.7+.075*Math.cos(a*3)))*Math.min(1,8*v);
+    return [(w+ridge)*Math.sin(a),.885+.664*v,(d+ridge)*Math.cos(a)+offset];
   }
-  p.line(ties,[[-.20,1.45,.12],[-.07,1.35,.202],[.15,1.48,.13]],.026,8);
+  const arc=Math.PI*.47;
+  const front=surface(46,36,(u,v)=>armor((u-.5)*arc*2,v)),uv=front.attributes.uv;
+  for(let i=0;i<uv.count;i++)uv.setX(i,.5+.49*Math.sin((uv.getX(i)-.5)*2*arc)/Math.sin(arc));
+  p.put(front,breastPhoto);
+  p.put(surface(44,32,(u,v)=>armor(arc+u*(tau-2*arc),v)),armorPhoto);
+  const collar=new T.LatheGeometry([[.120,0],[.134,.023],[.113,.067],[.075,.072],[.075,.044]].map(([r,h])=>new T.Vector2(r,h)),32);
+  const collarUV=collar.attributes.uv,collarPos=collar.attributes.position;
+  for(let j=0;j<collarUV.count;j++)collarUV.setXY(j,.25+collarPos.getX(j)*1.68,.025+.95*collarPos.getY(j)/.072);
+  p.put(collar,upperPhoto,[0,1.49,.014],[1,1,.84],[.12,0,-.056]);
   const arms:V[][]=pose===0?[[[-.26,1.38,0],[-.32,1.12,.12],[-.023,1.23,.33]],[[.26,1.38,0],[.36,1.12,.13],[.054,1.24,.342]]]:
     pose===1?[[[-.26,1.39,0],[-.31,1.11,.06],[-.21,.99,.22]],[[.26,1.38,0],[.34,1.05,.04],[.25,.96,.18]]]:
     [[[-.26,1.38,0],[-.33,1.11,.07],[-.31,1.08,.22]],[[.26,1.38,0],[.35,1.20,.09],[.43,1.39,.15]]];
   for(const [a,b,c] of arms){
-    p.ball(clothes,a,[.125,.129,.124]);p.rod(clothes,a,b,.098,10,.9);p.ball(clothes,b,[.092,.103,.10]);
+    const upperArm=interp(a,b,.14);
+    p.ball(clothes,upperArm,[.087,.071,.092]);p.rod(clothes,upperArm,b,.098,10,.9);p.ball(clothes,b,[.092,.103,.10]);
     p.rod(clothes,b,c,.100,10,.80);const end=interp(b,c,1.19);hand(p,skin,c,end,.073);
     for(let k=0;k<2;k++){const cuff=interp(b,c,.78+k*.14),next=interp(b,c,.83+k*.14);p.rod(ties,cuff,next,.084,10);}
   }

@@ -14,13 +14,14 @@ import { animatePeople,distantPeople,paperCount } from './people';
 import { preparePaper } from './art';
 import { prepareExhibitArt } from './exhibit-art';
 import { prepareClay } from './clay';
+import { prepareFoodPhotos } from './food';
 import { snowStone } from './nature';
 import { plaque } from './display';
 import { halfD,waterWest } from './plan';
 import { arch,boatRoute } from './canal';
 import { batchFixed,updateFineDetails } from './batch';
 import { renderMeter } from './render-meter';
-import { initInterface,spots,type View,type DetailOrigin } from './interface';
+import { initInterface,spots,type View,type DetailOrigin,type DetailView } from './interface';
 
 const canvas=document.querySelector<HTMLCanvasElement>('#world')!,sky=document.querySelector<HTMLCanvasElement>('#sky')!;
 const loading=document.getElementById('loading')!;
@@ -77,7 +78,7 @@ function run(){
   const startHeights=[...heights],levels=[...heights];
   let guiding=false,journeyStart=0,tourYaw=0;
   const tourNav=document.getElementById('journeyNav')!,tourStop=document.getElementById('journeyStop')!;
-  let detailActive=false,tracked:T.Object3D|undefined;
+  let detailActive:DetailView=false,tracked:T.Object3D|undefined;
   const trackingOffset=new T.Vector3(),trackingDelta=new T.Vector3();
   const hud=initInterface(select,climate,release,()=>select(wanted),focus,()=>hud.layout(camera,levels),startJourney,showDetail);
   document.getElementById('leaveJourney')!.onclick=()=>select(wanted);
@@ -106,8 +107,8 @@ function run(){
     if(index>=0){const spot=spots[index],v=spot.point;toAt.set(v[0],v[1]+heights[spot.level]-(spot.aim??.45),v[2]);
       dist=spot.dist??12;size=dist*.78;
       if(spot.from)direction.fromArray(spot.from).normalize();else direction.set(.19,.33,1).normalize();
-      if(detailActive&&spot.detail){
-        const shot=spot.detail;toAt.fromArray(shot.at);toAt.y+=heights[spot.level];
+      const shot=detailActive&&spot[detailActive];
+      if(shot){toAt.fromArray(shot.at);toAt.y+=heights[spot.level];
         if(shot.track){tracked=scene.getObjectByName(shot.track);trackingOffset.fromArray(shot.at);
           if(tracked)tracked.getWorldPosition(toAt).add(trackingOffset);}
         direction.fromArray(shot.from).normalize();dist=shot.dist;size=dist*.78;
@@ -118,6 +119,7 @@ function run(){
       }
     }
     // 竖屏近景张开视野，眼点仍在展品前的通道内，避免退到邻摊后面。
+    controls.minDistance=Math.min(1.55,dist*.82);
     const aspect=camera.aspect,baseTangent=Math.tan(T.MathUtils.degToRad((spots[index]?.follow==='boat'?cruise.fov:31)/2));
     const tangent=index>=0?Math.max(baseTangent,.39/aspect):baseTangent;
     camera.fov=T.MathUtils.radToDeg(2*Math.atan(tangent));camera.updateProjectionMatrix();
@@ -132,8 +134,8 @@ function run(){
   function endJourney(){guiding=false;tourNav.hidden=true;}
   function select(view:View){detailActive=false;endJourney();hud.close();begin(view);}
   function focus(index:number,origin?:DetailOrigin){detailActive=false;endJourney();const s=spots[index];hud.close();begin(s.level===1?'gallery':s.level===2?'metro':s.region||s.follow||s.water?'water':'all',index);hud.caption(index,origin);}
-  function showDetail(active:boolean){
-    if(pinned<0||!spots[pinned].detail)return;
+  function showDetail(active:DetailView){
+    if(pinned<0||(active&&!spots[pinned][active]))return;
     detailActive=active;begin(wanted,pinned);
   }
   function startJourney(){
@@ -240,10 +242,13 @@ function run(){
     try{renderer.render(scene,camera);}finally{scene.matrixWorldAutoUpdate=true;}
     meter.end(now,close);alwaysReflect=false;
   }
-  const setState=(cfg:{view?:View;day?:boolean;snow?:boolean;time?:number;tags?:boolean;focus?:number;detail?:boolean;release?:boolean;hold?:boolean})=>{
+  const setState=(cfg:{view?:View;day?:boolean;snow?:boolean;time?:number;tags?:boolean;focus?:number;detail?:boolean|'alternate';release?:boolean;hold?:boolean})=>{
     if(cfg.time!==undefined)sim=cfg.time;
     if(cfg.view){select(cfg.view);}if(cfg.focus!==undefined)focus(cfg.focus);
-    if(cfg.detail&&pinned>=0&&spots[pinned].detail){showDetail(true);hud.detailState(true);}
+    if(cfg.detail&&pinned>=0){
+      const choice=cfg.detail==='alternate'?'alternate':'detail';
+      if(spots[pinned][choice]){showDetail(choice);hud.detailState(choice);}
+    }
     if(cfg.view||cfg.focus!==undefined||cfg.detail){transition=1;poseAt(1);}
     if(cfg.day!==undefined)hud.ui.day=cfg.day;if(cfg.snow!==undefined)hud.ui.snow=cfg.snow;
     if(cfg.tags!==undefined)hud.ui.tags=cfg.tags;if(cfg.hold!==undefined&&cfg.hold!==hold){hold=cfg.hold;lastNow=0;untilFrame=0;}
@@ -270,4 +275,4 @@ function run(){
   }
   requestAnimationFrame(loop);
 }
-requestAnimationFrame(()=>setTimeout(async()=>{try{await Promise.all([preparePaper(),prepareClay(),prepareExhibitArt()]);run();}catch(e){console.error(e);loading.innerHTML='<div><b>三维展柜未能打开</b><p>请在支持 WebGL 2 的浏览器中启用图形加速，然后重新打开。</p></div>'; }},16));
+requestAnimationFrame(()=>setTimeout(async()=>{try{await Promise.all([preparePaper(),prepareClay(),prepareExhibitArt(),prepareFoodPhotos()]);run();}catch(e){console.error(e);loading.innerHTML='<div><b>三维展柜未能打开</b><p>请在支持 WebGL 2 的浏览器中启用图形加速，然后重新打开。</p></div>'; }},16));

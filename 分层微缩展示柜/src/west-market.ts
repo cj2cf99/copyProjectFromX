@@ -62,6 +62,8 @@ export function westMarket(parent:T.Object3D){
       p.put(surface(18,8,(u,v)=>[.31+u*.54,.759-Math.max(0,v-.58)*.69+.014*Math.sin(u*11),.02+Math.min(v,.62)*.83]),indigo);
       for(let j=0;j<6;j++)p.line(flax,[[.327+j*.094,.77,.21],[.327+j*.094,.77,.49],[.327+j*.094,.49,.54]],.007);
     }
-    p.finish();person(parent,'merchant',x+.31,.055,z-.36,1.51,i+2,false);
+    const staffX=[-.43,.30,.64][i];
+    person(p.root,'merchant',staffX,.04,[-.87,-.84,-.90][i],[1.48,1.56,1.50][i],i+2,false);
+    p.finish();
   }
 }

@@ -39,6 +39,7 @@ header{position:absolute;top:25px;left:30px;right:30px;display:flex;justify-cont
 #collectionNav button:disabled{opacity:.38;cursor:default}
 #objectCount{font-variant-numeric:tabular-nums;text-align:center}
 #photoCredits{color:#cdbd9f;font-size:10px;line-height:1.5;margin-top:4px}
+#photoCredits[open]{max-height:min(28vh,180px);overflow:auto}
 #photoCredits summary{cursor:pointer;width:fit-content}
 #photoCredits a{color:#f2d39c}
 #quality{position:absolute;right:clamp(10px,2vw,30px);top:68px;text-align:right;color:#ead8b8;font-size:11px}
@@ -46,5 +47,5 @@ header{position:absolute;top:25px;left:30px;right:30px;display:flex;justify-cont
 #quality summary:focus-visible{outline:2px solid #ffcf82}#quality summary::-webkit-details-marker{display:none}
 #quality pre{font:11px/1.7 Consolas,"Microsoft YaHei",sans-serif;border:1px solid #a98d636b;border-radius:5px;background:#162630f5;padding:8px 10px;text-align:left;margin:4px 0}
 @media(max-width:670px){#quality{top:83px}}
-#detailShot{margin-top:6px;padding:4px 9px;border:1px solid #947d55;border-radius:4px;background:#273e40;color:#f4d49a;font:inherit;font-size:12px;line-height:1.4}
-#detailShot[aria-pressed=true]{background:#493f32;color:#fff0c9}
+#detailShot,#alternateShot{margin-top:6px;padding:4px 9px;border:1px solid #947d55;border-radius:4px;background:#273e40;color:#f4d49a;font:inherit;font-size:12px;line-height:1.4}
+#detailShot[aria-pressed=true],#alternateShot[aria-pressed=true]{background:#493f32;color:#fff0c9}

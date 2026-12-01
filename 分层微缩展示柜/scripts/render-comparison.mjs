@@ -16,7 +16,7 @@ const views=[
   ['分茶茶流',{focus:65,detail:true,time:2.3}],
 ];
 const hash=data=>createHash('sha256').update(data).digest('hex');
-function pixels(options){
+export function pixels(options,format='image/png'){
   const {fixed,...sceneOptions}=options;
   window.__setDioramaState(sceneOptions);
   if(fixed){
@@ -30,7 +30,7 @@ function pixels(options){
   const ctx=c.getContext('2d');
   ctx.drawImage(document.querySelector('#sky'),0,0,c.width,c.height);
   ctx.drawImage(document.querySelector('#world'),0,0,c.width,c.height);
-  return c.toDataURL('image/png').split(',')[1];
+  return c.toDataURL(format,.94).split(',')[1];
 }
 async function measureImage({left,right,name}){
   const w=960,h=540,bar=32,c=document.createElement('canvas');c.width=2*w;c.height=h+bar;

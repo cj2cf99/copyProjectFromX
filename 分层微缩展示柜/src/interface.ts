@@ -1,6 +1,7 @@
 import * as T from 'three';
 import collection from './places.json';
 export type View='all'|'water'|'gallery'|'metro'|'explode';
+export type DetailView=false|'detail'|'alternate';
 export type DetailOrigin='atlas'|'shore';
 const iconPaths:Record<string,string>={
   all:'M3 10 12 5l9 5-9 5z M3 14l9 5 9-5 M3 17l9 5 9-5',
@@ -18,10 +19,10 @@ const iconPaths:Record<string,string>={
 function icon(key:string){return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+iconPaths[key]+'"/></svg>';}
 const titles:Record<View,string>={all:'全景',water:'水街',gallery:'旅游层',metro:'地铁层',explode:'三层拆解'};
 type DetailPose={label:string,track?:string,at:[number,number,number],from:[number,number,number],dist:number};
-type Spot={detail?:DetailPose,name:string,level:number,point:[number,number,number],text:string,dist?:number,from?:[number,number,number],aim?:number,follow?:string,region?:string,featured?:boolean,water?:boolean};
+type Spot={detail?:DetailPose,alternate?:DetailPose,name:string,level:number,point:[number,number,number],text:string,dist?:number,from?:[number,number,number],aim?:number,follow?:string,region?:string,featured?:boolean,water?:boolean};
 export const spots=collection as Spot[];
 export const layerTitles=['地面 · 长安灯市','地下一层 · 秦韵游廊','地下二层 · 钟楼站'];
-export function initInterface(onView:(v:View)=>void,onClimate:()=>void,onRelease:()=>void,onHome:()=>void,onFocus:(i:number,origin?:DetailOrigin)=>void,onTags:()=>void,onJourney:()=>void,onDetail:(active:boolean)=>void){
+export function initInterface(onView:(v:View)=>void,onClimate:()=>void,onRelease:()=>void,onHome:()=>void,onFocus:(i:number,origin?:DetailOrigin)=>void,onTags:()=>void,onJourney:()=>void,onDetail:(active:DetailView)=>void){
   const by=(id:string)=>document.getElementById(id)!;
   for(const [key,label] of Object.entries(titles)){const b=document.createElement('button');b.dataset.view=key;b.innerHTML=icon(key)+label;b.addEventListener('click',()=>onView(key as View));by('views').append(b);}
   const castMenu=by('castMenu'),castButton=by('castButton');
@@ -73,13 +74,18 @@ export function initInterface(onView:(v:View)=>void,onClimate:()=>void,onRelease
   const paths=[...pins,...levelLabels,...numbered].map(()=>{const path=document.createElementNS(svgNS,'path'),dot=document.createElementNS(svgNS,'circle');dot.setAttribute('r','2.4');lines.append(path,dot);return{path,dot};});
   numbered.forEach((_,i)=>{const {path,dot}=paths[pins.length+3+i];path.classList.add('atlasLine');dot.classList.add('atlasDot');dot.setAttribute('r','1.7');path.style.stroke=colors[spots[i].level];dot.style.fill=colors[spots[i].level];});
   by('tags').onclick=()=>{if(ui.view==='explode'){atlasOpen(body.hidden);return;}ui.tags=!ui.tags;sync();onTags();if(!ui.tags)by('caption').hidden=true;};
-  const detailButton=by('detailShot') as HTMLButtonElement;
-  function detailState(active:boolean){
-    const detail=spots[current]?.detail;
-    detailButton.hidden=!detail;detailButton.setAttribute('aria-pressed',String(active));
-    detailButton.textContent=active?'回看全貌':detail?.label??'';
+  const shotButtons=[['detail',by('detailShot')],['alternate',by('alternateShot')]] as const;
+  function detailState(mode:DetailView){
+    for(const [key,button] of shotButtons){
+      const shot=spots[current]?.[key];button.hidden=!shot;
+      button.setAttribute('aria-pressed',String(mode===key));button.textContent=mode===key?'回看全貌':shot?.label??'';
+    }
   }
-  detailButton.onclick=()=>{const active=detailButton.getAttribute('aria-pressed')!=='true';detailState(active);onDetail(active);};
+  for(const [key,button] of shotButtons)button.onclick=()=>{
+    const mode=button.getAttribute('aria-pressed')==='true'?false:key;detailState(mode);onDetail(mode);
+  };
+  const photoCredits=by('photoCredits') as HTMLDetailsElement;
+  const sources=Array.from(photoCredits.querySelectorAll<HTMLElement>('[data-places]'));
   by('pinClose').onclick=()=>by('caption').hidden=true;
   const prior=by('priorObject') as HTMLButtonElement,following=by('nextObject') as HTMLButtonElement;
   function move(d:number){
@@ -99,9 +105,9 @@ export function initInterface(onView:(v:View)=>void,onClimate:()=>void,onRelease
     prior.disabled=!shore&&i===0;following.disabled=!shore&&i===spots.length-1;
     by('objectCount').textContent=shore?s.region+' · '+(shoreline.indexOf(i)+1)+' / '+shoreline.length:code(i)+' / '+spots.length;
     by('layerName').textContent=layerTitles[s.level];by('sceneName').textContent=s.name;by('sceneNote').textContent=s.text;
-    const credits=by('photoCredits') as HTMLDetailsElement;credits.open=false;
-    const puppet=s.name==='华州皮影',soda=s.name==='冰峰汽水';credits.hidden=!puppet&&!soda;
-    by('shadowCredit').hidden=!puppet;by('sodaCredit').hidden=!soda;by('caption').hidden=false;
+    photoCredits.open=false;
+    for(const credit of sources)credit.hidden=!credit.dataset.places!.split(' ').includes(s.name);
+    photoCredits.hidden=sources.every(credit=>credit.hidden);by('caption').hidden=false;
   }
   function sync(){by('riverNav').hidden=ui.view!=='water';atlas.hidden=ui.view!=='explode';if(atlas.hidden)atlasOpen(false);document.body.classList.toggle('day',ui.day);
     for(const [k,v] of Object.entries({day:ui.day,night:!ui.day,snow:ui.snow,clear:!ui.snow,tags:ui.view==='explode'?!body.hidden:ui.tags}))by(k).setAttribute('aria-pressed',String(v));

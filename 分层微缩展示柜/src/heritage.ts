@@ -1,3 +1,4 @@
+import {paperDancer} from './dance-paper';
 import * as T from 'three';
 import { Part,card,hoop,surface,tau,texture,type V } from './craft';
 import { M } from './materials';
@@ -261,7 +262,7 @@ export function musicCourt(parent:T.Group){
   for(const r of [1.05,1.43,1.54])ring(p,r===1.43?M.jade:M.gold,0,.217,0,r,.018);
   for(let i=0;i<16;i++){const a=i*tau/16,pts:V[]=[];
     for(let j=0;j<=12;j++){const t=j*tau/12,r=1.28+.11*Math.cos(t),v=a+.062*Math.sin(t);pts.push([r*Math.cos(v),.222,r*Math.sin(v)]);}p.line(M.brass,pts,.011,5);}
-  const lute=new Part(p.root);lute.root.position.set(-1.05,.42,.17);lute.root.rotation.set(-.17,.19,-.25);
+  const lute=new Part(p.root);lute.root.position.set(-1.11,.35,-.38);lute.root.rotation.set(-.28,.22,-.20);lute.root.scale.setScalar(.80);
   const shape=new T.Shape();shape.moveTo(0,0);shape.bezierCurveTo(-.27,.02,-.35,.34,-.16,.58);shape.quadraticCurveTo(-.064,.71,-.062,.81);shape.lineTo(.062,.81);shape.quadraticCurveTo(.064,.71,.16,.58);shape.bezierCurveTo(.35,.34,.27,.02,0,0);
   lute.put(new T.ExtrudeGeometry(shape,{depth:.066,bevelEnabled:true,bevelSize:.018,bevelThickness:.024,bevelSegments:2,curveSegments:16}),ochre);
   lute.box(M.timber,0,.91,.034,.13,.68,.09);lute.ball(M.rosewood,[0,1.265,.035],[.083,.125,.048]);lute.box(M.rosewood,0,.21,.10,.223,.056,.045);
@@ -269,23 +270,21 @@ export function musicCourt(parent:T.Group){
     lute.rod(M.silk,[(k-1.5)*.024,.226,.119],[(k-1.5)*.018,1.28,.094],.0055,5);
     const s=k%2?1:-1;lute.rod(M.rosewood,[0,1.10+k*.055,.051],[s*.135,1.115+k*.055,.049],.017,6,1.4);}
   for(let k=0;k<7;k++)lute.box(M.brass,0,.52+k*.074,.099,.148-.007*k,.015,.017);lute.finish();
-  const pipes=new Part(p.root);pipes.root.position.set(.99,.47,-.30);pipes.root.rotation.z=-.09;
+  const pipes=new Part(p.root);pipes.root.position.set(1.08,.46,-.58);pipes.root.rotation.z=-.09;pipes.root.scale.setScalar(.82);
   for(let j=0;j<10;j++){const h=.35+.049*j; pipes.cyl(M.wheelWood,(j-4.5)*.065,.86-h/2,0,.034,h,9);pipes.cyl(P.ink,(j-4.5)*.065,.864,0,.023,.009,8);}
   for(const yy of [.63,.72])pipes.box(M.lacquer,0,yy,0,.66,.041,.087);pipes.finish();
-  for(const s of [-1,1])p.rod(M.timber,[s*.11-1.04,.22,.19],[s*.13-1.02,.56,.13],.034);
-  p.box(M.timber,1.0,.47,-.31,.76,.07,.27);for(const s of [-1,1])p.box(M.darkWood,.99+s*.23,.32,-.31,.078,.30,.18);
-  drum(p,.83,.55,.66,.24);plaque(p,'唐乐舞坪',0,.32,1.48,1.28,.24);
-  const lady=person(p.root,'lady',0,.217,.02,1.29,2,false);
-  person(p.root,'musician',-1.04,.215,-.24,1.00,2,false);
-  const ribbons=[-1,1].map(s=>{const g=surface(35,1,(u,v)=>[s*u,v,0]),m=(s<0?P.fabric:M.jade).clone();m.side=T.DoubleSide;
-    const o=new T.Mesh(g,m);o.userData.moving=true;o.frustumCulled=false;p.root.add(o);return g;});
-  p.finish();
-  return(t:number)=>{
-    lady.position.set(.065*Math.sin(t*1.51),.221+.024*Math.abs(Math.sin(t*2)),.02);
-    for(let j=0;j<2;j++){const s=j?1:-1,g=ribbons[j],pos=g.attributes.position;
-      for(let k=0;k<=35;k++){const u=k/35,angle=4.23*u-t*2.23+j*1.8,w=.039*(1-.4*u);
-        const x=lady.position.x+s*(.07+u*.96),y=.915+.39*Math.sin(angle)*u+.20*Math.sin(Math.PI*u),z=.16+.20*u+.19*u*Math.cos(angle);
-        for(let edge=0;edge<2;edge++)pos.setXYZ(edge*36+k,x,y+(edge?1:-1)*w,z+(edge?1:-1)*.019*Math.cos(angle));}
-      pos.needsUpdate=true;g.computeVertexNormals();}
-  };
+  for(const side of [-1,1]){
+    luteCradle(side);
+    p.box(M.darkWood,1.08+side*.19,.318,-.58,.068,.205,.20);
+  }
+  function luteCradle(side:number){
+    const x=-1.11+side*.10;
+    p.rod(M.timber,[x,.213,-.27],[x,.41,-.39],.024);
+    p.rod(M.timber,[x,.213,-.58],[x,.57,-.46],.026);
+  }
+  p.box(M.timber,1.08,.445,-.58,.64,.07,.25);
+  drum(p,.97,.403,.24,.15);
+  for(const side of [-1,1])p.rod(M.timber,[.97+side*.13,.215,.24],[.97+side*.07,.316,.24],.025);
+  plaque(p,'唐乐舞坪',0,.32,1.48,1.28,.24);
+  const dance=paperDancer(p.root);p.finish();return dance;
 }

@@ -27,12 +27,19 @@ function pine(p:Part,x:number,y:number,z:number,s:number,a:number){
   p.ball(pineLeaf,tip,[s*.28,s*.105,s*.24]);
 }
 function crag(p:Part,x:number,z:number,rx:number,rz:number,h:number,seed:number){
-  const r=rng(seed),n=17,levels=[0,.18,.42,.66,.84,.95,1],radii=[1,.91,.79,.67,.56,.42,.27];
-  const spine=Array.from({length:n},()=>.73+.38*r()), teeth=Array.from({length:n},()=>r());
+  const r=rng(seed),n=36,levels=[0,.12,.26,.41,.435,.57,.70,.728,.82,.91,.955,1],radii=[1,.94,.88,.83,.78,.75,.70,.65,.62,.55,.41,.25];
+  const teeth=Array.from({length:n},()=>r()),phase=r()*tau;
+  // 沿同一道竖直节理贯穿数层岩面。山脊上留薄刃和几处突起的断岩肩。
+  const spine=Array.from({length:n},(_,i)=>.89+.10*Math.cos(i*tau*3/n+phase)+.065*Math.cos(i*tau*7/n+phase)+.045*teeth[i]);
+  const at=(i:number,j:number):V=>{
+    const t=levels[j],a=i/n*tau+.034*Math.sin(t*3.1+phase);
+    const rr=radii[j]*spine[i]*(1+.027*Math.sin(i*.71+t*5.2));
+    return [x+Math.cos(a)*rx*rr+t*rx*.16,h*t+(j?.22*(teeth[i]-.5):-.08),z+Math.sin(a)*rz*rr-t*rz*.16];
+  };
   const vertices:number[]=[],uv:number[]=[],colors:number[]=[],idx:number[]=[];
   for(let j=0;j<levels.length;j++)for(let k=0;k<=n;k++){
-    const i=k%n,a=i/n*tau+.10*Math.sin(j*.68),t=levels[j],rr=radii[j]*spine[i]*(1+.065*Math.sin(i*2.7+j));
-    vertices.push(x+Math.cos(a)*rx*rr+t*rx*.16,h*t+(j>0?.25*(teeth[i]-.5):-.08),z+Math.sin(a)*rz*rr-t*rz*.16);
+    const i=k%n,t=levels[j];
+    vertices.push(...at(i,j));
     uv.push(k/n*2.7,t*1.55);
     const shade=.61+.23*teeth[i]+.18*t+(i%4===0?-.12:0);
     const c=new T.Color().setRGB(shade*(.96+.08*t),shade*(1.01+.02*t),shade*(1.03-.08*t));colors.push(c.r,c.g,c.b);
@@ -42,6 +49,17 @@ function crag(p:Part,x:number,z:number,rx:number,rz:number,h:number,seed:number)
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.setIndex(idx);geo.computeVertexNormals();
   // 岩层采用顶点色，保持其独立几何，免与普通无顶点色零件合批。
   p.root.add(new T.Mesh(geo,snowyRock));
+  for(const k of [3,8,14,20,27,32]){
+    const first=1+(k%3),last=levels.length-2-(k%2);
+    const rib=surface(2,last-first,(u,v)=>{
+      const j=first+Math.round(v*(last-first)),a=at((k+Math.round(u*2))%n,j);
+      const edge=u===.5?Math.sin(.18+.82*v*Math.PI)*.072+.023:-.012;
+      return [a[0]+(a[0]-x)*edge,a[1]+(u===.5?.093:0),a[2]+(a[2]-z)*edge];},true);
+    const color=[],uv=rib.attributes.uv;
+    for(let j=0;j<uv.count;j++){const shade=.66+.11*uv.getY(j)+.06*uv.getX(j);color.push(shade,shade*1.01,shade);
+      uv.setXY(j,.34+k*.09+uv.getX(j)*.22,uv.getY(j)*1.28);}
+    rib.setAttribute('color',new T.Float32BufferAttribute(color,3));p.root.add(new T.Mesh(rib,snowyRock));
+  }
   pine(p,x+rx*.16,h+.011,z-rz*.16,.43+rx*.075,seed);
   for(let j=0;j<3;j++){const a=r()*tau,t=.29+r()*.55,rr=1-t*.59;
     const xx=x+rx*Math.cos(a)*rr,zz=z+rz*Math.sin(a)*rr;

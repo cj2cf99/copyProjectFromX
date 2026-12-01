@@ -1,0 +1,119 @@
+{
+  "browser": "Chrome/158.0.8127.88",
+  "gpu": "ANGLE (AMD, AMD Radeon 780M Graphics (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "output": [
+    1920,
+    1080
+  ],
+  "htmlSha256": "0c742f6ee06a845ef9a3e5bfc1045804483110ff3547f4d009d35e2b6bcdb959",
+  "runs": [
+    {
+      "name": "全景",
+      "frames": 213,
+      "fps": 42.73,
+      "medianMs": 22.1,
+      "p90Ms": 30.1,
+      "medianCalls": 876,
+      "medianTriangles": 814532,
+      "internal": [
+        1612,
+        907
+      ],
+      "debug": {
+        "frameMs": 29.05,
+        "fps": 34.4,
+        "gpuMs": 15.26,
+        "internal": [
+          1612,
+          907
+        ],
+        "pass": {
+          "main": {
+            "calls": 865,
+            "triangles": 810626
+          },
+          "mirror": {
+            "calls": 493,
+            "triangles": 515526
+          },
+          "shadow": {
+            "calls": 0,
+            "triangles": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "跟船",
+      "frames": 213,
+      "fps": 51.82,
+      "medianMs": 17.7,
+      "p90Ms": 28.4,
+      "medianCalls": 359,
+      "medianTriangles": 584976,
+      "internal": [
+        1920,
+        1080
+      ],
+      "debug": {
+        "frameMs": 16.94,
+        "fps": 59,
+        "gpuMs": 3.18,
+        "internal": [
+          1920,
+          1080
+        ],
+        "pass": {
+          "main": {
+            "calls": 311,
+            "triangles": 568772
+          },
+          "mirror": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "shadow": {
+            "calls": 0,
+            "triangles": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "拆解",
+      "frames": 213,
+      "fps": 44.23,
+      "medianMs": 21.5,
+      "p90Ms": 27.5,
+      "medianCalls": 875,
+      "medianTriangles": 814436,
+      "internal": [
+        1612,
+        907
+      ],
+      "debug": {
+        "frameMs": 22.65,
+        "fps": 44.2,
+        "gpuMs": 9.1,
+        "internal": [
+          1612,
+          907
+        ],
+        "pass": {
+          "main": {
+            "calls": 865,
+            "triangles": 810626
+          },
+          "mirror": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "shadow": {
+            "calls": 0,
+            "triangles": 0
+          }
+        }
+      }
+    }
+  ]
+}

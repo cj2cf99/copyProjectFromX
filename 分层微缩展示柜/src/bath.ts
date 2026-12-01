@@ -31,16 +31,25 @@ export function bathTableau(parent:T.Group,x:number,z:number,scenery:T.Material)
   }),coping);
   // 外券石、第一层池壁、内台、第二层池壁、池底真实错层。
   const layer:[number,number,number,number,number,number][]=[
-    [1,.939,bath.floor,bath.floor,16,0],[.939,.924,bath.floor,-.345,16,0],
-    [.924,.756,-.345,-.36,16,0],[.756,.716,-.36,-.88,8,0],
+    [1,.949,bath.floor,bath.floor,16,0],[.949,.935,bath.floor,bath.floor-.024,16,0],[.935,.924,bath.floor-.024,-.345,16,0],
+    [.924,.772,-.345,-.351,16,0],[.772,.755,-.351,-.374,16,0],[.755,.716,-.374,-.88,8,0],
     [.716,.576,-.88,-.91,8,0],[.576,.552,-.91,bath.bottom,8,0],
   ];
   // 环面参数沿圆周和径向向内推进，石面的上表和内壁都朝向观者。
   for(const row of layer)rim(p,...row);
   p.put(surface(96,1,(u,v)=>edge(u*tau,.555*(1-v),bath.bottom),true),submerged);
   for(const side of [-1,1])for(let j=0;j<5;j++){const f=j/4,xx=side*(1.94-.82*f),yy=-.077-j*.22;
-    p.box(ash[j],xx,yy-.068,.05,.32,.136,.65);p.box(M.stone,xx-side*.12,yy+.006,.05,.038,.031,.65);}
+    p.box(ash[j],xx,yy-.079,.05,.30,.136,.65);
+    p.put(surface(12,5,(u,v)=>[xx+side*(.16-.295*v),yy-.014*Math.sin(u*Math.PI)*v,.05+(u-.5)*.65],side<0),ash[j]);
+    p.rod(M.stone,[xx-side*.137,yy-.016,-.277],[xx-side*.137,yy-.016,.377],.020,12);
+  }
   p.cyl(M.bronze,0,bath.bottom+.052,0,.176,.086,28);p.cyl(P.night,0,bath.bottom+.099,0,.120,.016,28);
+  // 水口低于最后一级石踏步，石座和陶管各有内沿，从斜上方可见管腔。
+  const mouth=new T.LatheGeometry([[.30,0],[.30,.021],[.23,.052],[.171,.061],[.143,.050],[.143,.010]].map(([r,h])=>new T.Vector2(r,h)),40);
+  p.put(mouth,submerged,[0,bath.bottom+.009,0]);
+  for(let j=0;j<4;j++){const a=j*tau/4+.24;
+    p.rod(submerged,[.26*Math.cos(a),bath.bottom+.014,.26*Math.sin(a)],[.51*Math.cos(a),bath.bottom+.014,.51*Math.sin(a)],.009,5);
+  }
   for(let j=0;j<6;j++){const a=j*tau/6;p.cyl(M.brass,.150*Math.cos(a),bath.bottom+.10,.150*Math.sin(a),.011,.013,7);}
   // 后台顺着池壁形成坐榻，水下屈膝与后壁都有承托。
   const seatMat=material(0x77968b,.79);

@@ -32,6 +32,8 @@ node scripts/verify.mjs --tuned
 
 验收脚本在 Windows 上启动本机 Chrome，以断网模式打开 HTML，检查交互并截图。结果写入[本次验收记录](verification/性能优化/results.json)。景点、结构及图像出处见 [需求记录](REQUIREMENTS.md)、[设计记录](docs/DESIGN.md) 和 [美术说明](docs/ART.md)。
 
-上一阶段的五轮评分与图片保存在[五轮逐项评审](docs/reviews/三层展柜逐项优化_REVIEW_2026-12-02.md)。本次从载乐驼和西市开始，78 个展项共精修 119 轮，最终 88 项均达到 9.5 分。每一轮的前后实景、评分与下一轮意见都可逐件打开。[逐件精修记录](docs/reviews/三层展柜逐件精修_REVIEW_2026-12-02.md)
+上一阶段的五轮评分与图片保存在[五轮逐项评审](docs/reviews/三层展柜逐项优化_REVIEW_2026-12-02.md)。当时从载乐驼和西市开始，78 个展项共精修 119 轮，按当时的取景判为 88 项均达到 9.5 分。每一轮的前后实景、评分与下一轮意见都可逐件打开。[逐件精修记录](docs/reviews/三层展柜逐件精修_REVIEW_2026-12-02.md)
+
+后续观众从关中食街摊后指出比例和排队问题。当前版本重做了食街工位、五种食物、唐乐舞坪、兵马俑和七处地标，按新增实景重新评分。展签 68、69 可近看真实食材，展签 52 可选「近看兵马俑的脸与身甲」。[五轮实景整改与评分](docs/reviews/展陈实景与实拍材质_REVIEW_2026-12-02.md) · [食品与秦俑实景](verification/展陈整改/食物与秦俑实景.webp)
 
 性能优化以已推送的 `606b6dd` 为基线。用 `node scripts/verify.mjs --tuned --render-compare=606b6dd` 可交错运行两个版本，复测全景、跟船、拆解和连续绕看，并导出 11 组同机位实景。用 `node scripts/verify.mjs --tuned --render-warm=606b6dd` 可让两版预热后常驻，完成五组同场景对照。[实时性能复核](docs/reviews/展柜实时性能_REVIEW_2026-12-02.md) · [五组常驻采样](verification/性能优化/常驻交错复测.json) · [三次重新载入采样](verification/性能优化/同机交错复测.json)
