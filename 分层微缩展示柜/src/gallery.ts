@@ -6,8 +6,9 @@ import { lantern } from './architecture';
 import { person,seatSpectator } from './people';
 import { liftX,liftZ } from './landmarks';
 import { museumPanel } from './murals';
-import { halfW,halfD,galleryShift,bath } from './plan';
+import { halfW,halfD,galleryShift,bath,shaftHole } from './plan';
 import { sodaCounter } from './exhibit-art';
+import { foodSamples } from './food';
 import { wardrobe } from './wardrobe';
 import { craftHalls } from './craft-halls';
 import { bathTableau } from './bath';
@@ -66,6 +67,10 @@ function operaHouse(p:Part,parent:T.Group){
   p.put(new T.CylinderGeometry(.27,.27,.047,26).rotateX(Math.PI/2),M.brass,[x-2.40,1.31,z+.08]);
   p.put(hoop(.18,.014,28),M.gold,[x-2.40,1.31,z+.116]);
   p.cyl(M.crimson,x-1.63,.72,z+.30,.27,.33,16);p.cyl(P.ivory,x-1.63,.90,z+.30,.27,.041,16);
+  const sticks=[-1,1].map(side=>{const stick=new Part(parent);stick.root.userData.moving=true;
+    stick.root.position.set(x-1.92+side*.09,1.12,z+.03);
+    stick.rod(M.wheelWood,[0,0,0],[.27,-.14,.24+side*.07],.018,7);
+    stick.finish();return stick.root;});
   for(const s of [-1,1]){lantern(p,x+s*2.43,2.44,z+1.13,.20,true);
     p.rod(M.brass,[x+s*2.30,.66,z-.75],[x+s*2.30,2.25,z-.75],.029);
   }
@@ -76,6 +81,7 @@ function operaHouse(p:Part,parent:T.Group){
     p.box(M.timber,x+dx,.57,z+dz+.19,.66,.112,.073);
     for(const s of [-1,1])p.box(M.darkWood,x+dx+s*.28,.43,z+dz+.19,.052,.37,.068);
   }
+  return(t:number)=>sticks.forEach((stick,i)=>stick.rotation.x=-.33+.49*Math.cos(t*6.4+i*Math.PI));
 }
 function hotSpring(parent:T.Group){
   const x=bath.x,z=bath.z-galleryShift;
@@ -99,26 +105,17 @@ function foodStall(p:Part,parent:T.Group,i:number,x:number,z:number){
   lantern(p,x-.71,2.00,z+.56,.108,i%2===0);
   if(i===2){
     sodaCounter(p,x,z);
-  }else if(i===0||i===4){
-    for(let k=0;k<5;k++){const xx=x+(k%3-1)*.43,zz=z+(Math.floor(k/3)-.4)*.36;
-      p.cyl(P.terracotta,xx,1.26,zz,.185,.043,14);
-      if(i===0)p.cyl(M.timber,xx,1.304,zz,.164,.056,13);
-      p.ball(M.paper,[xx,1.334,zz],[.178,.056,.172]);
-      for(let j=0;j<4;j++)p.ball(M.brass,[xx+.085*Math.cos(j),1.38,zz+.09*Math.sin(j)],[.015,.007,.012]);
-    }
-  }else{
-    for(let k=-1;k<=1;k++){const xx=x+k*.48,zz=z+.08;p.cyl(P.ivory,xx,1.27,zz,.19,.15,14,1.29);
-      p.cyl(i===1?P.cream:M.timber,xx,1.35,zz,.22,.015,16);
-      for(let l=0;l<5;l++)p.ball(i===1&&l%2?P.teal:l%3?P.ivory:M.crimson,[xx+.10*Math.cos(l*2),1.369,zz+.09*Math.sin(l*2)],[.05,.022,.027]);
-    }
-  }
+  }else foodSamples(p,i,x,z);
   person(parent,'merchant',x+.35, .04,z-.68,1.12,i);
 }
 export function buildGallery(world:T.Group){
   const base=new Part(world);tierDeck(base,0,1);
   const floor=floorTiles('#93816c','#8e7768','#60594f',6);
   const {x,z,rx,rz}=bath;
-  for(const [x0,x1,z0,z1] of [[-halfW,halfW,-halfD,z-rz],[-halfW,halfW,z+rz,halfD],[-halfW,x-rx,z-rz,z+rz],[x+rx,halfW,z-rz,z+rz]])
+  const h=shaftHole;
+  for(const [x0,x1,z0,z1] of [[-halfW,halfW,-halfD,h.z-h.rz],[-halfW,h.x-h.rx,h.z-h.rz,h.z+h.rz],
+    [h.x+h.rx,halfW,h.z-h.rz,h.z+h.rz],[-halfW,halfW,h.z+h.rz,z-rz],
+    [-halfW,halfW,z+rz,halfD],[-halfW,x-rx,z-rz,z+rz],[x+rx,halfW,z-rz,z+rz]])
     slab(base,(x0+x1)/2,.011,(z0+z1)/2,x1-x0,z1-z0,floor);
   base.finish();
   const crafts=craftHalls(world),parent=new T.Group();parent.position.z=galleryShift;world.add(parent);
@@ -134,7 +131,7 @@ export function buildGallery(world:T.Group){
     for(let j=-1;j<=1;j++){p.cyl(P.ivory,-4.53+j*.45,.84,zz,.15,.085,12,1.28);p.cyl(M.amber,-4.53+j*.45,.89,zz,.156,.021,12);}
     person(parent,'modern',-4.57,.04,zz+.82,.95,3);person(parent,'modern',-5.49,.04,zz-.18,.95,1);
   }
-  operaHouse(p,parent);wardrobe(p,parent,brocade);const steam=hotSpring(parent);
+  const play=operaHouse(p,parent);wardrobe(p,parent,brocade);const steam=hotSpring(parent);
   // 后街形成连续的环廊，墙上是城门看得见的弧形展龛与旅图。
   for(let i=0;i<5;i++){
     const x=-10.75+i*5.38;
@@ -142,14 +139,17 @@ export function buildGallery(world:T.Group){
     p.put(card,museumPanel(i),[x,1.43,-8.843],[4.64,2.20,1]);
     for(const s of [-1,1])p.cyl(M.vermilion,x+s*2.39,1.38,-8.72,.095,2.78,10);
     p.box(M.frieze,x,2.61,-8.72,4.98,.19,.17);
-    lantern(p,x-1.85,2.25,-8.43,.16,true);lantern(p,x+1.85,2.25,-8.43,.16);
+    for(const side of [-1,1]){
+      p.box(M.brass,x+side*1.91,2.53,-8.66,.36,.055,.14);
+      p.box(P.cream,x+side*1.91,2.492,-8.605,.30,.036,.036);
+    }
   }
   // 后侧和两翼共用一条有檐的环廊，临镜的一边敞开看戏。
   for(const z of [-8.82,-6.89]){p.box(M.rosewood,0,2.96,z,27.8,.20,.19);p.box(M.brass,0,3.083,z,27.88,.035,.22);}
   for(let i=0;i<=12;i++){const x=-13.44+i*2.24;
     p.box(M.timber,x,2.99,-7.87,.097,.17,2.13);
-    if(i%2===0){p.cyl(M.vermilion,x,1.48,-6.93,.071,2.96,9);p.cyl(M.limestone,x,.13,-6.93,.142,.26,10);
-      for(const d of [-1,1])p.rod(M.jade,[x,2.60,-6.93],[x+.29*d,2.87,-6.93],.056,7);}
+    if(i%2===0){const post=x+(i===6?2.50:i===8?3.47:0);p.cyl(M.vermilion,post,1.48,-6.93,.071,2.96,9);p.cyl(M.limestone,post,.13,-6.93,.142,.26,10);
+      for(const d of [-1,1])p.rod(M.jade,[post,2.60,-6.93],[post+.29*d,2.87,-6.93],.056,7);}
   }
   for(const side of [-1,1]){
     const x=side*13.17;
@@ -164,7 +164,14 @@ export function buildGallery(world:T.Group){
     const xx=cabinetX+j*2.02;p.box(P.teal,xx,.44,-3.56,1.54,.88,1.00);
     p.box(M.brass,xx,.90,-3.56,1.62,.06,1.06);
     p.put(new T.CylinderGeometry(.325,.325,.10,28).rotateX(Math.PI/2),j%2?P.terracotta:M.bronze,[xx,1.37,-3.54]);
-    roundel(p,xx,1.37,-3.475,.26,M.gold);plaque(p,['莲纹','云纹','葵纹'][j],xx,.52,-3.03,.63,.23);
+    roundel(p,xx,1.37,-3.475,.26,M.gold);
+    for(let k=0;k<(j===0?8:j===1?4:12);k++){
+      const a=k*tau/(j===0?8:j===1?4:12);
+      if(j===1){const arc:Array<[number,number,number]>=Array.from({length:13},(_,n)=>{const b=n*.40+a,r=.076*(1-n/18);
+        return [xx+.14*Math.cos(a)+r*Math.cos(b),1.37+.14*Math.sin(a)+r*Math.sin(b),-3.426];});p.line(M.brass,arc,.013,6);}
+      else p.put(new T.SphereGeometry(1,8,5),M.brass,[xx+.13*Math.sin(a),1.37+.13*Math.cos(a),-3.424],[j===0?.032:.017,.073,.014],[0,0,-a]);
+    }
+    plaque(p,['莲纹','云纹','葵纹'][j],xx,.52,-3.03,.63,.23);
   }
   plaque(p,'百味长安',-4.67,2.96,-4.49,2.38,.39);
   for(const [x,z] of [[-12.87,-.4],[-12.3,6.78],[3.94,-4.1],[4.72,5.75],[11.76,6.08],[-6.79,6.15]])postLamp(p,x,0,z,1.40);
@@ -173,5 +180,5 @@ export function buildGallery(world:T.Group){
     p.box(M.darkWood,x,2.01,z,.21,4.02,.22);p.box(M.brass,x,.21,z,.31,.06,.32);
   }
   plaque(p,'换装 · 登城',liftX-1.12,1.59,liftZ-galleryShift+1.05,1.39,.31);
-  p.finish();return(t:number)=>{steam(t);crafts(t);};
+  p.finish();return(t:number)=>{play(t);steam(t);crafts(t);};
 }

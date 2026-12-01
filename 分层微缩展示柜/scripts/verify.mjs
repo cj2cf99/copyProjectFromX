@@ -9,14 +9,21 @@ import os from 'node:os';
 import {checkWorkshops,checkSequence,checkCrossLevel} from './street-checks.mjs';
 import {pavingProbe} from './paving-checks.mjs';
 import {checkPassage} from './water-checks.mjs';
+import {exhibitConditions} from './exhibit-conditions.mjs';
+import {exhibitReview} from './exhibit-review.mjs';
+import {exhibitSheets} from './exhibit-sheets.mjs';
+import {checkJourney} from './journey-checks.mjs';
+import {checkPerformance,observedFrames} from './performance-checks.mjs';
+import {checkSightlines} from './sightline-checks.mjs';
 const places=JSON.parse(await readFile(new URL('../src/places.json',import.meta.url),'utf8'));
 const indexOf=name=>{const i=places.findIndex(s=>s.name===name);assert.ok(i>=0,name);return i;};
 import {routes,trainAt} from '../src/traffic.ts';
+import {boatRoute} from '../src/canal.ts';
 import {halfW,halfD,bath} from '../src/plan.ts';
 import {clipProbe,npcProbe,museumProbe,festivalProbe,atlasProbe} from './visual-checks.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
-const out=path.join(root,'verification');
+const out=process.argv.includes('--refinement')?path.join(root,'verification','逐件精修','终检'):path.join(root,'verification');
 const quick=process.argv.includes('--quick');
 const html=path.join(root,'dist','穿越时空的钟楼.html');
 const rootEntry=path.join(root,'index.html');
@@ -116,6 +123,23 @@ try{
     console.log(name,m.drawCalls,m.triangles,m.labels.length+' 枚展签');
     return m;
   }
+  const sheetRound=process.argv.find(arg=>/^--exhibits=[0-5]$/.test(arg));
+  const review=process.argv.find(a=>a==='--item-baseline'||a==='--item-final'||a.startsWith('--item-review='));
+  if(process.argv.includes('--item-conditions')){
+    await exhibitConditions({root,html,out,places,evaluate,command,state});assert.deepEqual(faults,[]);assert.ok(!requests.some(u=>/^https?:/i.test(u)));passed=true;
+  }else if(review){
+    await exhibitReview(evaluate,places,out,review);assert.deepEqual(faults,[]);assert.ok(!requests.some(u=>/^https?:/i.test(u)));passed=true;
+  }else if(process.argv.some(a=>a==='--performance'||a==='--performance-baseline')){
+    const runs=await checkPerformance(command,evaluate,state,hero,indexOf('环河画舫'));
+    assert.deepEqual(faults,[]);assert.ok(!requests.some(u=>/^https?:/i.test(u)));
+    const filename=process.argv.includes('--performance-baseline')?'性能基线.json':'性能实测.json';
+    await writeFile(path.join(out,filename),JSON.stringify({browser:version.product,gpu,output:[1920,1080],
+      htmlSha256:createHash('sha256').update(await readFile(html)).digest('hex'),runs},null,2)+'\n');passed=true;
+  }else if(sheetRound){
+    await exhibitSheets(evaluate, places, out, Number(sheetRound.at(-1)));
+    assert.deepEqual(faults,[]);assert.ok(!requests.some(u=>/^https?:/i.test(u)));
+    passed=true;
+  }else{
   await state({...hero,view:'explode',day:true});
   const paving=await evaluate('window.__dioramaProbe(o=>('+pavingProbe.toString()+')(o))');
   if(process.argv.includes('--paving')){
@@ -186,9 +210,11 @@ try{
     checks.festival=secondFestival;
     await state({...hero,focus:indexOf('环河画舫'),time:40});const cruiseA=await metrics();
     await state({time:63});const cruiseB=await metrics();
-    for(const [axis,offset] of [[0,19.95],[2,0]]){const boatAxis=axis===0?0:1;
-      assert.ok(Math.abs(cruiseB.target[axis]-(cruiseB.boatXZ[0][boatAxis]+offset))<.02);
-      assert.ok(Math.abs((cruiseB.camera[axis]-cruiseA.camera[axis])-(cruiseB.target[axis]-cruiseA.target[axis]))<.08);}
+    for(const s of [cruiseA,cruiseB]){
+      assert.ok(Math.abs(s.target[0]-(s.boatXZ[0][0]+19.95))<.02&&Math.abs(s.target[2]-s.boatXZ[0][1])<.02);
+      const stern=boatRoute(0,s.time-3.65);
+      assert.ok(Math.hypot(s.camera[0]-19.95-stern.x,s.camera[2]-stern.z)<.10);
+    }
     checks.cruiseCamera=true;
     await shoot('16-华州皮影',{focus:indexOf('华州皮影')});
     await shoot('17-耀州青瓷',{focus:indexOf('耀州青瓷'),day:true});
@@ -223,15 +249,34 @@ try{
     checks.footprint={width:2*halfW,depth:2*halfD,areaRatio:(halfW*halfD)/(14.7*9.45)};assert.equal(checks.footprint.areaRatio,4);
     await state({...hero,view:'metro'});checks.edgePixels=await probe(clipProbe);
     assert.ok(checks.edgePixels.length===6&&checks.edgePixels.every(v=>v.allMaterialsClipped&&v.insidePixels>500&&v.outsidePixels===0),JSON.stringify(checks.edgePixels));
+    checks.lift=checkJourney();
+    checks.sightlines=await checkSightlines(evaluate,state,screenshot,hero,indexOf('环河画舫'));
+    await state({...hero,time:0});
+    await evaluate('document.querySelector("#castButton").click(); [...document.querySelectorAll("#castMenu button")].find(b=>b.textContent==="随游客换装登城").click()');
+    await sleep(920);
     const ride=[];
-    for(const t of [1.2,5.8,6.5,11.3,15.8,17.1,21.4]){
-      await state({time:t});const m=await metrics();ride.push([t,m.lift.from,m.lift.ancient]);
+    for(const [t,name] of [[1,'站台'],[9,'车厢'],[23.7,'进衣局'],[27.5,'换唐装'],[42,'登城'],[52,'出城门'],[54,'进灯市']]){
+      await state({time:t});const m=await metrics();
+      const actor=await probe(({scene})=>{const all=scene.getObjectsByProperty('name','换装游客');
+        return {count:all.length,id:all[0].uuid,point:all[0].position.toArray(),outfit:all[0].material.name};});
+      assert.equal(actor.count,1);assert.ok(actor.point.every((v,i)=>Math.abs(v-[m.lift.x,m.lift.feet,m.lift.z][i])<.001));
+      assert.ok(Math.hypot(m.target[0]-m.lift.x,m.target[1]-m.lift.feet-.66,m.target[2]-m.lift.z)<.12);
+      ride.push({t,floor:m.lift.floor,ancient:m.lift.ancient,id:actor.id});
+      await screenshot('行程-'+name);
+      if(t===52||t===54){
+        const [face]=await probe(npcProbe,'["换装游客"],[.38,.90,.67,.72]');
+        assert.ok(face.headPixels>200&&face.visibleFraction>.78,'城门行人 '+JSON.stringify(face));
+        (checks.marketFaces??=[]).push({time:t,...face});
+      }
     }
-    assert.deepEqual(ride.map(p=>p.slice(1)),[[2,false],[1,false],[1,true],[0,true],[1,true],[1,false],[2,false]]);checks.lift=ride;
+    assert.equal(new Set(ride.map(s=>s.id)).size,1);
+    assert.deepEqual(ride.map(s=>s.ancient),[false,false,false,true,true,true,true]);
+    checks.guidedTour=ride.map(({t,floor,ancient})=>({t,floor,ancient}));
+    await evaluate('document.querySelector("#leaveJourney").click()');
     await evaluate('document.querySelector("#castButton").click();[...document.querySelectorAll("#castMenu button")].find(b=>b.textContent==="女妃与护卫俑").click()');
     assert.equal(await evaluate('document.querySelector("#sceneName").textContent'),'女妃与护卫俑');checks.castMenu=true;
     await state({...hero,hold:false});
-    checks.frameIntervals=await evaluate('(async()=>{const t=[];for(let i=0;i<26;i++)t.push(await new Promise(r=>requestAnimationFrame(r)));const dif=t.slice(2).map((v,i)=>v-t[i+1]).sort((a,b)=>a-b);return {sample:dif.length,medianMs:+dif[12].toFixed(1),p90Ms:+dif[Math.floor(dif.length*.9)].toFixed(1)}})()');
+    checks.frameIntervals=await evaluate('window.__dioramaProbe('+observedFrames.toString()+')');
     const before=await metrics();
     await command('Input.dispatchMouseEvent',{type:'mousePressed',x:820,y:370,button:'left',buttons:1,clickCount:1});
     await command('Input.dispatchMouseEvent',{type:'mouseMoved',x:927,y:409,button:'left',buttons:1});
@@ -265,6 +310,23 @@ try{
     const overflow=await evaluate('[...document.querySelectorAll(".layerTag, .dockArea, header")].filter(e=>e.offsetWidth>0).some(e=>{const b=e.getBoundingClientRect();return b.left<0||b.right>innerWidth+1||b.bottom>innerHeight})');
     assert.equal(overflow,false);checks.narrow=true;
     checks.orderedTourMobile=await checkSequence(evaluate,places);
+    checks.crossLevelMobile=await checkCrossLevel(evaluate,state,hero,places);
+    await state({...hero,hold:false});
+    await evaluate('document.querySelector("#quality summary").click()');
+    await sleep(350);await settled();
+    const panel=await evaluate('document.querySelector("#qualityReadout").textContent');
+    assert.ok(['FPS','GPU','主画面','水倒影','投　影'].every(label=>panel.includes(label)));
+    await evaluate('document.querySelector("#quality summary").click()');
+    assert.equal(await evaluate('document.querySelector("#quality").open'),false);checks.qualityPanel=true;
+    const distance=(await metrics()).distance;
+    await command('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
+    const fingers=span=>[{x:195-span,y:405,id:1},{x:195+span,y:405,id:2}];
+    await command('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:fingers(33)});
+    for(const span of [42,54,67,82])await command('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:fingers(span)});
+    await command('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await sleep(220);
+    const zoom=(await metrics()).distance;assert.ok(zoom<distance*.85,'双指张开后的观察距离 '+zoom+' / '+distance);
+    checks.touchZoom={before:+distance.toFixed(2),after:+zoom.toFixed(2)};
+    await command('Emulation.setTouchEmulationEnabled',{enabled:false});
   }
   if(!quick){
     const standaloneDir=await mkdtemp(path.join(profile,'离线 副本-'));
@@ -283,19 +345,25 @@ try{
         await sleep(150);
       }
       assert.ok(ready,path.basename(file)+' 离线打开后没有画出场景');
+      const preDrag=(await metrics()).camera;
+      for(const [type,x,y,buttons] of [['mousePressed',191,382,1],['mouseMoved',249,409,1],['mouseReleased',249,409,0]]){
+        await command('Input.dispatchMouseEvent',{type,x,y,button:'left',buttons,clickCount:1});
+      }
+      await sleep(240);await settled();assert.notDeepEqual((await metrics()).camera,preDrag);
       await evaluate('document.querySelector("[data-view=water]").click();document.querySelector("#shore").click()');
       assert.equal(await evaluate('document.querySelector("#sceneName").textContent'),'绥德石狮');
       const local=requests.slice(start).filter(u=>u.startsWith('file:'));
       assert.deepEqual(local,[url],'离线入口额外读取了本地依赖');
       checks.offlineEntries.push(path.basename(file));
     }
-    checks.normalFileEntry=true;
+    checks.normalFileEntry=true;checks.offlineRotations=checks.offlineEntries.length;
   }
   const external=requests.filter(u=>/^(https?|wss?):/i.test(u));assert.deepEqual(external,[]);assert.deepEqual(faults,[]);
   const result={platform,browser:version.product,gpu,localEntryRequests:requests.filter(u=>u.startsWith('file:')).length,externalRequests:external.length,
     pageWarningsAndErrors:faults,htmlSha256:createHash('sha256').update(await readFile(html)).digest('hex'),checks,scenes};
   if(!quick)await writeFile(path.join(out,'results.json'),JSON.stringify(result,null,2)+'\n');
   console.log('已从本地文件断网加载，页面警告与错误 0');passed=true;
+  }
   }
 } finally{
   if(ws?.readyState===WebSocket.OPEN){try{await Promise.race([command('Browser.close',{},null),sleep(1500)]);}catch{}ws.close();}

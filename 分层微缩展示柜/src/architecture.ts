@@ -19,8 +19,10 @@ function rectangle(x:number,z:number,w:number,d:number):V[]{
 }
 
 /** 屋面的瓦垄沿弯曲坡线铺设，翼角和正脊使用独立的收分曲线。 */
-export function roof(p:Part,outer:V[],inner:V[],y:number,rise:number,lift:number,spacing:number) {
+export function roof(p:Part,outer:V[],inner:V[],y:number,rise:number,lift:number,spacing:number,glazed=false) {
   const count=outer.length;
+  const fine=new Part(p.root);fine.root.userData.roofDetail=true;
+  fine.root.userData.center=new T.Vector3(outer.reduce((s,a)=>s+a[0],0)/count,y+rise/2,outer.reduce((s,a)=>s+a[2],0)/count);
   for(let k=0;k<count;k++) {
     const next=(k+1)%count;
     const sample=(u:number,t:number):V=>{
@@ -28,7 +30,7 @@ export function roof(p:Part,outer:V[],inner:V[],y:number,rise:number,lift:number
       const curl=lift*Math.pow(Math.abs(2*u-1),3.2)*t*t;
       return [lerp(a[0],b[0],t),y+rise*Math.pow(1-t,1.82)+curl,lerp(a[2],b[2],t)];
     };
-    p.put(surface(12,7,sample),M.roof);
+    p.put(surface(12,7,sample),glazed?M.greenGlaze:M.roof);
     p.put(surface(12,2,(u,t)=>{const a=sample(u,t);a[1]-=.075;return a;},true),M.soffit);
     const edge=(u:number,h:number):V=>{const v=sample(u,1);v[1]+=h;return v;};
     p.put(surface(14,1,(u,v)=>edge(u,-.02-v*.125)),M.darkWood);
@@ -39,17 +41,24 @@ export function roof(p:Part,outer:V[],inner:V[],y:number,rise:number,lift:number
     const n=Math.max(5,Math.round(width/spacing));
     for(let i=0;i<n;i++) {
       const u=(i+.5)/n;
+      const rolls=i%5===0?p:fine;
       for(let j=0;j<5;j++){
         const a=sample(u,j/5), b=sample(u,(j+1)/5);
         a[1]+=.012;b[1]+=.012;
-        p.rod(i%5===0?M.ridge:M.tile,a,b,spacing*(.17+.075*(j/4)),7);
+        rolls.rod(glazed?M.greenRoll:i%5===0?M.ridge:M.tile,a,b,spacing*(.17+.075*(j/4)),7);
       }
       const v=sample(u,1);
-      p.ball(M.ridge,v,[spacing*.29,spacing*.25,spacing*.29]);
+      if(glazed){
+        const dx=outer[next][0]-outer[k][0],dz=outer[next][2]-outer[k][2];
+        const nx=dz/width,nz=-dx/width;
+        fine.rod(M.greenRoll,v,[v[0]+nx*.055,v[1]-.012,v[2]+nz*.055],spacing*.28,10);
+        const drip=edge((i+1)/n,-.018);
+        fine.cyl(M.greenGlaze,drip[0],drip[1]-.042,drip[2],spacing*.25,.082,4,.14);
+      }else fine.ball(M.ridge,v,[spacing*.29,spacing*.25,spacing*.29]);
     }
     const hip:V[]=[];
     for(let j=0;j<9;j++){const v=sample(0,j/8);v[1]+=.052;hip.push(v);}
-    p.line(M.ridge,hip,spacing*.57,9);
+    p.line(glazed?M.greenRoll:M.ridge,hip,spacing*.57,9);
     const tip=outer[k], base=inner[k];
     const dx=tip[0]-base[0],dz=tip[2]-base[2],norm=Math.hypot(dx,dz)||1;
     const points:V[]=[];
@@ -60,6 +69,7 @@ export function roof(p:Part,outer:V[],inner:V[],y:number,rise:number,lift:number
     }
     p.ball(M.gold,points[5],[spacing*.19,spacing*.32,spacing*.19]);
   }
+  fine.finish();
 }
 export function hipRoof(p:Part,x:number,z:number,w:number,d:number,y:number,h:number,small=false) {
   roof(p,rectangle(x,z,w,d),rectangle(x,z,w*.58,d*.055),y,h,Math.min(h*.52,d*.12),small?.125:.157);

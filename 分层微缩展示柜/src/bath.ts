@@ -40,7 +40,8 @@ export function bathTableau(parent:T.Group,x:number,z:number,scenery:T.Material)
   p.put(surface(96,1,(u,v)=>edge(u*tau,.555*(1-v),bath.bottom),true),submerged);
   for(const side of [-1,1])for(let j=0;j<5;j++){const f=j/4,xx=side*(1.94-.82*f),yy=-.077-j*.22;
     p.box(ash[j],xx,yy-.068,.05,.32,.136,.65);p.box(M.stone,xx-side*.12,yy+.006,.05,.038,.031,.65);}
-  p.cyl(M.bronze,0,bath.bottom+.026,0,.125,.045,24);p.cyl(P.night,0,bath.bottom+.052,0,.080,.015,24);
+  p.cyl(M.bronze,0,bath.bottom+.052,0,.176,.086,28);p.cyl(P.night,0,bath.bottom+.099,0,.120,.016,28);
+  for(let j=0;j<6;j++){const a=j*tau/6;p.cyl(M.brass,.150*Math.cos(a),bath.bottom+.10,.150*Math.sin(a),.011,.013,7);}
   // 后台顺着池壁形成坐榻，水下屈膝与后壁都有承托。
   const seatMat=material(0x77968b,.79);
   p.put(surface(32,8,(u,v)=>{const a=(u-.5)*Math.PI,r=.54+.023*Math.cos(4*a);

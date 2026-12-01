@@ -27,6 +27,7 @@ function carriage(p:Part,x:number,length:number,color:T.Material,front:boolean,t
     const z=side*.512;
     p.box(color,x,.602,z,length-.19,.083,.027);
     p.box(P.steel,x,.542,z,length-.20,.021,.021);
+    for(const ax of [-1,1])p.box(P.steel,x+ax*length*.32,.342,z*.82,.35,.042,.025);
     p.box(P.ink,x,.960,z,length-.22,.27,.025);
     const windows=kind===2?4:5;
     for(let j=0;j<windows;j++){
@@ -61,6 +62,10 @@ function transitMap(){
     }
     c.strokeStyle='#6487ad';c.beginPath();c.moveTo(284,66);c.lineTo(284,222);c.stroke();
     for(const y of [105,174]){c.beginPath();c.arc(284,y,10,0,tau);c.fillStyle='#f5ddb1';c.fill();c.lineWidth=3;c.strokeStyle='#444e4d';c.stroke();}
+    c.fillStyle='#24464b';c.font='bold 19px Microsoft YaHei';
+    c.fillText('东行 →',390,88);c.fillText('← 西行',47,160);c.fillText('纵贯 ↓',303,217);
+    c.font='15px Microsoft YaHei';c.fillText('沙盘线路演绎',24,232);
+    c.fillStyle='#465858';c.font='14px Microsoft YaHei';c.fillText('交会',231,142);
   });return new T.MeshStandardMaterial({map:tex,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:.32});
 }
 function platform(p:Part,x:number,z:number,w:number,d:number){
@@ -130,17 +135,27 @@ export function buildMetro(parent:T.Group){
     p.box(P.cream,x,2.63,-17.77,11.96,.064,.19);
   }
   for(const [x,z] of [[-8.54,6.86],[-3.43,.74],[6.89,6.92],[8.91,-6.42]]){
+    for(const side of [-1,1]){
+      p.box(P.steel,x+side*.83,.84,z,.052,.23,.050);p.box(P.steel,x+side*.83,.947,z,.065,.055,.32);
+    }
     p.box(P.teal,x,.66,z,1.83,.12,.46);p.box(P.teal,x,.87,z-.19,1.83,.42,.09);
     for(const s of [-1,1])p.box(P.steel,x+s*.60,.50,z,.09,.31,.33);
   }
   for(let i=0;i<3;i++){
     const x=10.02+i*.76,z=6.33;
     p.box(P.ink,x,.93,z,.30,1.12,.95);p.box(P.steel,x,1.47,z,.32,.12,1.0);
+    p.box(P.ink,x,1.544,z+.26,.205,.027,.253);
     p.box(i===1?M.crimson:P.jade,x,1.55,z+.28,.16,.039,.20);
+    p.box(P.glass,x-.22,1.01,z,.17,.44,.043);p.box(P.glass,x+.22,1.01,z,.17,.44,.043);
+    plaque(p,i===1?'×':'↓',x,1.26,z+.486,.18,.17,i===1?'#743d38':'#215c4b','#e4fada');
   }
   for(const x of [-12.37,-11.54]){
     p.box(P.teal,x,1.14,-6.02,.77,1.57,.57);p.box(P.glass,x,1.32,-5.721,.59,.69,.027);
-    for(let i=0;i<3;i++)for(let j=0;j<3;j++)p.box(i===1?M.amber:M.silk,x+(j-1)*.14,1.12+i*.20,-5.692,.082,.13,.025);
+    for(let i=0;i<3;i++)for(let j=0;j<3;j++){const xx=x+(j-1)*.15, yy=1.12+i*.20;
+      p.cyl([P.jade,M.amber,P.fabric][(i+j)%3],xx,yy,-5.685,.043,.118,8);
+      p.cyl(P.chalk,xx,yy+.067,-5.685,.030,.027,8);p.box(P.chalk,xx,yy,-5.645,.047,.039,.014);}
+    for(let row=0;row<3;row++)p.box(P.steel,x,1.057+row*.20,-5.665,.58,.022,.067);
+    p.box(P.ink,x+.26,.918,-5.685,.095,.16,.034);p.box(P.jade,x+.26,.955,-5.66,.056,.037,.015);
     p.box(P.ink,x,.70,-5.69,.41,.13,.025);
   }
   for(const [x,z,n] of [[-10.53,5.97,2],[-6.94,6.02,3],[5.14,6.30,2],[-5.82,-.87,3],[7.2,-1.23,3],[-7.64,-5.1,2],[5.19,-5.21,2],[11.32,7.68,2],[-2.14,7.49,1],[-12.24,-6.72,1]]){
@@ -153,25 +168,35 @@ export function buildMetro(parent:T.Group){
     p.cyl(P.steel,xx,.59,zz,.039,1.14,8);p.box(P.ink,xx,1.12,zz,.22,.38,.17);
     const l=new T.Mesh(new T.SphereGeometry(.072,9,6),P.jade);l.userData.moving=true;l.position.set(xx,1.14,zz+.104);parent.add(l);return l;
   });
-  stationHall(parent,p);p.finish();
+  const clock=stationHall(parent,p);p.finish();
   // 裁切只用于车辆，四个面在世界坐标固定；拆解时只沿 y 轴平移。
   const clipPlanes=[new T.Plane(new T.Vector3(1,0,0),halfW),new T.Plane(new T.Vector3(-1,0,0),halfW),
     new T.Plane(new T.Vector3(0,0,1),halfD),new T.Plane(new T.Vector3(0,0,-1),halfD)];
   const clipped=new Map<T.Material,T.Material>();
+  // 冷白顶灯下的软接触影随每节车移动，与窗带共用四个世界裁面。
+  const contactShadow=new T.MeshBasicMaterial({color:0x101925,transparent:true,depthWrite:false,opacity:.51,
+    alphaMap:texture(96,64,c=>{const w=96,h=64;
+      const img=c.createImageData(w,h);
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+        const dist=Math.min((x+.5)/9,(w-x-.5)/9,(y+.5)/12,(h-y-.5)/12),k=(y*w+x)*4;
+        img.data[k]=img.data[k+1]=img.data[k+2]=Math.round(255*T.MathUtils.smoothstep(dist,0,1));img.data[k+3]=255;
+      }c.putImageData(img,0,0);
+    })});
   const trains=routes.map((route,index)=>{
     const c=new Part(parent),color=luminous(route.color,.19);
     for(let j=0;j<route.count;j++){
       const cx=(j-(route.count-1)/2)*(route.car+.125);
       carriage(c,cx,route.car,color,j===route.count-1,j===0,index);
+      c.put(card,contactShadow,[cx,.207,0],[route.car+.08,1.18,1],[-Math.PI/2,0,0]);
       if(j>0)c.box(P.charcoal,cx-route.car*.5-.062,.77,0,.13,.47,.73);
     }
     c.finish();c.root.userData.moving=true;c.root.name='列车'+(index+1);
     c.root.traverse(o=>{if(o instanceof T.Mesh){const m=o.material as T.Material;
       if(!clipped.has(m)){const copy=m.clone();copy.clippingPlanes=clipPlanes;copy.clipShadows=true;clipped.set(m,copy);}
-      o.material=clipped.get(m)!;
+      o.material=clipped.get(m)!;o.userData.trainBody=true;
     }});return c.root;
   });
-  return(t:number)=>{const states=routes.map((r,i)=>{
+  return(t:number)=>{clock(t);const states=routes.map((r,i)=>{
     const v=trainAt(i,t);trains[i].position.set(r.vertical?r.x:v.along,0,r.vertical?v.along:r.z);trains[i].rotation.y=r.vertical?-Math.PI/2:r.direction<0?Math.PI:0;trains[i].visible=v.visible;
     lights[i].material=v.active?P.jade:M.crimson;
     if(i<2)directions[i].material=v.direction>0?east:west;

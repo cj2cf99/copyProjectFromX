@@ -1,0 +1,53 @@
+{
+  "browser": "Chrome/158.0.8127.88",
+  "gpu": "ANGLE (AMD, AMD Radeon 780M Graphics (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "output": [
+    1920,
+    1080
+  ],
+  "htmlSha256": "fb87db064e990bbe18d68560506dcd3a9a0b05063ee083506e2381998fcbb3d5",
+  "runs": [
+    {
+      "name": "全景",
+      "frames": 71,
+      "fps": 32.94,
+      "medianMs": 29.8,
+      "p90Ms": 35,
+      "medianCalls": 950,
+      "medianTriangles": 1235055,
+      "internal": [
+        1920,
+        1080
+      ],
+      "debug": null
+    },
+    {
+      "name": "跟船",
+      "frames": 71,
+      "fps": 32.65,
+      "medianMs": 30.2,
+      "p90Ms": 36.4,
+      "medianCalls": 249,
+      "medianTriangles": 642146,
+      "internal": [
+        1920,
+        1080
+      ],
+      "debug": null
+    },
+    {
+      "name": "拆解",
+      "frames": 71,
+      "fps": 32.56,
+      "medianMs": 30.1,
+      "p90Ms": 35.8,
+      "medianCalls": 950,
+      "medianTriangles": 1235055,
+      "internal": [
+        1920,
+        1080
+      ],
+      "debug": null
+    }
+  ]
+}

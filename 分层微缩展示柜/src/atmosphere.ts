@@ -7,7 +7,7 @@ import { halfW,waterWest,waterNorth,waterSouth } from './plan';
 export type Weather='lantern'|'day'|'snow';
 const palettes={
   lantern:['#0c1124','#1b2541','#3d4559','#3b4359','#303950','#262f43','#1c2738','#101825'],
-  day:['#70959c','#abc0af','#e3c798','#c0b394','#a0a48d','#768e83','#526f66','#334d4c'],
+  day:['#859faf','#c4d2d5','#e2dbca','#c0c2b7','#a3b3ab','#8a9f94','#6d817c','#455c5c'],
   snow:['#253644','#495e6b','#78878a','#71818b','#5c717a','#495f67','#344b55','#1e323a'],
 };
 export function paintSky(canvas:HTMLCanvasElement,weather:Weather,daySnow=false){
@@ -18,7 +18,7 @@ export function paintSky(canvas:HTMLCanvasElement,weather:Weather,daySnow=false)
   const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,colors[0]);g.addColorStop(.45,colors[1]);g.addColorStop(.72,colors[2]);g.addColorStop(1,colors[7]);
   c.fillStyle=g;c.fillRect(0,0,w,h);
   const light=c.createRadialGradient(w*.68,h*.41,0,w*.68,h*.42,w*.46);
-  light.addColorStop(0,weather==='day'?'rgba(255,210,120,.23)':'rgba(103,145,136,.14)');light.addColorStop(1,'rgba(99,140,132,0)');
+  light.addColorStop(0,weather==='day'?'rgba(255,236,197,.14)':'rgba(103,145,136,.14)');light.addColorStop(1,'rgba(99,140,132,0)');
   c.fillStyle=light;c.fillRect(0,0,w,h);
   if(weather!=='day') for(let i=0;i<270;i++){
     const x=r()*w,y=r()*h*.60,rr=.27+r()*.64;

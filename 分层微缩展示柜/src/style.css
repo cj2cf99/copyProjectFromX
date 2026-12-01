@@ -29,6 +29,8 @@ header{position:absolute;top:25px;left:30px;right:30px;display:flex;justify-cont
 @media(max-width:670px){#atlas{left:10px;top:81px}#atlasToggle{padding:6px 8px;font-size:11px}#atlasBody{width:178px}#atlasList{max-height:34vh}.atlasPin{width:16px;height:16px;font-size:8px}}
 
 #riverNav{position:absolute;left:28px;top:87px;display:flex;gap:5px}#riverNav button,#collectionNav button{font-size:12px;background:#20323bf2;color:#edcf9e;border:1px solid #927853;border-radius:4px;padding:6px 9px}
+#journeyNav{position:absolute;left:clamp(10px,2vw,28px);top:86px;display:flex;gap:10px;align-items:center;background:#152b32ed;border:1px solid #90734d;border-radius:5px;padding:5px 8px;font-size:12px;color:#f4d3a0}
+#journeyNav button{border:0;border-left:1px solid #766851;background:transparent;padding:3px 0 3px 9px}
 #collectionNav{display:flex;align-items:center;gap:12px;font-size:12px;color:#d6bd94;margin-top:6px}#collectionNav button{font:16px/1 Georgia;padding:2px 9px}
 @media(max-width:670px){#riverNav{top:80px;left:10px}#riverNav button{font-size:10px;padding:5px 6px}}
 
@@ -39,3 +41,10 @@ header{position:absolute;top:25px;left:30px;right:30px;display:flex;justify-cont
 #photoCredits{color:#cdbd9f;font-size:10px;line-height:1.5;margin-top:4px}
 #photoCredits summary{cursor:pointer;width:fit-content}
 #photoCredits a{color:#f2d39c}
+#quality{position:absolute;right:clamp(10px,2vw,30px);top:68px;text-align:right;color:#ead8b8;font-size:11px}
+#quality summary{display:inline-block;list-style:none;cursor:pointer;padding:4px 10px;border:1px solid #a98d636b;border-radius:14px;background:#1c2934da}
+#quality summary:focus-visible{outline:2px solid #ffcf82}#quality summary::-webkit-details-marker{display:none}
+#quality pre{font:11px/1.7 Consolas,"Microsoft YaHei",sans-serif;border:1px solid #a98d636b;border-radius:5px;background:#162630f5;padding:8px 10px;text-align:left;margin:4px 0}
+@media(max-width:670px){#quality{top:83px}}
+#detailShot{margin-top:6px;padding:4px 9px;border:1px solid #947d55;border-radius:4px;background:#273e40;color:#f4d49a;font:inherit;font-size:12px;line-height:1.4}
+#detailShot[aria-pressed=true]{background:#493f32;color:#fff0c9}

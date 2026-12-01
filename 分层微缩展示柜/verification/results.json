@@ -5,12 +5,12 @@
   "localEntryRequests": 4,
   "externalRequests": 0,
   "pageWarningsAndErrors": [],
-  "htmlSha256": "aeff86eb86db072529081181f7a56911440e7b612b0d275d481c20c1a3c465a5",
+  "htmlSha256": "3858b66dad868f60ef31afce6e7eb39277069bc72d896f5e2b65dd37713f979e",
   "checks": {
     "paving": {
       "triangles": [
-        168,
-        80,
+        338,
+        114,
         0
       ],
       "covers": [
@@ -74,49 +74,49 @@
           "distance": 78,
           "yaw": 0.43,
           "changed": 0,
-          "covered": 54768
+          "covered": 54677
         },
         {
           "distance": 78,
           "yaw": 0.432,
           "changed": 0,
-          "covered": 54743
+          "covered": 54653
         },
         {
           "distance": 112,
           "yaw": 0.43,
           "changed": 0,
-          "covered": 27391
+          "covered": 27349
         },
         {
           "distance": 112,
           "yaw": 0.432,
           "changed": 0,
-          "covered": 27388
+          "covered": 27349
         },
         {
           "distance": 190,
           "yaw": 0.43,
           "changed": 0,
-          "covered": 9419
+          "covered": 9407
         },
         {
           "distance": 190,
           "yaw": 0.432,
           "changed": 0,
-          "covered": 9416
+          "covered": 9404
         },
         {
           "distance": 328,
           "yaw": 0.43,
           "changed": 0,
-          "covered": 3147
+          "covered": 3143
         },
         {
           "distance": 328,
           "yaw": 0.432,
           "changed": 0,
-          "covered": 3147
+          "covered": 3143
         }
       ]
     },
@@ -255,22 +255,22 @@
     "principalFaces": [
       {
         "role": "emperor",
-        "headPixels": 2922,
-        "visibleFraction": 0.996
+        "headPixels": 2614,
+        "visibleFraction": 1
       },
       {
         "role": "consort",
-        "headPixels": 2178,
-        "visibleFraction": 0.975
+        "headPixels": 2101,
+        "visibleFraction": 0.922
       },
       {
         "role": "opera",
-        "headPixels": 3018,
+        "headPixels": 2903,
         "visibleFraction": 1
       },
       {
         "role": "dan",
-        "headPixels": 2692,
+        "headPixels": 2615,
         "visibleFraction": 0.995
       }
     ],
@@ -336,8 +336,8 @@
         {
           "name": "游逛纸人",
           "p": [
-            -21.245097031160277,
-            0.4001126792894143,
+            -21.860278943958377,
+            0.3745227105856763,
             12.69
           ],
           "route": [
@@ -492,48 +492,125 @@
         "allMaterialsClipped": true
       }
     ],
-    "lift": [
-      [
-        1.2,
-        2,
-        false
+    "lift": {
+      "periodSeconds": 108,
+      "samples": 4321,
+      "doorwayCrossings": 8,
+      "costumeChanges": 2,
+      "maxStep": 0.0667
+    },
+    "sightlines": {
+      "passage": [
+        {
+          "name": "入券",
+          "time": 5.38,
+          "cameraZ": 10.904767203114389,
+          "upperArchPixels": 2956
+        },
+        {
+          "name": "拱下",
+          "time": 7.29,
+          "cameraZ": 8.555467203114361,
+          "upperArchPixels": 1313
+        },
+        {
+          "name": "出券",
+          "time": 9.13,
+          "cameraZ": 6.292267203114378,
+          "upperArchPixels": 0
+        }
       ],
-      [
-        5.8,
-        1,
-        false
+      "crossings": [
+        {
+          "name": "东行",
+          "time": 4,
+          "along": 1.4299999999999962
+        },
+        {
+          "name": "纵贯",
+          "time": 11,
+          "along": -2.8234722222222244
+        },
+        {
+          "name": "纵贯",
+          "time": 19,
+          "along": 11.283472222222219
+        },
+        {
+          "name": "西行",
+          "time": 26,
+          "along": 1.4300000000000037
+        }
       ],
-      [
-        6.5,
-        1,
-        true
-      ],
-      [
-        11.3,
-        0,
-        true
-      ],
-      [
-        15.8,
-        1,
-        true
-      ],
-      [
-        17.1,
-        1,
-        false
-      ],
-      [
-        21.4,
-        2,
-        false
-      ]
+      "fullCruise": {
+        "seconds": 133.16835619956245,
+        "renderedPositions": 534,
+        "maxTargetError": 0.0006101950125123894
+      }
+    },
+    "marketFaces": [
+      {
+        "time": 52,
+        "role": "换装游客",
+        "headPixels": 3332,
+        "visibleFraction": 0.995
+      },
+      {
+        "time": 54,
+        "role": "换装游客",
+        "headPixels": 3332,
+        "visibleFraction": 0.984
+      }
+    ],
+    "guidedTour": [
+      {
+        "t": 1,
+        "floor": 2,
+        "ancient": false
+      },
+      {
+        "t": 9,
+        "floor": 2,
+        "ancient": false
+      },
+      {
+        "t": 23.7,
+        "floor": 1,
+        "ancient": false
+      },
+      {
+        "t": 27.5,
+        "floor": 1,
+        "ancient": true
+      },
+      {
+        "t": 42,
+        "floor": 1,
+        "ancient": true
+      },
+      {
+        "t": 52,
+        "floor": 0,
+        "ancient": true
+      },
+      {
+        "t": 54,
+        "floor": 0,
+        "ancient": true
+      }
     ],
     "castMenu": true,
     "frameIntervals": {
-      "sample": 24,
-      "medianMs": 6.2,
-      "p90Ms": 12.1
+      "frames": 71,
+      "fps": 59.47,
+      "medianMs": 16.3,
+      "p90Ms": 19.5,
+      "medianCalls": 1045,
+      "medianTriangles": 870423,
+      "internal": [
+        1440,
+        810
+      ]
     },
     "orbitZoom": true,
     "controls": true,
@@ -560,12 +637,48 @@
       "standaloneShore": 9,
       "keyboard": true
     },
+    "crossLevelMobile": [
+      {
+        "from": 47,
+        "to": 48,
+        "into": [
+          false,
+          true,
+          true
+        ],
+        "back": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "from": 74,
+        "to": 75,
+        "into": [
+          false,
+          false,
+          true
+        ],
+        "back": [
+          false,
+          true,
+          true
+        ]
+      }
+    ],
+    "qualityPanel": true,
+    "touchZoom": {
+      "before": 271.17,
+      "after": 119.53
+    },
     "offlineEntries": [
       "index.html",
       "穿越时空的钟楼.html",
       "单独携带.html"
     ],
-    "normalFileEntry": true
+    "normalFileEntry": true,
+    "offlineRotations": 3
   },
   "scenes": [
     {
@@ -585,7 +698,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": -0.6247569444444523,
@@ -621,11 +734,18 @@
       "lift": {
         "from": 2,
         "to": 1,
-        "mix": 0.19504405960589258,
-        "open": 0,
+        "mix": 0,
+        "open": 0.08243435782618126,
         "ancient": false,
+        "floor": 2,
+        "x": 18.546119149402717,
+        "z": 7.342782904174227,
+        "walking": true,
+        "returning": false,
+        "action": "站台步行",
         "label": "地铁层",
-        "y": -11.110479033423761
+        "y": -12.237,
+        "feet": -12.042
       },
       "boatXZ": [
         [
@@ -660,14 +780,14 @@
           -4.276
         ],
         [
-          -21.231,
-          4.047,
-          -1.501
+          -18.489,
+          3.916,
+          1.687
         ],
         [
-          13.033,
-          7.824,
-          -4.963
+          -13.722,
+          8.334,
+          -6.093
         ]
       ],
       "skyLanterns": 34,
@@ -684,10 +804,33 @@
         2.1
       ],
       "distance": 94.6,
-      "drawCalls": 1953,
-      "triangles": 3410335,
-      "frameMs": 547.94,
-      "sha256": "1d0b0273c5af97bf8ba913ba8b94f63b6a22378a128c61cb2fce2eb8d3c1e9b2"
+      "drawCalls": 2292,
+      "triangles": 2289955,
+      "frameMs": 37.33,
+      "performance": {
+        "frameMs": 37.33,
+        "fps": 26.8,
+        "gpuMs": 25.6,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 1040,
+            "triangles": 868687
+          },
+          "mirror": {
+            "calls": 543,
+            "triangles": 591235
+          },
+          "shadow": {
+            "calls": 709,
+            "triangles": 830033
+          }
+        }
+      },
+      "sha256": "34703f6f0a00dbfecbe9aeb80e87b5cfd256dde18242e239255fc77e97223bc4"
     },
     {
       "name": "02-秦韵游廊",
@@ -706,7 +849,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": -0.6247569444444523,
@@ -742,11 +885,18 @@
       "lift": {
         "from": 2,
         "to": 1,
-        "mix": 0.19504405960589258,
-        "open": 0,
+        "mix": 0,
+        "open": 0.08243435782618126,
         "ancient": false,
+        "floor": 2,
+        "x": 18.546119149402717,
+        "z": 7.342782904174227,
+        "walking": true,
+        "returning": false,
+        "action": "站台步行",
         "label": "地铁层",
-        "y": -11.110479033423761
+        "y": -12.237,
+        "feet": -12.042
       },
       "boatXZ": [
         [
@@ -781,14 +931,14 @@
           -4.276
         ],
         [
-          -21.231,
-          4.047,
-          -1.501
+          -18.489,
+          3.916,
+          1.687
         ],
         [
-          13.033,
-          7.824,
-          -4.963
+          -13.722,
+          8.334,
+          -6.093
         ]
       ],
       "skyLanterns": 34,
@@ -805,10 +955,33 @@
         1.55
       ],
       "distance": 82.00000000000001,
-      "drawCalls": 653,
-      "triangles": 526922,
-      "frameMs": 547.94,
-      "sha256": "91fa630f1172d3d7db8245aa2ed4a2a6e71e48cfb0e186b1fa47c4bebafb10c2"
+      "drawCalls": 775,
+      "triangles": 523062,
+      "frameMs": 37.33,
+      "performance": {
+        "frameMs": 37.33,
+        "fps": 26.8,
+        "gpuMs": 25.6,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 500,
+            "triangles": 278658
+          },
+          "mirror": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "shadow": {
+            "calls": 275,
+            "triangles": 244404
+          }
+        }
+      },
+      "sha256": "37cb9d663fa4a8a65f4b92d94764d99d2b19bea2b7f79bc72b3ab30f59c82772"
     },
     {
       "name": "03-秦腔戏台",
@@ -827,7 +1000,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": 12.549861111111108,
@@ -861,13 +1034,20 @@
         }
       ],
       "lift": {
-        "from": 1,
-        "to": 0,
-        "mix": 0.3690209647872991,
+        "from": 2,
+        "to": 1,
+        "mix": 0.3005259203606287,
         "open": 0,
-        "ancient": true,
-        "label": "旅游层",
-        "y": -3.853618970079381
+        "ancient": false,
+        "floor": 2,
+        "x": 17.4,
+        "z": 6.02,
+        "walking": false,
+        "returning": false,
+        "action": "乘梯",
+        "label": "地铁层",
+        "y": -10.473814425244191,
+        "feet": -10.27881442524419
       },
       "boatXZ": [
         [
@@ -902,34 +1082,57 @@
           -4.276
         ],
         [
-          -21.231,
-          4.047,
-          -1.501
+          -18.489,
+          3.916,
+          1.687
         ],
         [
-          13.033,
-          7.824,
-          -4.963
+          -13.722,
+          8.334,
+          -6.093
         ]
       ],
       "skyLanterns": 34,
       "snowAboveGround": false,
       "labels": [],
       "camera": [
-        0.737,
-        -1.979,
-        24.078
+        -0.389,
+        -2.457,
+        22.997
       ],
       "target": [
         0.3,
         -4.82,
         13.15
       ],
-      "distance": 11.3,
-      "drawCalls": 450,
-      "triangles": 474524,
-      "frameMs": 547.94,
-      "sha256": "f2eecd88cef32e320f1cfcc0be5ad851c786d6ff1165c2e5384e6b6e72c5950b"
+      "distance": 10.150000000000004,
+      "drawCalls": 551,
+      "triangles": 376548,
+      "frameMs": 37.33,
+      "performance": {
+        "frameMs": 37.33,
+        "fps": 26.8,
+        "gpuMs": 1941,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 276,
+            "triangles": 131448
+          },
+          "mirror": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "shadow": {
+            "calls": 275,
+            "triangles": 245100
+          }
+        }
+      },
+      "sha256": "f91805c7e377ba695d67328aa1db24150bf55ec263c68a9f8304ee3801b39135"
     },
     {
       "name": "04-曲江水街",
@@ -948,7 +1151,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": 4.451701388888882,
@@ -982,13 +1185,20 @@
         }
       ],
       "lift": {
-        "from": 1,
-        "to": 0,
+        "from": 2,
+        "to": 1,
         "mix": 0,
-        "open": 0.31914893617021356,
+        "open": 1,
         "ancient": false,
-        "label": "旅游层",
-        "y": -6.16
+        "floor": 2,
+        "x": 17.696795846247998,
+        "z": 6.02,
+        "walking": true,
+        "returning": false,
+        "action": "站口进出",
+        "label": "地铁层",
+        "y": -12.237,
+        "feet": -12.042
       },
       "boatXZ": [
         [
@@ -1023,14 +1233,14 @@
           -4.748
         ],
         [
-          -20.029,
-          3.801,
-          -1.557
+          -21.477,
+          3.229,
+          0.708
         ],
         [
-          13.793,
-          7.558,
-          -5.193
+          -13.225,
+          8.068,
+          -6.323
         ]
       ],
       "skyLanterns": 34,
@@ -1047,10 +1257,33 @@
         8
       ],
       "distance": 24.9,
-      "drawCalls": 1632,
-      "triangles": 3206405,
-      "frameMs": 547.94,
-      "sha256": "0ac6ca412636a5c5ba27cfdff637614aec1b52cedd1fb87b7010e6a510c724d6"
+      "drawCalls": 2021,
+      "triangles": 2745381,
+      "frameMs": 37.33,
+      "performance": {
+        "frameMs": 37.33,
+        "fps": 26.8,
+        "gpuMs": 37.74,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 783,
+            "triangles": 888927
+          },
+          "mirror": {
+            "calls": 485,
+            "triangles": 768961
+          },
+          "shadow": {
+            "calls": 753,
+            "triangles": 1087493
+          }
+        }
+      },
+      "sha256": "c903e48cc07cbbde53af3984c7af3526981c1d827820bde7137e880fb9fc598f"
     },
     {
       "name": "05-钟楼站",
@@ -1069,7 +1302,7 @@
         false,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": 24.032326388888887,
@@ -1103,13 +1336,20 @@
         }
       ],
       "lift": {
-        "from": 0,
-        "to": 1,
-        "mix": 0.1950440596058928,
-        "open": 0,
-        "ancient": true,
-        "label": "地面",
-        "y": -1.12902537253683
+        "from": 1,
+        "to": 0,
+        "mix": 0,
+        "open": 1,
+        "ancient": false,
+        "floor": 1,
+        "x": 18.602661155820265,
+        "z": 5.837710826311878,
+        "walking": true,
+        "returning": false,
+        "action": "去衣局",
+        "label": "旅游层",
+        "y": -6.37,
+        "feet": -6.175
       },
       "boatXZ": [
         [
@@ -1144,14 +1384,14 @@
           -4.748
         ],
         [
-          -20.029,
-          3.801,
-          -1.557
+          -21.477,
+          3.229,
+          0.708
         ],
         [
-          13.793,
-          7.558,
-          -5.193
+          -13.225,
+          8.068,
+          -6.323
         ]
       ],
       "skyLanterns": 34,
@@ -1168,10 +1408,33 @@
         1.45
       ],
       "distance": 81.20000000000002,
-      "drawCalls": 241,
-      "triangles": 73364,
-      "frameMs": 547.94,
-      "sha256": "074c0714029a5b2eb9620dc94065462cbdc02c668f77e11aa494ce786f25eb6d"
+      "drawCalls": 314,
+      "triangles": 65486,
+      "frameMs": 37.33,
+      "performance": {
+        "frameMs": 37.33,
+        "fps": 26.8,
+        "gpuMs": 47.65,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 204,
+            "triangles": 38246
+          },
+          "mirror": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "shadow": {
+            "calls": 110,
+            "triangles": 27240
+          }
+        }
+      },
+      "sha256": "d178bdc0d445ebe56452cd2f420b29c765e3cbf23bca620873feb33e0c975e2a"
     },
     {
       "name": "06-三层拆解",
@@ -1190,7 +1453,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": -0.6247569444444523,
@@ -1226,11 +1489,18 @@
       "lift": {
         "from": 2,
         "to": 1,
-        "mix": 0.19504405960589258,
-        "open": 0,
+        "mix": 0,
+        "open": 0.08243435782618126,
         "ancient": false,
+        "floor": 2,
+        "x": 18.546119149402717,
+        "z": 7.342782904174227,
+        "walking": true,
+        "returning": false,
+        "action": "站台步行",
         "label": "地铁层",
-        "y": -19.72350759564071
+        "y": -22.937,
+        "feet": -22.742
       },
       "boatXZ": [
         [
@@ -1265,14 +1535,14 @@
           -4.276
         ],
         [
-          -21.231,
-          4.047,
-          -1.501
+          -18.489,
+          3.916,
+          1.687
         ],
         [
-          13.033,
-          7.824,
-          -4.963
+          -13.722,
+          8.334,
+          -6.093
         ]
       ],
       "skyLanterns": 34,
@@ -1381,10 +1651,33 @@
         1.1
       ],
       "distance": 104.99999999999999,
-      "drawCalls": 1952,
-      "triangles": 3410227,
-      "frameMs": 547.94,
-      "sha256": "dd2d174567fe786955719fd5963f5af6485d929f7b0a2a9eb70a0574960fa983"
+      "drawCalls": 2291,
+      "triangles": 2289847,
+      "frameMs": 37.33,
+      "performance": {
+        "frameMs": 37.33,
+        "fps": 26.8,
+        "gpuMs": 1607.65,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 1039,
+            "triangles": 868579
+          },
+          "mirror": {
+            "calls": 543,
+            "triangles": 591235
+          },
+          "shadow": {
+            "calls": 709,
+            "triangles": 830033
+          }
+        }
+      },
+      "sha256": "ba3b6cbb2ee5f1d8e5462dae6173ac077a18e1b767aa78173786e1ce42669ca6"
     },
     {
       "name": "07-晴昼",
@@ -1403,7 +1696,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": -0.6247569444444523,
@@ -1439,11 +1732,18 @@
       "lift": {
         "from": 2,
         "to": 1,
-        "mix": 0.19504405960589258,
-        "open": 0,
+        "mix": 0,
+        "open": 0.08243435782618126,
         "ancient": false,
+        "floor": 2,
+        "x": 18.546119149402717,
+        "z": 7.342782904174227,
+        "walking": true,
+        "returning": false,
+        "action": "站台步行",
         "label": "地铁层",
-        "y": -11.110479033423761
+        "y": -12.237,
+        "feet": -12.042
       },
       "boatXZ": [
         [
@@ -1478,14 +1778,14 @@
           -4.276
         ],
         [
-          -21.231,
-          4.047,
-          -1.501
+          -18.489,
+          3.916,
+          1.687
         ],
         [
-          13.033,
-          7.824,
-          -4.963
+          -13.722,
+          8.334,
+          -6.093
         ]
       ],
       "skyLanterns": 34,
@@ -1502,10 +1802,33 @@
         2.1
       ],
       "distance": 94.6,
-      "drawCalls": 1953,
-      "triangles": 3410335,
-      "frameMs": 547.94,
-      "sha256": "a066755d19937bd63dfa1a73563d124b2660680b59bbc58516a5c7c954a6e3e3"
+      "drawCalls": 2292,
+      "triangles": 2289955,
+      "frameMs": 37.33,
+      "performance": {
+        "frameMs": 37.33,
+        "fps": 26.8,
+        "gpuMs": 55.12,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 1040,
+            "triangles": 868687
+          },
+          "mirror": {
+            "calls": 543,
+            "triangles": 591235
+          },
+          "shadow": {
+            "calls": 709,
+            "triangles": 830033
+          }
+        }
+      },
+      "sha256": "1ec2c72fbfeba3c127a5b3cbbfe703dfd260a49bed143a2b5c5cd67e5a122a06"
     },
     {
       "name": "08-夜雪",
@@ -1524,7 +1847,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": -0.6247569444444523,
@@ -1560,11 +1883,18 @@
       "lift": {
         "from": 2,
         "to": 1,
-        "mix": 0.19504405960589258,
-        "open": 0,
+        "mix": 0,
+        "open": 0.08243435782618126,
         "ancient": false,
+        "floor": 2,
+        "x": 18.546119149402717,
+        "z": 7.342782904174227,
+        "walking": true,
+        "returning": false,
+        "action": "站台步行",
         "label": "地铁层",
-        "y": -11.110479033423761
+        "y": -12.237,
+        "feet": -12.042
       },
       "boatXZ": [
         [
@@ -1599,14 +1929,14 @@
           -4.276
         ],
         [
-          -21.231,
-          4.047,
-          -1.501
+          -18.489,
+          3.916,
+          1.687
         ],
         [
-          13.033,
-          7.824,
-          -4.963
+          -13.722,
+          8.334,
+          -6.093
         ]
       ],
       "skyLanterns": 34,
@@ -1623,10 +1953,33 @@
         2.1
       ],
       "distance": 94.6,
-      "drawCalls": 1955,
-      "triangles": 3410335,
-      "frameMs": 547.94,
-      "sha256": "3feca2611a128b4f28781655026f61fe22883d559fe03bc134f9cb81570e68f9"
+      "drawCalls": 2294,
+      "triangles": 2289955,
+      "frameMs": 37.33,
+      "performance": {
+        "frameMs": 37.33,
+        "fps": 26.8,
+        "gpuMs": 43.44,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 1041,
+            "triangles": 868687
+          },
+          "mirror": {
+            "calls": 544,
+            "triangles": 591235
+          },
+          "shadow": {
+            "calls": 709,
+            "triangles": 830033
+          }
+        }
+      },
+      "sha256": "ead1bbbf081d5e3df5c75e2fbdc5eb2c2c9c533608671447f30d9b947db91d7c"
     },
     {
       "name": "09-百灯升空",
@@ -1645,7 +1998,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": -25.886180555555548,
@@ -1682,10 +2035,17 @@
         "from": 1,
         "to": 0,
         "mix": 0,
-        "open": 0.4255319148936193,
-        "ancient": false,
+        "open": 0,
+        "ancient": true,
+        "floor": 1,
+        "x": 8.78,
+        "z": 12.09,
+        "walking": false,
+        "returning": false,
+        "action": "帘后换装",
         "label": "旅游层",
-        "y": -6.16
+        "y": -6.37,
+        "feet": -6.175
       },
       "boatXZ": [
         [
@@ -1720,14 +2080,14 @@
           -6.358
         ],
         [
-          -22.374,
-          4.105,
-          -1.078
+          -19.72,
+          2.172,
+          -0.016
         ],
         [
-          8.77,
-          7.427,
-          -5.07
+          -16.513,
+          7.937,
+          -6.2
         ]
       ],
       "skyLanterns": 86,
@@ -1744,10 +2104,33 @@
         2.1
       ],
       "distance": 94.6,
-      "drawCalls": 1943,
-      "triangles": 3418791,
-      "frameMs": 547.94,
-      "sha256": "107f2a312b6f4226fb4bd6486ee595d7c1268ee9263d4f44d98112b39c45915c"
+      "drawCalls": 2292,
+      "triangles": 2301139,
+      "frameMs": 37.33,
+      "performance": {
+        "frameMs": 37.33,
+        "fps": 26.8,
+        "gpuMs": 55.93,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 1032,
+            "triangles": 872671
+          },
+          "mirror": {
+            "calls": 547,
+            "triangles": 597955
+          },
+          "shadow": {
+            "calls": 713,
+            "triangles": 830513
+          }
+        }
+      },
+      "sha256": "878b2a4529d16b0d3a0cf0363dab91451f79a18634885c09b333716e500e84ca"
     },
     {
       "name": "10-华清汤池",
@@ -1766,7 +2149,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": -0.6247569444444523,
@@ -1802,11 +2185,18 @@
       "lift": {
         "from": 2,
         "to": 1,
-        "mix": 0.19504405960589258,
-        "open": 0,
+        "mix": 0,
+        "open": 0.08243435782618126,
         "ancient": false,
+        "floor": 2,
+        "x": 18.546119149402717,
+        "z": 7.342782904174227,
+        "walking": true,
+        "returning": false,
+        "action": "站台步行",
         "label": "地铁层",
-        "y": -11.110479033423761
+        "y": -12.237,
+        "feet": -12.042
       },
       "boatXZ": [
         [
@@ -1841,34 +2231,57 @@
           -6.358
         ],
         [
-          -22.374,
-          4.105,
-          -1.078
+          -19.72,
+          2.172,
+          -0.016
         ],
         [
-          8.77,
-          7.427,
-          -5.07
+          -16.513,
+          7.937,
+          -6.2
         ]
       ],
       "skyLanterns": 86,
       "snowAboveGround": false,
       "labels": [],
       "camera": [
-        -7.642,
-        1.826,
-        19.606
+        -8.72,
+        1.059,
+        18.355
       ],
       "target": [
         -9.64,
-        -6,
+        -6.37,
         11.28
       ],
-      "distance": 11.599999999999996,
-      "drawCalls": 409,
-      "triangles": 475856,
-      "frameMs": 547.94,
-      "sha256": "e209f810fae8cbc59c78a7f8671d28d43f3afdcdbfd4f5ea95e2cb8b3c75733e"
+      "distance": 10.299999999999995,
+      "drawCalls": 465,
+      "triangles": 461666,
+      "frameMs": 37.33,
+      "performance": {
+        "frameMs": 37.33,
+        "fps": 26.8,
+        "gpuMs": 39.45,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 190,
+            "triangles": 216566
+          },
+          "mirror": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "shadow": {
+            "calls": 275,
+            "triangles": 245100
+          }
+        }
+      },
+      "sha256": "ac9ce7176a893aa676b5149fe260fed22c3731bac1f47aef0808de81e42fa767"
     },
     {
       "name": "11-钟楼近景",
@@ -1887,7 +2300,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": -0.6247569444444523,
@@ -1923,11 +2336,18 @@
       "lift": {
         "from": 2,
         "to": 1,
-        "mix": 0.19504405960589258,
-        "open": 0,
+        "mix": 0,
+        "open": 0.08243435782618126,
         "ancient": false,
+        "floor": 2,
+        "x": 18.546119149402717,
+        "z": 7.342782904174227,
+        "walking": true,
+        "returning": false,
+        "action": "站台步行",
         "label": "地铁层",
-        "y": -11.110479033423761
+        "y": -12.237,
+        "feet": -12.042
       },
       "boatXZ": [
         [
@@ -1962,34 +2382,57 @@
           -4.276
         ],
         [
-          -21.231,
-          4.047,
-          -1.501
+          -18.489,
+          3.916,
+          1.687
         ],
         [
-          13.033,
-          7.824,
-          -4.963
+          -13.722,
+          8.334,
+          -6.093
         ]
       ],
       "skyLanterns": 34,
       "snowAboveGround": false,
       "labels": [],
       "camera": [
-        3.622,
-        10.641,
-        19.065
+        7.252,
+        9.145,
+        21.328
       ],
       "target": [
         0,
-        4.35,
+        3.6,
         0
       ],
-      "distance": 20.400000000000002,
-      "drawCalls": 1208,
-      "triangles": 3048961,
-      "frameMs": 547.94,
-      "sha256": "cc20e5cb19282310bff1fc19d653af21b92b9821199680e21d7c4f88fc88083f"
+      "distance": 23.2,
+      "drawCalls": 1602,
+      "triangles": 2571207,
+      "frameMs": 37.33,
+      "performance": {
+        "frameMs": 37.33,
+        "fps": 26.8,
+        "gpuMs": 20.76,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 517,
+            "triangles": 749355
+          },
+          "mirror": {
+            "calls": 323,
+            "triangles": 660057
+          },
+          "shadow": {
+            "calls": 762,
+            "triangles": 1161795
+          }
+        }
+      },
+      "sha256": "9ee8c0b5c38b427124d61867e924644d0281f3614b1b061b6dd278a601ee40fd"
     },
     {
       "name": "14-城门观礼台",
@@ -2008,7 +2451,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": -6.958243055555556,
@@ -2045,10 +2488,17 @@
         "from": 2,
         "to": 1,
         "mix": 0,
-        "open": 1,
+        "open": 0,
         "ancient": false,
+        "floor": 2,
+        "x": 15.0263183623607,
+        "z": 9.015246543984254,
+        "walking": true,
+        "returning": false,
+        "action": "站台步行",
         "label": "地铁层",
-        "y": -12.31
+        "y": -12.237,
+        "feet": -12.042
       },
       "boatXZ": [
         [
@@ -2083,34 +2533,57 @@
           -3.909
         ],
         [
-          -22.385,
-          4.103,
-          -1.07
+          -17.898,
+          2.385,
+          0.053
         ],
         [
-          11.805,
-          7.698,
-          -4.824
+          -14.527,
+          8.208,
+          -5.954
         ]
       ],
       "skyLanterns": 34,
       "snowAboveGround": false,
       "labels": [],
       "camera": [
-        26.249,
-        4.842,
-        11.193
+        26.437,
+        5.503,
+        10.833
       ],
       "target": [
         19.24,
-        3.09,
+        3.2,
         8.53
       ],
-      "distance": 7.6999999999999975,
-      "drawCalls": 1599,
-      "triangles": 3320885,
-      "frameMs": 547.94,
-      "sha256": "405bc2eff4b0408b364cf84e0de731cf2f40ac4d9a9c16890261531156ee3401"
+      "distance": 7.900000000000001,
+      "drawCalls": 2036,
+      "triangles": 3069705,
+      "frameMs": 37.33,
+      "performance": {
+        "frameMs": 37.33,
+        "fps": 26.8,
+        "gpuMs": 31.73,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 812,
+            "triangles": 1106913
+          },
+          "mirror": {
+            "calls": 457,
+            "triangles": 799885
+          },
+          "shadow": {
+            "calls": 767,
+            "triangles": 1162907
+          }
+        }
+      },
+      "sha256": "b43cd0f3be53bfc1caf908cf849313303ad921498be6222d845cebdfaaf6546e"
     },
     {
       "name": "32-长安织锦机",
@@ -2129,7 +2602,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": -7.997708333333334,
@@ -2166,10 +2639,17 @@
         "from": 2,
         "to": 1,
         "mix": 0,
-        "open": 0.21276595744680854,
+        "open": 0,
         "ancient": false,
+        "floor": 2,
+        "x": 14.355909124973707,
+        "z": 9.124574819619673,
+        "walking": true,
+        "returning": false,
+        "action": "站台步行",
         "label": "地铁层",
-        "y": -12.31
+        "y": -12.237,
+        "feet": -12.042
       },
       "boatXZ": [
         [
@@ -2204,34 +2684,57 @@
           -3.876
         ],
         [
-          -22.505,
-          4.074,
-          -0.97
+          -18.824,
+          1.984,
+          -0.046
         ],
         [
-          11.59,
-          7.635,
-          -4.82
+          -14.667,
+          8.145,
+          -5.95
         ]
       ],
       "skyLanterns": 34,
       "snowAboveGround": false,
       "labels": [],
       "camera": [
-        -3.331,
-        3.609,
-        15.547
+        -3.502,
+        3.513,
+        15.506
       ],
       "target": [
         -7.9,
         1.05,
         14.45
       ],
-      "distance": 5.3500000000000005,
-      "drawCalls": 1000,
-      "triangles": 2964853,
-      "frameMs": 30.37,
-      "sha256": "b94d8a5fd37697ee586d71397f548a3149f0c8ee3b9c5439bf5740984f337b4d"
+      "distance": 5.15,
+      "drawCalls": 1202,
+      "triangles": 2303743,
+      "frameMs": 16.82,
+      "performance": {
+        "frameMs": 16.82,
+        "fps": 59.5,
+        "gpuMs": 6.94,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 285,
+            "triangles": 629375
+          },
+          "mirror": {
+            "calls": 150,
+            "triangles": 502455
+          },
+          "shadow": {
+            "calls": 767,
+            "triangles": 1171913
+          }
+        }
+      },
+      "sha256": "49b66216ea1ac674914894db004fc4096a8f5ecbc6e8dcbd62a202e136b8b9d1"
     },
     {
       "name": "33-长安织锦机",
@@ -2250,7 +2753,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": -4.613402777777782,
@@ -2287,10 +2790,17 @@
         "from": 2,
         "to": 1,
         "mix": 0,
-        "open": 1,
+        "open": 0,
         "ancient": false,
+        "floor": 2,
+        "x": 16.53863687460575,
+        "z": 8.768622294295062,
+        "walking": true,
+        "returning": false,
+        "action": "站台步行",
         "label": "地铁层",
-        "y": -12.31
+        "y": -12.237,
+        "feet": -12.042
       },
       "boatXZ": [
         [
@@ -2325,34 +2835,57 @@
           -4.012
         ],
         [
-          -22.034,
-          4.13,
-          -1.268
+          -16.642,
+          3.193,
+          0.668
         ],
         [
-          12.282,
-          7.81,
-          -4.853
+          -14.215,
+          8.32,
+          -5.983
         ]
       ],
       "skyLanterns": 34,
       "snowAboveGround": false,
       "labels": [],
       "camera": [
-        -3.331,
-        3.609,
-        15.547
+        -3.502,
+        3.513,
+        15.506
       ],
       "target": [
         -7.9,
         1.05,
         14.45
       ],
-      "distance": 5.3500000000000005,
-      "drawCalls": 1018,
-      "triangles": 2970457,
-      "frameMs": 30.37,
-      "sha256": "bc2841b304f85deb17566edb6c9bdfe5a704fc4075676eae91ce738800805dd0"
+      "distance": 5.15,
+      "drawCalls": 1212,
+      "triangles": 2306773,
+      "frameMs": 16.82,
+      "performance": {
+        "frameMs": 16.82,
+        "fps": 59.5,
+        "gpuMs": 6.94,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 296,
+            "triangles": 632501
+          },
+          "mirror": {
+            "calls": 150,
+            "triangles": 502455
+          },
+          "shadow": {
+            "calls": 766,
+            "triangles": 1171817
+          }
+        }
+      },
+      "sha256": "cebe245d2b0ecf2ec279bca9e3d2d308df1103447891e47c3aa0a0ac3c065bdb"
     },
     {
       "name": "34-投壶庭",
@@ -2371,7 +2904,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": -3.3080277777777836,
@@ -2408,10 +2941,17 @@
         "from": 2,
         "to": 1,
         "mix": 0,
-        "open": 0.3653846153846153,
+        "open": 0,
         "ancient": false,
+        "floor": 2,
+        "x": 17.38054614946383,
+        "z": 8.631326320241282,
+        "walking": true,
+        "returning": false,
+        "action": "站台步行",
         "label": "地铁层",
-        "y": -12.31
+        "y": -12.237,
+        "feet": -12.042
       },
       "boatXZ": [
         [
@@ -2446,34 +2986,57 @@
           -4.086
         ],
         [
-          -21.796,
-          4.12,
-          -1.361
+          -16.72,
+          3.54,
+          1.102
         ],
         [
-          12.538,
-          7.843,
-          -4.881
+          -14.047,
+          8.353,
+          -6.011
         ]
       ],
       "skyLanterns": 34,
       "snowAboveGround": false,
       "labels": [],
       "camera": [
-        11.587,
-        3.978,
-        -7.281
+        11.547,
+        3.866,
+        -7.061
       ],
       "target": [
         10.55,
         1.04,
         -1.52
       ],
-      "distance": 6.549999999999999,
-      "drawCalls": 1049,
-      "triangles": 2865631,
-      "frameMs": 30.37,
-      "sha256": "f6fec43bc484f5e587f39f764b758e88af2d120bd809a8f74bfed378c6061a1e"
+      "distance": 6.300000000000001,
+      "drawCalls": 1285,
+      "triangles": 2220181,
+      "frameMs": 16.82,
+      "performance": {
+        "frameMs": 16.82,
+        "fps": 59.5,
+        "gpuMs": 36.27,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 334,
+            "triangles": 533964
+          },
+          "mirror": {
+            "calls": 189,
+            "triangles": 533692
+          },
+          "shadow": {
+            "calls": 762,
+            "triangles": 1152525
+          }
+        }
+      },
+      "sha256": "4596327b944c2ef64bd56530215ecee92b411b781307973117a97050e6e5932f"
     },
     {
       "name": "35-投壶庭",
@@ -2492,7 +3055,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": 5.225256944444442,
@@ -2526,13 +3089,20 @@
         }
       ],
       "lift": {
-        "from": 1,
-        "to": 0,
+        "from": 2,
+        "to": 1,
         "mix": 0,
         "open": 1,
         "ancient": false,
-        "label": "旅游层",
-        "y": -6.16
+        "floor": 2,
+        "x": 17.474145136517087,
+        "z": 6.02,
+        "walking": true,
+        "returning": false,
+        "action": "站口进出",
+        "label": "地铁层",
+        "y": -12.237,
+        "feet": -12.042
       },
       "boatXZ": [
         [
@@ -2567,34 +3137,57 @@
           -4.831
         ],
         [
-          -19.846,
-          3.765,
-          -1.54
+          -21.273,
+          2.988,
+          0.46
         ],
         [
-          13.883,
-          7.514,
-          -5.235
+          -13.166,
+          8.024,
+          -6.365
         ]
       ],
       "skyLanterns": 34,
       "snowAboveGround": false,
       "labels": [],
       "camera": [
-        11.587,
-        3.978,
-        -7.281
+        11.547,
+        3.866,
+        -7.061
       ],
       "target": [
         10.55,
         1.04,
         -1.52
       ],
-      "distance": 6.55,
-      "drawCalls": 1055,
-      "triangles": 2865775,
-      "frameMs": 30.37,
-      "sha256": "80fa84a1ce885ed7d566ae510b4828b13a5add9ff87c3fe2f0b300bcd48bf946"
+      "distance": 6.300000000000001,
+      "drawCalls": 1286,
+      "triangles": 2220129,
+      "frameMs": 16.82,
+      "performance": {
+        "frameMs": 16.82,
+        "fps": 59.5,
+        "gpuMs": 35.54,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 336,
+            "triangles": 533968
+          },
+          "mirror": {
+            "calls": 187,
+            "triangles": 533540
+          },
+          "shadow": {
+            "calls": 763,
+            "triangles": 1152621
+          }
+        }
+      },
+      "sha256": "595df2ab65d0ce646819302c708e1c6c2f0e20834f904ad74bd0e87f6fc023c8"
     },
     {
       "name": "36-冰峰汽水",
@@ -2613,7 +3206,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": -7.997708333333334,
@@ -2650,10 +3243,17 @@
         "from": 2,
         "to": 1,
         "mix": 0,
-        "open": 0.21276595744680854,
+        "open": 0,
         "ancient": false,
+        "floor": 2,
+        "x": 14.355909124973707,
+        "z": 9.124574819619673,
+        "walking": true,
+        "returning": false,
+        "action": "站台步行",
         "label": "地铁层",
-        "y": -12.31
+        "y": -12.237,
+        "feet": -12.042
       },
       "boatXZ": [
         [
@@ -2688,34 +3288,57 @@
           -4.831
         ],
         [
-          -19.846,
-          3.765,
-          -1.54
+          -21.273,
+          2.988,
+          0.46
         ],
         [
-          13.883,
-          7.514,
-          -5.235
+          -13.166,
+          8.024,
+          -6.365
         ]
       ],
       "skyLanterns": 34,
       "snowAboveGround": false,
       "labels": [],
       "camera": [
-        -4.382,
-        -4.075,
-        6.895
+        -4.91,
+        -4.062,
+        6.228
       ],
       "target": [
         -4.72,
-        -4.65,
+        -4.66,
         3.51
       ],
-      "distance": 3.450000000000001,
-      "drawCalls": 348,
-      "triangles": 371004,
-      "frameMs": 30.37,
-      "sha256": "bacf1a1188a40279c5d223d718cd132d6dd0109f502debed1715a970c41c3525"
+      "distance": 2.7900000000000014,
+      "drawCalls": 415,
+      "triangles": 362962,
+      "frameMs": 16.82,
+      "performance": {
+        "frameMs": 16.82,
+        "fps": 59.5,
+        "gpuMs": 14.15,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 140,
+            "triangles": 110926
+          },
+          "mirror": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "shadow": {
+            "calls": 275,
+            "triangles": 252036
+          }
+        }
+      },
+      "sha256": "669150c57f0b79b126c457f85981b92d95356748ed18ad42b6965b8339c0c43d"
     },
     {
       "name": "15-海棠汤人物",
@@ -2734,7 +3357,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": -0.6247569444444523,
@@ -2770,11 +3393,18 @@
       "lift": {
         "from": 2,
         "to": 1,
-        "mix": 0.19504405960589258,
-        "open": 0,
+        "mix": 0,
+        "open": 0.08243435782618126,
         "ancient": false,
+        "floor": 2,
+        "x": 18.546119149402717,
+        "z": 7.342782904174227,
+        "walking": true,
+        "returning": false,
+        "action": "站台步行",
         "label": "地铁层",
-        "y": -11.110479033423761
+        "y": -12.237,
+        "feet": -12.042
       },
       "boatXZ": [
         [
@@ -2809,34 +3439,57 @@
           -3.909
         ],
         [
-          -22.385,
-          4.103,
-          -1.07
+          -17.898,
+          2.385,
+          0.053
         ],
         [
-          11.805,
-          7.698,
-          -4.824
+          -14.527,
+          8.208,
+          -5.954
         ]
       ],
       "skyLanterns": 34,
       "snowAboveGround": false,
       "labels": [],
       "camera": [
-        -8.922,
-        -1.127,
-        17.856
+        -10.078,
+        -2.269,
+        16.94
       ],
       "target": [
         -9.64,
-        -5.72,
+        -5.9,
         10.68
       ],
-      "distance": 8.550000000000002,
-      "drawCalls": 427,
-      "triangles": 496942,
-      "frameMs": 30.37,
-      "sha256": "77462093c7b3a1a175947e29d5bfb73abdb58f0617f3a0fb8cec86fb7a9d334b"
+      "distance": 7.250000000000002,
+      "drawCalls": 471,
+      "triangles": 458940,
+      "frameMs": 16.82,
+      "performance": {
+        "frameMs": 16.82,
+        "fps": 59.5,
+        "gpuMs": 28.97,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 196,
+            "triangles": 213840
+          },
+          "mirror": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "shadow": {
+            "calls": 275,
+            "triangles": 245100
+          }
+        }
+      },
+      "sha256": "e9075fce4c19b5acc83301895ba8068b1e0834cbd6e12b36b47ce0d73676f5c0"
     },
     {
       "name": "21-城墙舞龙",
@@ -2855,7 +3508,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": -0.6972777777777892,
@@ -2891,11 +3544,18 @@
       "lift": {
         "from": 2,
         "to": 1,
-        "mix": 0.18177459673315702,
-        "open": 0,
+        "mix": 0,
+        "open": 0.05416486871565623,
         "ancient": false,
+        "floor": 2,
+        "x": 18.515255662671716,
+        "z": 7.3787455756694795,
+        "walking": true,
+        "returning": false,
+        "action": "站台步行",
         "label": "地铁层",
-        "y": -11.192086230091085
+        "y": -12.237,
+        "feet": -12.042
       },
       "boatXZ": [
         [
@@ -2930,34 +3590,57 @@
           -4.27
         ],
         [
-          -21.248,
-          4.049,
-          -1.498
+          -18.423,
+          3.913,
+          1.681
         ],
         [
-          13.02,
-          7.826,
-          -4.961
+          -13.731,
+          8.336,
+          -6.091
         ]
       ],
       "skyLanterns": 34,
       "snowAboveGround": false,
       "labels": [],
       "camera": [
-        7.651,
-        13.361,
-        10.375
+        3.704,
+        12.238,
+        -30.624
       ],
       "target": [
         6.55,
-        3.89,
+        3.7,
         -11.65
       ],
-      "distance": 23.999999999999996,
-      "drawCalls": 972,
-      "triangles": 2880161,
-      "frameMs": 30.37,
-      "sha256": "e504e9a5a5a6e29d9d70663fa0ee2f20dedd0ce5a946690e017a1f3052bcdc69"
+      "distance": 21,
+      "drawCalls": 1966,
+      "triangles": 2782869,
+      "frameMs": 16.82,
+      "performance": {
+        "frameMs": 16.82,
+        "fps": 59.5,
+        "gpuMs": 29.9,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 780,
+            "triangles": 952008
+          },
+          "mirror": {
+            "calls": 424,
+            "triangles": 684152
+          },
+          "shadow": {
+            "calls": 762,
+            "triangles": 1146709
+          }
+        }
+      },
+      "sha256": "bf86c383134a4cedb7c84b1412845da17e389dc1a9af4ce6fe4fe083ba05c124"
     },
     {
       "name": "22-东墙双狮",
@@ -2976,7 +3659,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": -3.4772430555555456,
@@ -3013,10 +3696,17 @@
         "from": 2,
         "to": 1,
         "mix": 0,
-        "open": 0.5,
+        "open": 0,
         "ancient": false,
+        "floor": 2,
+        "x": 17.271409761982216,
+        "z": 8.649123946507515,
+        "walking": true,
+        "returning": false,
+        "action": "站台步行",
         "label": "地铁层",
-        "y": -12.31
+        "y": -12.237,
+        "feet": -12.042
       },
       "boatXZ": [
         [
@@ -3051,34 +3741,57 @@
           -4.076
         ],
         [
-          -21.828,
-          4.122,
-          -1.35
+          -16.676,
+          3.501,
+          1.047
         ],
         [
-          12.505,
-          7.84,
-          -4.877
+          -14.068,
+          8.35,
+          -6.007
         ]
       ],
       "skyLanterns": 34,
       "snowAboveGround": false,
       "labels": [],
       "camera": [
-        27.089,
-        7.032,
-        -0.698
+        24.932,
+        7.141,
+        -4.832
       ],
       "target": [
         17.4,
-        3.35,
+        3.45,
         -4.38
       ],
-      "distance": 11,
-      "drawCalls": 1395,
-      "triangles": 3163507,
-      "frameMs": 30.37,
-      "sha256": "8f88d49a87c4a0c79e61cddd95ecc1eff8b0dd21cf9b2f5a4bdd1a54860321d2"
+      "distance": 8.4,
+      "drawCalls": 1888,
+      "triangles": 2858517,
+      "frameMs": 16.82,
+      "performance": {
+        "frameMs": 16.82,
+        "fps": 59.5,
+        "gpuMs": 35.46,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 697,
+            "triangles": 933851
+          },
+          "mirror": {
+            "calls": 428,
+            "triangles": 774453
+          },
+          "shadow": {
+            "calls": 763,
+            "triangles": 1150213
+          }
+        }
+      },
+      "sha256": "625db7f9cd9ab2832cfde8a7b5ef7f292ad1f65afef621be0005a3a388500350"
     },
     {
       "name": "23-华山峰顶烟花",
@@ -3097,7 +3810,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": -2.5102986111111196,
@@ -3136,8 +3849,15 @@
         "mix": 0,
         "open": 0,
         "ancient": false,
+        "floor": 2,
+        "x": 17.743668494396754,
+        "z": 8.277812363050737,
+        "walking": true,
+        "returning": false,
+        "action": "站台步行",
         "label": "地铁层",
-        "y": -12.31
+        "y": -12.237,
+        "feet": -12.042
       },
       "boatXZ": [
         [
@@ -3172,34 +3892,57 @@
           -4.138
         ],
         [
-          -21.637,
-          4.105,
-          -1.41
+          -17.055,
+          3.703,
+          1.341
         ],
         [
-          12.69,
-          7.85,
-          -4.902
+          -13.947,
+          8.36,
+          -6.032
         ]
       ],
       "skyLanterns": 34,
       "snowAboveGround": false,
       "labels": [],
       "camera": [
-        -16.06,
-        16.716,
-        14.661
+        -11.851,
+        11.687,
+        8.844
       ],
       "target": [
         -20.67,
-        8.9,
+        8.7,
         -5.38
       ],
-      "distance": 21.999999999999996,
-      "drawCalls": 986,
-      "triangles": 2991831,
-      "frameMs": 30.37,
-      "sha256": "946cc2492e41ba468fb607c99216d205011781b1ed2c6e3c9e1fb2c16d81141b"
+      "distance": 16.999999999999996,
+      "drawCalls": 1109,
+      "triangles": 2036864,
+      "frameMs": 16.82,
+      "performance": {
+        "frameMs": 16.82,
+        "fps": 59.5,
+        "gpuMs": 46.67,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 232,
+            "triangles": 507251
+          },
+          "mirror": {
+            "calls": 116,
+            "triangles": 357060
+          },
+          "shadow": {
+            "calls": 761,
+            "triangles": 1172553
+          }
+        }
+      },
+      "sha256": "fb1d69a501c5ca93eb9f00a35e03524e2f85ad27a74f44ce587b7b91af612b4f"
     },
     {
       "name": "24-长安衣局",
@@ -3218,7 +3961,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": -0.6247569444444523,
@@ -3254,11 +3997,18 @@
       "lift": {
         "from": 2,
         "to": 1,
-        "mix": 0.19504405960589258,
-        "open": 0,
+        "mix": 0,
+        "open": 0.08243435782618126,
         "ancient": false,
+        "floor": 2,
+        "x": 18.546119149402717,
+        "z": 7.342782904174227,
+        "walking": true,
+        "returning": false,
+        "action": "站台步行",
         "label": "地铁层",
-        "y": -11.110479033423761
+        "y": -12.237,
+        "feet": -12.042
       },
       "boatXZ": [
         [
@@ -3293,34 +4043,57 @@
           -4.138
         ],
         [
-          -21.637,
-          4.105,
-          -1.41
+          -17.055,
+          3.703,
+          1.341
         ],
         [
-          12.69,
-          7.85,
-          -4.902
+          -13.947,
+          8.36,
+          -6.032
         ]
       ],
       "skyLanterns": 34,
       "snowAboveGround": false,
       "labels": [],
       "camera": [
-        9.104,
-        -2.361,
-        19.94
+        8.079,
+        -2.887,
+        19.641
       ],
       "target": [
         8.78,
-        -4.95,
+        -4.99,
         11.85
       ],
-      "distance": 8.500000000000004,
-      "drawCalls": 417,
-      "triangles": 349018,
-      "frameMs": 30.37,
-      "sha256": "c7102d2aac34cfcb5bba0bb530a22ca0d3439e8d878166fe9c99267bceac7169"
+      "distance": 8.099999999999998,
+      "drawCalls": 490,
+      "triangles": 325134,
+      "frameMs": 16.82,
+      "performance": {
+        "frameMs": 16.82,
+        "fps": 59.5,
+        "gpuMs": 19.34,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 215,
+            "triangles": 80034
+          },
+          "mirror": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "shadow": {
+            "calls": 275,
+            "triangles": 245100
+          }
+        }
+      },
+      "sha256": "f8dac860c49a8d2f646d1ade17edc90f3152c05c94deefdc6925d64abcf72fe2"
     },
     {
       "name": "25-关中拴马桩",
@@ -3339,7 +4112,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": 4.741784722222214,
@@ -3373,13 +4146,20 @@
         }
       ],
       "lift": {
-        "from": 1,
-        "to": 0,
+        "from": 2,
+        "to": 1,
         "mix": 0,
-        "open": 0.574468085106384,
+        "open": 1,
         "ancient": false,
-        "label": "旅游层",
-        "y": -6.16
+        "floor": 2,
+        "x": 17.600429305273128,
+        "z": 6.02,
+        "walking": true,
+        "returning": false,
+        "action": "站口进出",
+        "label": "地铁层",
+        "y": -12.237,
+        "feet": -12.042
       },
       "boatXZ": [
         [
@@ -3414,34 +4194,57 @@
           -4.779
         ],
         [
-          -19.96,
-          3.787,
-          -1.551
+          -21.424,
+          3.142,
+          0.613
         ],
         [
-          13.828,
-          7.541,
-          -5.208
+          -13.202,
+          8.051,
+          -6.338
         ]
       ],
       "skyLanterns": 34,
       "snowAboveGround": false,
       "labels": [],
       "camera": [
-        -3.478,
-        3.734,
-        -13.002
+        -2.2,
+        2.434,
+        -13.748
       ],
       "target": [
         -4.1,
-        1.1,
+        1.14,
         -17.79
       ],
-      "distance": 5.500000000000001,
-      "drawCalls": 840,
-      "triangles": 2714441,
-      "frameMs": 30.37,
-      "sha256": "3a42991bd2bd62ab017a72570d02b44e838447c2d9e07d4afbe13a40408ff5ec"
+      "distance": 4.649999999999998,
+      "drawCalls": 996,
+      "triangles": 1830379,
+      "frameMs": 16.82,
+      "performance": {
+        "frameMs": 16.82,
+        "fps": 59.5,
+        "gpuMs": 12.85,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 142,
+            "triangles": 358956
+          },
+          "mirror": {
+            "calls": 89,
+            "triangles": 322722
+          },
+          "shadow": {
+            "calls": 765,
+            "triangles": 1148701
+          }
+        }
+      },
+      "sha256": "aa4605f3519fe12d1c0496c77e557c327193189f08006fbdf0a36f94d26b4134"
     },
     {
       "name": "26-环河画舫",
@@ -3460,7 +4263,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": 36.239999999999995,
@@ -3495,12 +4298,19 @@
       ],
       "lift": {
         "from": 0,
-        "to": 1,
-        "mix": 0.1321851783533497,
+        "to": 0,
+        "mix": 0,
         "open": 0,
         "ancient": true,
+        "floor": 0,
+        "x": 14.55,
+        "z": 9.15,
+        "walking": false,
+        "returning": false,
+        "action": "走入灯市",
         "label": "地面",
-        "y": -0.7361573647084356
+        "y": -0.11,
+        "feet": 0.085
       },
       "boatXZ": [
         [
@@ -3535,34 +4345,57 @@
           -7.195
         ],
         [
-          -20.906,
-          3.986,
-          -1.545
+          -20.701,
+          2.627,
+          0.18
         ],
         [
-          10.731,
-          7.501,
-          -5.27
+          -15.23,
+          8.011,
+          -6.4
         ]
       ],
       "skyLanterns": 34,
       "snowAboveGround": false,
       "labels": [],
       "camera": [
-        -13.057,
-        10.216,
-        -20.692
+        -13.828,
+        1,
+        -14.165
       ],
       "target": [
         -18.317,
-        0.28,
+        0.34,
         -14.165
       ],
-      "distance": 13.000000000000002,
-      "drawCalls": 1023,
-      "triangles": 2989881,
-      "frameMs": 30.37,
-      "sha256": "0cc13bf093345006ecd0cbd31e70ec48553561c4de0b58ae8f2a8b26f1696a7c"
+      "distance": 4.537753877195184,
+      "drawCalls": 1087,
+      "triangles": 2022167,
+      "frameMs": 16.82,
+      "performance": {
+        "frameMs": 16.82,
+        "fps": 59.5,
+        "gpuMs": 26.47,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 189,
+            "triangles": 455141
+          },
+          "mirror": {
+            "calls": 137,
+            "triangles": 417277
+          },
+          "shadow": {
+            "calls": 761,
+            "triangles": 1149749
+          }
+        }
+      },
+      "sha256": "63ef6c9607601dd073650a6347938b914e56e7c239c6bdcce931bc112a9e2b76"
     },
     {
       "name": "27-曲江水灯",
@@ -3581,7 +4414,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": 3.84736111111111,
@@ -3617,11 +4450,18 @@
       "lift": {
         "from": 2,
         "to": 1,
-        "mix": 0.9960444547628741,
-        "open": 0,
+        "mix": 0,
+        "open": 1,
         "ancient": false,
+        "floor": 2,
+        "x": 17.927186938582114,
+        "z": 6.02,
+        "walking": true,
+        "returning": false,
+        "action": "站口进出",
         "label": "地铁层",
-        "y": -6.184326603208325
+        "y": -12.237,
+        "feet": -12.042
       },
       "boatXZ": [
         [
@@ -3656,34 +4496,57 @@
           -4.685
         ],
         [
-          -20.173,
-          3.832,
-          -1.565
+          -21.49,
+          3.398,
+          0.911
         ],
         [
-          13.718,
-          7.595,
-          -5.162
+          -13.274,
+          8.105,
+          -6.292
         ]
       ],
       "skyLanterns": 34,
       "snowAboveGround": false,
       "labels": [],
       "camera": [
-        28.204,
-        4.528,
-        9.487
+        22.852,
+        1.817,
+        5.828
       ],
       "target": [
         25.64,
-        -0.33,
+        -0.37,
         2.74
       ],
-      "distance": 8.699999999999996,
-      "drawCalls": 989,
-      "triangles": 2652621,
-      "frameMs": 30.37,
-      "sha256": "f9ee57712f57ce5bdde1f36fef669dca1ba9af6e7a13476ccb3b82c1a44db696"
+      "distance": 4.699999999999999,
+      "drawCalls": 961,
+      "triangles": 1741935,
+      "frameMs": 16.82,
+      "performance": {
+        "frameMs": 16.82,
+        "fps": 59.5,
+        "gpuMs": 24.91,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 121,
+            "triangles": 304944
+          },
+          "mirror": {
+            "calls": 71,
+            "triangles": 273780
+          },
+          "shadow": {
+            "calls": 769,
+            "triangles": 1163211
+          }
+        }
+      },
+      "sha256": "c5fba35ca60dddf14bf3b968e7f934c7ede3c4044ec258f92d39b4f9f4bde67f"
     },
     {
       "name": "28-丝路载乐驼",
@@ -3702,7 +4565,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": -0.6247569444444523,
@@ -3738,11 +4601,18 @@
       "lift": {
         "from": 2,
         "to": 1,
-        "mix": 0.19504405960589258,
-        "open": 0,
+        "mix": 0,
+        "open": 0.08243435782618126,
         "ancient": false,
+        "floor": 2,
+        "x": 18.546119149402717,
+        "z": 7.342782904174227,
+        "walking": true,
+        "returning": false,
+        "action": "站台步行",
         "label": "地铁层",
-        "y": -11.110479033423761
+        "y": -12.237,
+        "feet": -12.042
       },
       "boatXZ": [
         [
@@ -3777,34 +4647,57 @@
           -4.276
         ],
         [
-          -21.231,
-          4.047,
-          -1.501
+          -18.489,
+          3.916,
+          1.687
         ],
         [
-          13.033,
-          7.824,
-          -4.963
+          -13.722,
+          8.334,
+          -6.093
         ]
       ],
       "skyLanterns": 34,
       "snowAboveGround": false,
       "labels": [],
       "camera": [
-        8.189,
-        4.148,
-        20.85
+        11.587,
+        3.592,
+        11.414
       ],
       "target": [
         7.3,
-        1.1,
+        1.32,
         14.5
       ],
-      "distance": 7.099999999999998,
-      "drawCalls": 1212,
-      "triangles": 2958463,
-      "frameMs": 30.37,
-      "sha256": "756b478adc713d2cfc90b8339422b908fcd8edbe2d29395be688d29cd0d4f81e"
+      "distance": 5.749999999999999,
+      "drawCalls": 1116,
+      "triangles": 1948753,
+      "frameMs": 16.82,
+      "performance": {
+        "frameMs": 16.82,
+        "fps": 59.5,
+        "gpuMs": 38.71,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 221,
+            "triangles": 392104
+          },
+          "mirror": {
+            "calls": 133,
+            "triangles": 372730
+          },
+          "shadow": {
+            "calls": 762,
+            "triangles": 1183919
+          }
+        }
+      },
+      "sha256": "e230935754b60be19cae694be0845484a8c141ad577bd0ba26e1d6b4e2320079"
     },
     {
       "name": "29-说书三弦",
@@ -3823,7 +4716,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": -0.6247569444444523,
@@ -3859,11 +4752,18 @@
       "lift": {
         "from": 2,
         "to": 1,
-        "mix": 0.19504405960589258,
-        "open": 0,
+        "mix": 0,
+        "open": 0.08243435782618126,
         "ancient": false,
+        "floor": 2,
+        "x": 18.546119149402717,
+        "z": 7.342782904174227,
+        "walking": true,
+        "returning": false,
+        "action": "站台步行",
         "label": "地铁层",
-        "y": -11.110479033423761
+        "y": -12.237,
+        "feet": -12.042
       },
       "boatXZ": [
         [
@@ -3898,34 +4798,57 @@
           -4.276
         ],
         [
-          -21.231,
-          4.047,
-          -1.501
+          -18.489,
+          3.916,
+          1.687
         ],
         [
-          13.033,
-          7.824,
-          -4.963
+          -13.722,
+          8.334,
+          -6.093
         ]
       ],
       "skyLanterns": 34,
       "snowAboveGround": false,
       "labels": [],
       "camera": [
-        -10.887,
-        4.157,
-        -12.305
+        -11.34,
+        2.064,
+        -13.451
       ],
       "target": [
         -11.6,
-        1.14,
+        1.11,
         -17.79
       ],
-      "distance": 6.300000000000001,
-      "drawCalls": 838,
-      "triangles": 2729755,
-      "frameMs": 30.37,
-      "sha256": "9765e4967aeb647e770d5742a9107e2c924fc0f2cc70412e5b115999b43b01b8"
+      "distance": 4.4499999999999975,
+      "drawCalls": 996,
+      "triangles": 1863129,
+      "frameMs": 16.82,
+      "performance": {
+        "frameMs": 16.82,
+        "fps": 59.5,
+        "gpuMs": 28.19,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 137,
+            "triangles": 351910
+          },
+          "mirror": {
+            "calls": 97,
+            "triangles": 340050
+          },
+          "shadow": {
+            "calls": 762,
+            "triangles": 1171169
+          }
+        }
+      },
+      "sha256": "3a9dbb98a33d129747a276e95a6619bca9d2cbfb21e3731e5903a1ed2a6b03b5"
     },
     {
       "name": "30-汉中茶篓",
@@ -3944,7 +4867,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": -0.6247569444444523,
@@ -3980,11 +4903,18 @@
       "lift": {
         "from": 2,
         "to": 1,
-        "mix": 0.19504405960589258,
-        "open": 0,
+        "mix": 0,
+        "open": 0.08243435782618126,
         "ancient": false,
+        "floor": 2,
+        "x": 18.546119149402717,
+        "z": 7.342782904174227,
+        "walking": true,
+        "returning": false,
+        "action": "站台步行",
         "label": "地铁层",
-        "y": -11.110479033423761
+        "y": -12.237,
+        "feet": -12.042
       },
       "boatXZ": [
         [
@@ -4019,34 +4949,57 @@
           -4.276
         ],
         [
-          -21.231,
-          4.047,
-          -1.501
+          -18.489,
+          3.916,
+          1.687
         ],
         [
-          13.033,
-          7.824,
-          -4.963
+          -13.722,
+          8.334,
+          -6.093
         ]
       ],
       "skyLanterns": 34,
       "snowAboveGround": false,
       "labels": [],
       "camera": [
-        23.413,
-        3.626,
-        0.464
+        24.89,
+        2.976,
+        -1.639
       ],
       "target": [
         28.04,
-        0.85,
+        0.74,
         -0.6
       ],
-      "distance": 5.5,
-      "drawCalls": 778,
-      "triangles": 2260497,
-      "frameMs": 30.37,
-      "sha256": "5e95838799f57b6d3e69fec0ba3d2e222b823b7c08cc1848b11a9808b6e1e1a7"
+      "distance": 4,
+      "drawCalls": 936,
+      "triangles": 1709459,
+      "frameMs": 16.82,
+      "performance": {
+        "frameMs": 16.82,
+        "fps": 59.5,
+        "gpuMs": 21.7,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 113,
+            "triangles": 306776
+          },
+          "mirror": {
+            "calls": 61,
+            "triangles": 251062
+          },
+          "shadow": {
+            "calls": 762,
+            "triangles": 1151621
+          }
+        }
+      },
+      "sha256": "284a3a26e268a1e73fc93e0c98549a3acc091327f7194f6fec2d96dbd4ce6dc9"
     },
     {
       "name": "31-唐乐舞坪",
@@ -4065,7 +5018,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": 2.1793819444444456,
@@ -4101,11 +5054,18 @@
       "lift": {
         "from": 2,
         "to": 1,
-        "mix": 0.795932725517759,
-        "open": 0,
+        "mix": 0,
+        "open": 1,
         "ancient": false,
+        "floor": 2,
+        "x": 18.510208264071228,
+        "z": 6.02,
+        "walking": true,
+        "returning": false,
+        "action": "站口进出",
         "label": "地铁层",
-        "y": -7.415013738065783
+        "y": -12.237,
+        "feet": -12.042
       },
       "boatXZ": [
         [
@@ -4140,34 +5100,57 @@
           -4.521
         ],
         [
-          -20.574,
-          3.917,
-          -1.567
+          -20.876,
+          3.752,
+          1.417
         ],
         [
-          13.487,
-          7.697,
-          -5.08
+          -13.425,
+          8.207,
+          -6.21
         ]
       ],
       "skyLanterns": 34,
       "snowAboveGround": false,
       "labels": [],
       "camera": [
-        8.44,
-        4.204,
-        14.843
+        9.029,
+        3.078,
+        14.033
       ],
       "target": [
         12,
-        1.06,
+        1.08,
         8.91
       ],
-      "distance": 7.599999999999999,
-      "drawCalls": 1122,
-      "triangles": 2817405,
-      "frameMs": 30.37,
-      "sha256": "69537d84c81d96c004831b4078939ff5472b18e5b053ea79dc58202d8f68a6eb"
+      "distance": 6.25,
+      "drawCalls": 1325,
+      "triangles": 2159537,
+      "frameMs": 16.82,
+      "performance": {
+        "frameMs": 16.82,
+        "fps": 59.5,
+        "gpuMs": 23.03,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 324,
+            "triangles": 510112
+          },
+          "mirror": {
+            "calls": 234,
+            "triangles": 464930
+          },
+          "shadow": {
+            "calls": 767,
+            "triangles": 1184495
+          }
+        }
+      },
+      "sha256": "d3319ce03a66ca27946dfc0c9ada347f37842b8ef49498ca6ddf7352fe4911aa"
     },
     {
       "name": "16-华州皮影",
@@ -4186,7 +5169,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": -0.6247569444444523,
@@ -4222,11 +5205,18 @@
       "lift": {
         "from": 2,
         "to": 1,
-        "mix": 0.19504405960589258,
-        "open": 0,
+        "mix": 0,
+        "open": 0.08243435782618126,
         "ancient": false,
+        "floor": 2,
+        "x": 18.546119149402717,
+        "z": 7.342782904174227,
+        "walking": true,
+        "returning": false,
+        "action": "站台步行",
         "label": "地铁层",
-        "y": -11.110479033423761
+        "y": -12.237,
+        "feet": -12.042
       },
       "boatXZ": [
         [
@@ -4261,34 +5251,57 @@
           -6.848
         ],
         [
-          -18.313,
-          4.079,
-          -0.053
+          -21.406,
+          3.119,
+          0.589
         ],
         [
-          8.923,
-          7.595,
-          -4.964
+          -16.413,
+          8.105,
+          -6.094
         ]
       ],
       "skyLanterns": 34,
       "snowAboveGround": false,
       "labels": [],
       "camera": [
-        -20.515,
-        -2.988,
-        17.183
+        -21.064,
+        -3.507,
+        15.814
       ],
       "target": [
         -20.6,
-        -4.52,
+        -4.65,
         8.67
       ],
-      "distance": 8.650000000000002,
-      "drawCalls": 381,
-      "triangles": 331390,
-      "frameMs": 30.37,
-      "sha256": "f01a0fd503d2bc232df7262728e56e1f891afdb8e96ca2ce0451adaf2cdd29d4"
+      "distance": 7.249999999999999,
+      "drawCalls": 434,
+      "triangles": 312782,
+      "frameMs": 16.82,
+      "performance": {
+        "frameMs": 16.82,
+        "fps": 59.5,
+        "gpuMs": 47.2,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 159,
+            "triangles": 67682
+          },
+          "mirror": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "shadow": {
+            "calls": 275,
+            "triangles": 245100
+          }
+        }
+      },
+      "sha256": "362042d3119b98be060c1f89bb06c7cbd0122f41e73acda5f592422efdddc2f2"
     },
     {
       "name": "17-耀州青瓷",
@@ -4307,7 +5320,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": -0.6247569444444523,
@@ -4343,11 +5356,18 @@
       "lift": {
         "from": 2,
         "to": 1,
-        "mix": 0.19504405960589258,
-        "open": 0,
+        "mix": 0,
+        "open": 0.08243435782618126,
         "ancient": false,
+        "floor": 2,
+        "x": 18.546119149402717,
+        "z": 7.342782904174227,
+        "walking": true,
+        "returning": false,
+        "action": "站台步行",
         "label": "地铁层",
-        "y": -11.110479033423761
+        "y": -12.237,
+        "feet": -12.042
       },
       "boatXZ": [
         [
@@ -4382,34 +5402,57 @@
           -6.848
         ],
         [
-          -18.313,
-          4.079,
-          -0.053
+          -21.406,
+          3.119,
+          0.589
         ],
         [
-          8.923,
-          7.595,
-          -4.964
+          -16.413,
+          8.105,
+          -6.094
         ]
       ],
       "skyLanterns": 34,
       "snowAboveGround": false,
       "labels": [],
       "camera": [
-        22.989,
-        -1.686,
-        21.077
+        23.86,
+        -2.197,
+        17.943
       ],
       "target": [
         21,
-        -5.14,
+        -5.13,
         10.61
       ],
-      "distance": 11.200000000000005,
-      "drawCalls": 405,
-      "triangles": 340414,
-      "frameMs": 30.37,
-      "sha256": "fd9d8d34d671d6e066390a9e92775848ebe928fad86f8a3287d3dcc4744215c3"
+      "distance": 8.399999999999997,
+      "drawCalls": 507,
+      "triangles": 325918,
+      "frameMs": 16.82,
+      "performance": {
+        "frameMs": 16.82,
+        "fps": 59.5,
+        "gpuMs": 47.2,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 232,
+            "triangles": 80986
+          },
+          "mirror": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "shadow": {
+            "calls": 275,
+            "triangles": 244932
+          }
+        }
+      },
+      "sha256": "f3a97bdfccd49ae60664928a44b876acf9efa26d3f38d19277e843046ca56c21"
     },
     {
       "name": "18-秦汉体验街",
@@ -4428,7 +5471,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": -0.6247569444444523,
@@ -4464,11 +5507,18 @@
       "lift": {
         "from": 2,
         "to": 1,
-        "mix": 0.19504405960589258,
-        "open": 0,
+        "mix": 0,
+        "open": 0.08243435782618126,
         "ancient": false,
+        "floor": 2,
+        "x": 18.546119149402717,
+        "z": 7.342782904174227,
+        "walking": true,
+        "returning": false,
+        "action": "站台步行",
         "label": "地铁层",
-        "y": -11.110479033423761
+        "y": -12.237,
+        "feet": -12.042
       },
       "boatXZ": [
         [
@@ -4503,34 +5553,57 @@
           -4.276
         ],
         [
-          -21.231,
-          4.047,
-          -1.501
+          -18.489,
+          3.916,
+          1.687
         ],
         [
-          13.033,
-          7.824,
-          -4.963
+          -13.722,
+          8.334,
+          -6.093
         ]
       ],
       "skyLanterns": 34,
       "snowAboveGround": false,
       "labels": [],
       "camera": [
-        -9.354,
-        12.284,
-        14.139
+        -9.054,
+        26.129,
+        5.592
       ],
       "target": [
         -5,
-        1.4,
+        1.25,
         -5.65
       ],
-      "distance": 23,
-      "drawCalls": 1138,
-      "triangles": 3041936,
-      "frameMs": 30.37,
-      "sha256": "7762d681186b2be220afe2d956b80c8f1e1880bfd690da312a435371d804789d"
+      "distance": 27.599999999999994,
+      "drawCalls": 1573,
+      "triangles": 2465745,
+      "frameMs": 16.82,
+      "performance": {
+        "frameMs": 16.82,
+        "fps": 59.5,
+        "gpuMs": 17.79,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 499,
+            "triangles": 691973
+          },
+          "mirror": {
+            "calls": 312,
+            "triangles": 626735
+          },
+          "shadow": {
+            "calls": 762,
+            "triangles": 1147037
+          }
+        }
+      },
+      "sha256": "b3c1b02b5f1be33ef5cb79c7eb6ac5434ceb74bae6ca93a79989199b8f3aca0d"
     },
     {
       "name": "19-凤翔坐虎",
@@ -4549,7 +5622,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": -0.6247569444444523,
@@ -4585,11 +5658,18 @@
       "lift": {
         "from": 2,
         "to": 1,
-        "mix": 0.19504405960589258,
-        "open": 0,
+        "mix": 0,
+        "open": 0.08243435782618126,
         "ancient": false,
+        "floor": 2,
+        "x": 18.546119149402717,
+        "z": 7.342782904174227,
+        "walking": true,
+        "returning": false,
+        "action": "站台步行",
         "label": "地铁层",
-        "y": -11.110479033423761
+        "y": -12.237,
+        "feet": -12.042
       },
       "boatXZ": [
         [
@@ -4624,34 +5704,57 @@
           -4.276
         ],
         [
-          -21.231,
-          4.047,
-          -1.501
+          -18.489,
+          3.916,
+          1.687
         ],
         [
-          13.033,
-          7.824,
-          -4.963
+          -13.722,
+          8.334,
+          -6.093
         ]
       ],
       "skyLanterns": 34,
       "snowAboveGround": false,
       "labels": [],
       "camera": [
-        -18.589,
-        -1.754,
-        0.182
+        -18.746,
+        -3.206,
+        -2.158
       ],
       "target": [
         -20.4,
-        -4.9,
+        -5.22,
         -9.35
       ],
-      "distance": 10.200000000000001,
-      "drawCalls": 301,
-      "triangles": 310126,
-      "frameMs": 30.37,
-      "sha256": "3572519beb0b9cf42abedf76e9da73dc60823357d98edc4d494ec9b7e866d539"
+      "distance": 7.6499999999999995,
+      "drawCalls": 346,
+      "triangles": 288660,
+      "frameMs": 16.82,
+      "performance": {
+        "frameMs": 16.82,
+        "fps": 59.5,
+        "gpuMs": 30.55,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 71,
+            "triangles": 43344
+          },
+          "mirror": {
+            "calls": 0,
+            "triangles": 0
+          },
+          "shadow": {
+            "calls": 275,
+            "triangles": 245316
+          }
+        }
+      },
+      "sha256": "65835b140e1916c48888b17bebeefb3155130b61cd4b35e3b9eede548d5c695c"
     },
     {
       "name": "20-城根公园",
@@ -4670,7 +5773,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": -0.6247569444444523,
@@ -4706,11 +5809,18 @@
       "lift": {
         "from": 2,
         "to": 1,
-        "mix": 0.19504405960589258,
-        "open": 0,
+        "mix": 0,
+        "open": 0.08243435782618126,
         "ancient": false,
+        "floor": 2,
+        "x": 18.546119149402717,
+        "z": 7.342782904174227,
+        "walking": true,
+        "returning": false,
+        "action": "站台步行",
         "label": "地铁层",
-        "y": -11.110479033423761
+        "y": -12.237,
+        "feet": -12.042
       },
       "boatXZ": [
         [
@@ -4745,34 +5855,57 @@
           -4.276
         ],
         [
-          -21.231,
-          4.047,
-          -1.501
+          -18.489,
+          3.916,
+          1.687
         ],
         [
-          13.033,
-          7.824,
-          -4.963
+          -13.722,
+          8.334,
+          -6.093
         ]
       ],
       "skyLanterns": 34,
       "snowAboveGround": false,
       "labels": [],
       "camera": [
-        7.255,
-        8.143,
-        2.691
+        10.37,
+        9.128,
+        -2.01
       ],
       "target": [
         14.86,
-        0.9,
+        1.08,
         -9.38
       ],
-      "distance": 16,
-      "drawCalls": 968,
-      "triangles": 2819179,
-      "frameMs": 30.37,
-      "sha256": "ad30cd01dc4ad5023348bab08fc4a2a05cb0e2b2a7c77a3fb142d979383b6310"
+      "distance": 11.799999999999997,
+      "drawCalls": 1089,
+      "triangles": 1844941,
+      "frameMs": 16.82,
+      "performance": {
+        "frameMs": 16.82,
+        "fps": 59.5,
+        "gpuMs": 14.5,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 210,
+            "triangles": 378406
+          },
+          "mirror": {
+            "calls": 117,
+            "triangles": 314106
+          },
+          "shadow": {
+            "calls": 762,
+            "triangles": 1152429
+          }
+        }
+      },
+      "sha256": "4d61fa0d524bdebf0b81c3dd6b039533dae5b79b23eaa7b6c21720fb389c994b"
     },
     {
       "name": "13-华山竹下",
@@ -4791,7 +5924,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": -0.6247569444444523,
@@ -4827,11 +5960,18 @@
       "lift": {
         "from": 2,
         "to": 1,
-        "mix": 0.19504405960589258,
-        "open": 0,
+        "mix": 0,
+        "open": 0.08243435782618126,
         "ancient": false,
+        "floor": 2,
+        "x": 18.546119149402717,
+        "z": 7.342782904174227,
+        "walking": true,
+        "returning": false,
+        "action": "站台步行",
         "label": "地铁层",
-        "y": -11.110479033423761
+        "y": -12.237,
+        "feet": -12.042
       },
       "boatXZ": [
         [
@@ -4866,34 +6006,57 @@
           -4.276
         ],
         [
-          -21.231,
-          4.047,
-          -1.501
+          -18.489,
+          3.916,
+          1.687
         ],
         [
-          13.033,
-          7.824,
-          -4.963
+          -13.722,
+          8.334,
+          -6.093
         ]
       ],
       "skyLanterns": 34,
       "snowAboveGround": false,
       "labels": [],
       "camera": [
-        -23.25,
-        5.255,
-        4.757
+        -20.359,
+        1.639,
+        5.011
       ],
       "target": [
         -21.24,
-        0.58,
+        0.68,
         2.42
       ],
-      "distance": 5.599999999999999,
-      "drawCalls": 976,
-      "triangles": 2986383,
-      "frameMs": 30.37,
-      "sha256": "11105da57f74fe45259fd666f46fa68aa439247b03a1802a4dd6db215a701ba4"
+      "distance": 2.9,
+      "drawCalls": 1124,
+      "triangles": 2135581,
+      "frameMs": 16.82,
+      "performance": {
+        "frameMs": 16.82,
+        "fps": 59.5,
+        "gpuMs": 42.41,
+        "internal": [
+          1440,
+          810
+        ],
+        "pass": {
+          "main": {
+            "calls": 213,
+            "triangles": 493607
+          },
+          "mirror": {
+            "calls": 149,
+            "triangles": 460311
+          },
+          "shadow": {
+            "calls": 762,
+            "triangles": 1181663
+          }
+        }
+      },
+      "sha256": "133d5ccb6e62a2d9c3438732121b38d3c5f225b2f5296f134c2c1ad55b003dec"
     },
     {
       "name": "12-竖屏拆解",
@@ -4912,7 +6075,7 @@
         true,
         true
       ],
-      "paperPeople": 200,
+      "paperPeople": 199,
       "trains": [
         {
           "along": -0.6247569444444523,
@@ -4948,11 +6111,18 @@
       "lift": {
         "from": 2,
         "to": 1,
-        "mix": 0.19504405960589258,
-        "open": 0,
+        "mix": 0,
+        "open": 0.08243435782618126,
         "ancient": false,
+        "floor": 2,
+        "x": 18.546119149402717,
+        "z": 7.342782904174227,
+        "walking": true,
+        "returning": false,
+        "action": "站台步行",
         "label": "地铁层",
-        "y": -19.72350759564071
+        "y": -22.937,
+        "feet": -22.742
       },
       "boatXZ": [
         [
@@ -4987,14 +6157,14 @@
           -4.276
         ],
         [
-          -21.231,
-          4.047,
-          -1.501
+          -18.489,
+          3.916,
+          1.687
         ],
         [
-          13.033,
-          7.824,
-          -4.963
+          -13.722,
+          8.334,
+          -6.093
         ]
       ],
       "skyLanterns": 34,
@@ -5103,10 +6273,33 @@
         1.1
       ],
       "distance": 273.12256115075945,
-      "drawCalls": 1953,
-      "triangles": 3410335,
-      "frameMs": 30.45,
-      "sha256": "af12385d2fe0ee7fbf8d881b323f8621fc6edee8e89551fd929dbb7086b95c94"
+      "drawCalls": 2292,
+      "triangles": 2188291,
+      "frameMs": 16.85,
+      "performance": {
+        "frameMs": 16.85,
+        "fps": 59.3,
+        "gpuMs": 8.56,
+        "internal": [
+          390,
+          844
+        ],
+        "pass": {
+          "main": {
+            "calls": 1040,
+            "triangles": 832519
+          },
+          "mirror": {
+            "calls": 543,
+            "triangles": 561907
+          },
+          "shadow": {
+            "calls": 709,
+            "triangles": 793865
+          }
+        }
+      },
+      "sha256": "bba17c9e00337994825618af7da60c0594e4269a844b2a8a18fc1b21d2536e81"
     }
   ]
 }

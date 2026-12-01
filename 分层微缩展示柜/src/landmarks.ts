@@ -25,7 +25,7 @@ export function archFace(parent:T.Object3D,x:number,y:number,z:number,rot:number
   p.finish();
 }
 function hallFace(parent:T.Object3D,angle:number,half:number,y:number,wallH:number,bays:number){
-  const p=localPart(parent,0,y,0,angle);const z=half;
+  const p=localPart(parent,0,y,0,angle);const z=half-.30;
   for(let j=0;j<bays;j++){
     const cell=2*half/bays,x=-half+(j+.5)*cell;
     p.box(M.silk,x,wallH*.52,z,cell-.065,wallH*.69,.065);
@@ -35,27 +35,38 @@ function hallFace(parent:T.Object3D,angle:number,half:number,y:number,wallH:numb
     for(const s of [-1,1])p.put(card,M.gold,[x+s*cell*.16,wallH*.72,z+.066],[.074,.074,1],[0,0,Math.PI/4]);
   }
   for(let j=0;j<=bays;j++){
-    const x=-half+2*half*j/bays;
-    p.cyl(M.vermilion,x,wallH*.50,z+.075,.084,wallH,12);
-    p.cyl(M.gold,x,.13,z+.075,.091,.047,10);
-    p.cyl(M.limestone,x,.05,z+.075,.12,.10,10);
+    const x=-half+2*half*j/bays, col=half+.06;
+    p.cyl(M.vermilion,x,wallH*.50,col,.084,wallH,12);
+    p.cyl(M.gold,x,.13,col,.091,.047,10);
+    p.cyl(M.limestone,x,.05,col,.12,.10,10);
+    p.box(M.jade,x,wallH-.13,col,.19,.13,.19);
     for(const s of [-1,1]){
-      p.rod(M.jade,[x,wallH-.19,z+.11],[x+s*.18,wallH-.035,z+.20],.046,6);
-      p.box(M.frieze,x+s*.14,wallH-.046,z+.19,.23,.065,.15);
+      p.rod(M.jade,[x,wallH-.13,col],[x+s*.21,wallH+.04,col+.18],.055,6);
+      p.box(M.frieze,x+s*.15,wallH+.04,col+.18,.26,.085,.22);
     }
   }
-  p.box(M.frieze,0,wallH+.08,z+.11,2*half+.24,.20,.19);
-  p.box(M.gold,0,wallH+.195,z+.13,2*half+.27,.033,.22);
+  p.box(M.frieze,0,wallH+.14,half+.23,2*half+.44,.18,.21);
+  p.box(M.gold,0,wallH+.235,half+.23,2*half+.44,.024,.22);
   p.finish();
 }
-export function bellTower(parent:T.Object3D){
+export function bellTower(world:T.Object3D){
+  // 一米实物对应 0.24 展柜单位，平台外边、栏台面与宝顶是三个量尺点。
+  const unit=.24, deck=1.965, horizontal=35.5*unit/6.14, vertical=8.6*unit/deck;
+  const parent=new T.Group();parent.name='西安钟楼';world.add(parent);
+  parent.scale.set(horizontal,vertical,horizontal);
   const p=new Part(parent),r=2.94,baseH=1.78,gate=.69,spring=.58;
   for(let s=0;s<4;s++){
     const a=s*Math.PI/2;archFace(parent,Math.sin(a)*(r-.42),0,Math.cos(a)*(r-.42),a,2*r,baseH,gate,spring,.84);
+    const tunnel=localPart(parent,0,0,0,a);
+    tunnel.put(surface(32,1,(u,v)=>{
+      const angle=u*Math.PI,x=gate*Math.cos(angle);
+      return [x,spring+gate*Math.sin(angle),Math.abs(x)+(r-.84-Math.abs(x))*v];
+    },true),M.vault);
+    tunnel.finish();
   }
   for(const x of [-1,1])for(const z of [-1,1])p.box(M.vault,x*1.77,.79,z*1.77,2.1,1.58,2.1);
   p.box(M.stone,0,baseH+.025,0,6.03,.15,6.03);p.box(M.limestone,0,1.91,0,6.14,.11,6.14);
-  for(let j=0;j<14;j++){const h=(j+1)*.133,z=1.81-j*.239;
+  for(let j=0;j<14;j++){const h=(j+1)*(deck-.036)/14,z=1.81-j*.239;
     p.box(M.stone,-3.25,h/2,z,.61,h,.245);
     p.box(M.limestone,-3.25,h+.016,z,.64,.041,.252);
     if(j%3===0)p.cyl(M.limestone,-3.55,h+.17,z,.046,.34,8);
@@ -65,26 +76,37 @@ export function bellTower(parent:T.Object3D){
     const a=j*Math.PI/2,u:V=[Math.sin(a),0,Math.cos(a)],v:V=[Math.cos(a),0,-Math.sin(a)];
     const attach=(part:Part,q:number,y:number,d:number,w:number,h:number,dep:number,m:T.Material)=>part.box(m,v[0]*q+u[0]*d,y,v[2]*q+u[2]*d,w,h,dep,a);
     for(let k=0;k<=14;k++){
-      const t=(k-7)*.41;attach(p,t,2.17,2.90,.080,.42,.08,M.limestone);
+      const t=(k-7)*.41;if(j===3&&Math.abs(t+1.30)<.43)continue;
+      attach(p,t,2.17,2.90,.080,.42,.08,M.limestone);
       if(k%2===0){attach(p,t,2.41,2.90,.109,.069,.109,M.limestone);}
     }
-    for(const y of [2.09,2.32])attach(p,0,y,2.9,5.83,.055,.074,M.stone);
+    for(const y of [2.09,2.32]){
+      if(j===3){attach(p,-2.30,y,2.9,1.23,.055,.074,M.stone);attach(p,1.00,y,2.9,3.83,.055,.074,M.stone);}
+      else attach(p,0,y,2.9,5.83,.055,.074,M.stone);
+    }
     hallFace(parent,a,1.88,1.96,1.17,5);hallFace(parent,a,1.51,3.86,.98,5);
     for(const k of [-1,1]){const x=v[0]*k*1.45+u[0]*2.13,z=v[2]*k*1.45+u[2]*2.13;lantern(p,x,2.99,z,.145,k===1);}
   }
-  roof(p,square(2.76),square(1.58),3.37,.70,.34,.19);
+  roof(p,square(2.76),square(1.58),3.37,.70,.34,.19,true);
   p.box(M.lacquer,0,3.88,0,3.65,.14,3.65);
-  roof(p,square(2.32),square(1.19),5.04,.70,.32,.175);
+  roof(p,square(2.32),square(1.19),5.04,.70,.32,.175,true);
   p.box(M.frieze,0,5.68,0,2.53,.21,2.53);
-  roof(p,square(1.98),square(.105),5.83,1.42,.36,.15);
-  for(const [y,rad,h] of [[7.26,.28,.13],[7.38,.20,.14],[7.51,.17,.19],[7.69,.088,.21]])p.cyl(M.gold,0,y,0,rad,h,12,.73);
-  p.ball(M.gold,[0,7.54,0],[.17,.21,.17]);p.cyl(M.brass,0,7.89,0,.06,.27,10,.12);
+  roof(p,square(1.98),square(.105),5.83,1.42,.36,.15,true);
+  const crown=36*unit/vertical;
+  p.cyl(M.brass,0,7.31,0,.28,.14,16,.83);
+  p.cyl(M.gold,0,7.44,0,.21,.14,16,1.2);
+  p.ball(M.gold,[0,7.66,0],[.24,.26,.24]);
+  p.cyl(M.gold,0,(7.83+crown)/2,0,.15,crown-7.83,16,.055);
   plaque(p,'钟 楼',0,3.05,2.22,1.12,.34,'#203f44','#ffdc84');
   plaque(p,'晨 钟',0,1.52,2.975,.75,.25,'#4b4336','#f2d29b');
   // 西北露台的铜钟与悬梁。
   for(const x of [-2.74,-2.08])p.cyl(M.vermilion,x,2.41,-2.38,.053,.9);
   p.box(M.darkWood,-2.41,2.85,-2.38,.87,.10,.19);
-  p.cyl(M.bronze,-2.41,2.56,-2.38,.22,.39,16,.68);p.cyl(M.gold,-2.41,2.39,-2.38,.245,.055,16);
+  p.put(hoop(.075,.025,16),M.bronze,[-2.41,2.78,-2.38]);
+  const profile=[[.225,0],[.245,.020],[.220,.054],[.182,.16],[.159,.32],[.129,.37],[.053,.40]];
+  p.put(new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r,h)),30),M.bronze,[-2.41,2.36,-2.38]);
+  for(const [h,r] of [[.045,.230],[.17,.183],[.29,.169]])p.put(hoop(r,.009,24),M.brass,[-2.41,2.36+h,-2.38],[1,1,1],[Math.PI/2,0,0]);
+  for(let j=0;j<8;j++){const a=j*Math.PI/4;p.ball(M.brass,[-2.41+.175*Math.cos(a),2.58,-2.38+.175*Math.sin(a)],[.014,.018,.014]);}
   p.finish();
 }
 export function pagoda(parent:T.Object3D,x:number,z:number){
@@ -100,6 +122,12 @@ export function pagoda(parent:T.Object3D,x:number,z:number){
     for(let s=0;s<4;s++){
       const a=s*Math.PI/2,dx=Math.sin(a),dz=Math.cos(a);
       const hh=h*.57,ww=r*.31;
+      if(i<3){
+        for(let k=0;k<7;k++){
+          const th=k*Math.PI/6,along=(ww*.55+.015)*Math.cos(th),yy=y+hh*.96+ww*.55*Math.sin(th);
+          p.box(brick,dx*(r+.003)+Math.cos(a)*along,yy,dz*(r+.003)-Math.sin(a)*along,.056,.058,.046,a);
+        }
+      }
       p.box(P.ink,dx*(r-.013),y+hh*.52,dz*(r-.013),ww,hh,.037,a);
       p.ball(P.ink,[dx*(r-.020),y+hh*.96,dz*(r-.020)],[s%2?.031:ww*.50,ww*.48,s%2?ww*.50:.031]);
       for(const side of [-1,1])p.box(brick,dx*(r-.02)+Math.cos(a)*side*r*.71,y+h*.48,dz*(r-.02)-Math.sin(a)*side*r*.71,.087,h*.92,.075,a);
@@ -115,6 +143,28 @@ export function pagoda(parent:T.Object3D,x:number,z:number){
   for(let i=-1;i<=1;i++)p.cyl(M.gold,i*.088,1.24-Math.abs(i)*.032,2.38,.047,.14,5,.15);
   p.rod(bronze,[-.12,.81,2.42],[-.28,.76,2.52],.055);p.rod(M.brass,[-.30,.29,2.52],[-.30,1.40,2.52],.024);
   p.put(hoop(.087,.014,20),M.gold,[-.30,1.43,2.52]);
+  for(const s of [-1,1]){
+    p.ball(bronze,[s*.14,.99,2.395],[.029,.052,.024]);p.rod(M.bronze,[s*.036,1.025,2.501],[s*.09,1.02,2.48],.009);
+    p.put(hoop(.032,.009,14),M.gold,[-.30+s*.066,1.39,2.52]);
+    for(let j=0;j<3;j++)p.line(M.bronze,[[s*(.065+j*.027),.83,2.48],[s*(.091+j*.029),.64,2.53],[s*(.12+j*.028),.39,2.55]],.010);
+  }
+  p.ball(bronze,[0,.982,2.513],[.026,.040,.029]);p.line(M.brass,[[-.105,.84,2.47],[-.021,.73,2.533],[.15,.63,2.49]],.021);
+  for(const s of [-1,1]){
+    p.ball(M.darkWood,[s*.055,1.004,2.507],[.023,.009,.009]);
+    p.line(M.brass,[[s*.13,.85,2.42],[s*.18,.72,2.49],[s*.081,.65,2.54]],.040,8);
+    p.ball(bronze,[s*.074,.65,2.55],[.039,.033,.025]);
+  }
+  p.put(new T.LatheGeometry([[.199,0],[.226,.025],[.197,.149],[.146,.37],[.148,.445]].map(([r,h])=>new T.Vector2(r,h)),18),bronze,[0,.28,2.38],[1,1,.78]);
+  p.box(M.rosewood,.123,.695,2.545,.127,.156,.041,-.16);p.box(M.paper,.123,.695,2.572,.11,.127,.013,-.16);
+  for(let k=0;k<4;k++)p.rod(M.bronze,[.079,.742-k*.028,2.583],[.155,.742-k*.028,2.583],.004,5);
+  p.ball(bronze,[.088,.65,2.581],[.044,.033,.024]);
+  for(const s of [-1,1])p.line(M.bronze,[[s*.115,1.088,2.464],[s*.151,1.014,2.44],[s*.130,.92,2.469]],.013,7);
+  p.ball(bronze,[0,.937,2.483],[.081,.041,.056]);
+  for(const side of [-1,1]){
+    p.line(M.bronze,[[side*.020,1.023,2.512],[side*.058,1.040,2.505],[side*.095,1.014,2.485]],.010);
+    p.rod(M.brass,[side*.058,.979,2.492],[side*.080,.967,2.480],.005,5);
+  }
+  p.rod(M.darkWood,[-.027,.94,2.507],[.027,.94,2.507],.008,6);
   plaque(p,'玄奘',0,.145,2.78,.50,.18);p.finish();
 }
 import { wallX,gateZ } from './plan';
@@ -173,6 +223,11 @@ export function palace(parent:T.Object3D){
   }
   p.box(M.frieze,x,2.01,z,4.65,.23,2.41);
   hipRoof(p,x,z,5.64,3.21,2.15,.95);
+  for(const side of [-1,1]){
+    for(let k=0;k<3;k++)p.put(new T.ConeGeometry(.048+.018*k,.17+.034*k,7),M.jade,[x+side*(1.68+k*.21),3.12-.11*k,z],[1,1,1],[0,0,-side*.40]);
+    p.line(M.brass,[[x+side*1.57,3.10,z],[x+side*1.76,3.16,z],[x+side*1.87,3.27,z]],.035);
+    p.box(M.limestone,x+side*.81,.24,z+1.85,.123,.37,.63);
+  }
   plaque(p,'大明宫',x,2.04,z+1.27,1.06,.28);
   for(const s of [-1,1])rail(p,[x+s*.88,.43,z+1.43],[x+s*2.43,.43,z+1.43],4,.37);
   slab(p,x,.007,z+2.62,2.13,1.03);p.finish();

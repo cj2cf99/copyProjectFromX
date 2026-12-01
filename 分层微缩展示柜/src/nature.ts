@@ -50,6 +50,7 @@ function crag(p:Part,x:number,z:number,rx:number,rz:number,h:number,seed:number)
 const graniteLedge=material(0x92978b,.96);
 import { mountainOffset,wallX,gateZ } from './plan';
 const summitLocal:V=[-9.64,6.36,-4.88];
+const perch:V=[-8.05,1.75,-.05];
 export const summit:V=[summitLocal[0]+mountainOffset,summitLocal[1],summitLocal[2]],cityStation:V=[wallX-.89,3.74,gateZ-2.73];
 export function mountains(parent:T.Object3D){
   const p=new Part(parent);p.root.position.x=mountainOffset;
@@ -62,6 +63,7 @@ export function mountains(parent:T.Object3D){
   }
   p.line(M.brass,path,.014,5);
   for(const [x,z,s] of [[-12.8,-1.9,1.0],[-7.0,-1.8,1.1],[-12.6,.2,.85],[-7.7,-.3,.75]])pine(p,x,0,z,s,x);
+  p.line(M.bark,[[-7.7,.32,-.3],[-7.67,1.12,-.26],[-7.85,1.63,-.17],perch,[-8.37,1.77,.01]],.045,7);
   const [x,y,z]=summitLocal;p.box(M.stone,x,y-.07,z,1.27,.17,.97);
   for(const a of [-1,1])for(const b of [-1,1])p.cyl(M.vermilion,x+a*.43,y+.27,z+b*.31,.046,.62,7);
   hipRoof(p,x,z,1.33,1.02,y+.58,.35,true);
@@ -81,7 +83,7 @@ export function mountains(parent:T.Object3D){
       for(let n=0;n<3;n++)p.put(leafGeo,bambooLeaf,[xx+s*(.10+n*.073),h*t+.11,bz+.07],[.15,.24,.11],[0,k*.64,s*(.8+n*.2)]);
     }
   }
-  const bear=new Part(p.root);bear.root.position.set(-10.24,.065,2.42);bear.root.rotation.y=-.75;
+  const bear=new Part(p.root);bear.root.position.set(-10.24,.065,2.42);bear.root.rotation.y=-.08;
   const white=P.ivory,black=P.ink;
   bear.ball(white,[0,.52,0],[.51,.53,.42]);bear.ball(black,[0,.69,.03],[.50,.23,.40]);
   bear.ball(white,[0,.92,.12],[.39,.32,.32]);
@@ -147,7 +149,7 @@ export function skyFauna(parent:T.Object3D){
     const rotor=new Part(drone.root);rotor.root.position.set(x,.057,z);rotor.box(P.steel,0,0,0,.39,.018,.041);rotor.finish();propellers.push(rotor.root);
     drone.ball(z>0?M.crimson:P.jade,[x,-.025,z],[.037,.028,.037]);
   }
-  drone.ball(P.glass,[.13,-.12,.03],[.079,.082,.085]);drone.finish();drone.root.userData.moving=true;drone.root.name='无人机';
+  drone.ball(P.glass,[.13,-.12,.03],[.079,.082,.085]);drone.finish();drone.root.scale.setScalar(1.28);drone.root.userData.moving=true;drone.root.name='无人机';
   return(t:number)=>{
     const u=.5-.5*Math.cos(t*.12+.76);cars.forEach((c,i)=>{c.position.fromArray(cablePath(i?1-u:u,i?1:-1));c.rotation.z=.025*Math.sin(t*.8+i);});
     birds.forEach((b,i)=>{const a=t*(i===2?.25:.16)+i*1.78;
@@ -156,8 +158,14 @@ export function skyFauna(parent:T.Object3D){
       b.root.position.set(center[0]+mountainOffset+rx*Math.cos(a),center[1]+.25*Math.sin(2*a),center[2]+rz*Math.sin(a));
       b.root.rotation.y=-Math.atan2(rz*Math.cos(a),-rx*Math.sin(a));
       b.wings.forEach((w,k)=>w.rotation.x=(k?1:-1)*Math.sin(t*(i===2?7:4.5)+i)*.58);
+      if(i===2){
+        const f=Math.min(1,(t%9.6)/6.8),sweep=f*tau,height=Math.sin(f*Math.PI);
+        b.root.position.set(mountainOffset+perch[0]+2.45*Math.sin(sweep),perch[1]+.14+2.04*height,perch[2]+.88*(1-Math.cos(sweep)));
+        b.root.rotation.y=-Math.atan2(.88*Math.sin(sweep),2.45*Math.cos(sweep));
+        b.wings.forEach((w,k)=>w.rotation.x=(k?1:-1)*(.88*(1-height)+.63*height*Math.sin(t*8)));
+      }
     });
-    drone.root.position.set(11.54+2.78*Math.sin(t*.18),7.62+.23*Math.sin(t*.65),-5.5+.68*Math.cos(t*.21));
+    drone.root.position.set(-14.7+1.82*Math.sin(t*.18),8.13+.23*Math.sin(t*.65),-6.63+.68*Math.cos(t*.21));
     drone.root.rotation.y=t*.31;propellers.forEach((r,i)=>r.rotation.y=t*(i%2?21:-21));
   };
 }

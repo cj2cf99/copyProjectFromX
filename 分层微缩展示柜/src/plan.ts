@@ -4,6 +4,7 @@ export const wallX=17.4,wallZ=-11.65,gateZ=8.55;
 export const waterWest=19.95,waterEast=26.35,waterNorth=-16.55,waterSouth=-13.18;
 export const galleryShift=6.85;
 export const liftX=wallX,liftZ=gateZ-(12.38-9.85);
+export const shaftHole={x:liftX,z:liftZ,rx:.70,rz:.83};
 export const mountainOffset=-11;
 
 export const bath={x:-9.64,z:4.43+galleryShift,rx:3.08,rz:2.16,floor:.075,water:-.41,bottom:-1.28};

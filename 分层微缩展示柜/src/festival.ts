@@ -62,7 +62,8 @@ function dragon(parent:T.Group){
   const head=new Part(root);head.root.name='龙首';
   head.ball(red,[-.10,.01,0],[.46,.27,.31]);head.ball(M.gold,[.27,-.03,0],[.28,.12,.23]);
   for(const s of [-1,1]){
-    head.put(card,festivalMasks[0],[.11,.11,s*.225],[1.42,1.41,1]);
+    head.put(card,festivalMasks[0],[.11,.11,s*.270],[1.42,1.41,1],[0,s<0?Math.PI:0,0]);
+    head.ball(amber,[.20,.20,s*.297],[.13,.092,.067]);head.ball(P.ink,[.232,.205,s*.351],[.045,.046,.030]);
     head.line(M.brass,[[-.18,.34,s*.18],[-.36,.67,s*.22],[-.52,.83,s*.27]],.040);
     head.line(amber,[[.63,.06,s*.16],[.83,.01,s*.36],[.94,.19,s*.42]],.016);
     head.line(M.gold,[[.57,-.13,s*.16],[.46,-.39,s*.22],[.51,-.51,s*.24]],.019);

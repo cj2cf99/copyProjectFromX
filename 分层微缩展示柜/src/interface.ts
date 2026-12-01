@@ -17,10 +17,11 @@ const iconPaths:Record<string,string>={
 };
 function icon(key:string){return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+iconPaths[key]+'"/></svg>';}
 const titles:Record<View,string>={all:'全景',water:'水街',gallery:'旅游层',metro:'地铁层',explode:'三层拆解'};
-type Spot={name:string,level:number,point:[number,number,number],text:string,dist?:number,from?:[number,number,number],aim?:number,follow?:string,region?:string,featured?:boolean,water?:boolean};
+type DetailPose={label:string,track?:string,at:[number,number,number],from:[number,number,number],dist:number};
+type Spot={detail?:DetailPose,name:string,level:number,point:[number,number,number],text:string,dist?:number,from?:[number,number,number],aim?:number,follow?:string,region?:string,featured?:boolean,water?:boolean};
 export const spots=collection as Spot[];
 export const layerTitles=['地面 · 长安灯市','地下一层 · 秦韵游廊','地下二层 · 钟楼站'];
-export function initInterface(onView:(v:View)=>void,onClimate:()=>void,onRelease:()=>void,onHome:()=>void,onFocus:(i:number,origin?:DetailOrigin)=>void,onTags:()=>void){
+export function initInterface(onView:(v:View)=>void,onClimate:()=>void,onRelease:()=>void,onHome:()=>void,onFocus:(i:number,origin?:DetailOrigin)=>void,onTags:()=>void,onJourney:()=>void,onDetail:(active:boolean)=>void){
   const by=(id:string)=>document.getElementById(id)!;
   for(const [key,label] of Object.entries(titles)){const b=document.createElement('button');b.dataset.view=key;b.innerHTML=icon(key)+label;b.addEventListener('click',()=>onView(key as View));by('views').append(b);}
   const castMenu=by('castMenu'),castButton=by('castButton');
@@ -30,6 +31,7 @@ export function initInterface(onView:(v:View)=>void,onClimate:()=>void,onRelease
   for(const i of principals){
     const b=document.createElement('button');b.textContent=spots[i].name;b.onclick=()=>{toggleCast(false);onFocus(i);};castMenu.append(b);
   }
+  const trip=document.createElement('button');trip.textContent='随游客换装登城';trip.onclick=onJourney;castMenu.append(trip);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!castMenu.hidden){toggleCast(false);castButton.focus();}});
   const release=by('release');release.innerHTML=icon('release')+'放天灯';release.onclick=onRelease;
   for(const id of ['day','night','clear','snow','tags']){
@@ -71,6 +73,13 @@ export function initInterface(onView:(v:View)=>void,onClimate:()=>void,onRelease
   const paths=[...pins,...levelLabels,...numbered].map(()=>{const path=document.createElementNS(svgNS,'path'),dot=document.createElementNS(svgNS,'circle');dot.setAttribute('r','2.4');lines.append(path,dot);return{path,dot};});
   numbered.forEach((_,i)=>{const {path,dot}=paths[pins.length+3+i];path.classList.add('atlasLine');dot.classList.add('atlasDot');dot.setAttribute('r','1.7');path.style.stroke=colors[spots[i].level];dot.style.fill=colors[spots[i].level];});
   by('tags').onclick=()=>{if(ui.view==='explode'){atlasOpen(body.hidden);return;}ui.tags=!ui.tags;sync();onTags();if(!ui.tags)by('caption').hidden=true;};
+  const detailButton=by('detailShot') as HTMLButtonElement;
+  function detailState(active:boolean){
+    const detail=spots[current]?.detail;
+    detailButton.hidden=!detail;detailButton.setAttribute('aria-pressed',String(active));
+    detailButton.textContent=active?'回看全貌':detail?.label??'';
+  }
+  detailButton.onclick=()=>{const active=detailButton.getAttribute('aria-pressed')!=='true';detailState(active);onDetail(active);};
   by('pinClose').onclick=()=>by('caption').hidden=true;
   const prior=by('priorObject') as HTMLButtonElement,following=by('nextObject') as HTMLButtonElement;
   function move(d:number){
@@ -85,7 +94,7 @@ export function initInterface(onView:(v:View)=>void,onClimate:()=>void,onRelease
     e.preventDefault();move(e.key==='ArrowLeft'?-1:1);
   });
   function caption(i:number,source?:DetailOrigin){
-    current=i;origin=source;const s=spots[i],shore=source==='shore';
+    current=i;origin=source;detailState(false);const s=spots[i],shore=source==='shore';
     by('collectionNav').hidden=false;back.hidden=source!=='atlas';
     prior.disabled=!shore&&i===0;following.disabled=!shore&&i===spots.length-1;
     by('objectCount').textContent=shore?s.region+' · '+(shoreline.indexOf(i)+1)+' / '+shoreline.length:code(i)+' / '+spots.length;
@@ -147,5 +156,5 @@ export function initInterface(onView:(v:View)=>void,onClimate:()=>void,onRelease
       place(i,el,ui.tags&&ui.view!=='explode'&&allow&&(s.featured||ui.view==='water'),pt,pt.x+(i%2===0?14:-ww-14),pt.y-(i%2===0?26:17),ww,small?22:27);
     });
   }
-  sync();return {ui,sync,layout,caption,close,announce};
+  sync();return {ui,sync,layout,caption,close,announce,detailState};
 }

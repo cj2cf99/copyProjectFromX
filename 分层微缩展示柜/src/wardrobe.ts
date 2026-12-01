@@ -2,8 +2,6 @@ import * as T from 'three';
 import { Part,card,texture } from './craft';
 import { M } from './materials';
 import { P,plaque } from './display';
-import { costume } from './art';
-import { person } from './people';
 import { lantern } from './architecture';
 
 function cloth(tang:boolean,woman:boolean){
@@ -49,16 +47,18 @@ export function wardrobe(p:Part,parent:T.Group,brocade:T.Material){
     plaque(p,s<0?'汉衣 · 交领':'唐衣 · 齐胸与圆领',cx,2.19,bar-.48,1.93,.29,s<0?'#65433e':'#37534e');
     for(let j=0;j<2;j++){
       const xx=cx+(j-.5)*.94;for(const end of [-1,1])p.rod(M.timber,[xx,1.997,bar],[xx+.37*end,1.81,bar],.025);
+      p.put(new T.TorusGeometry(.046,.009,6,12),M.brass,[xx,2.036,bar],[1,1,1],[0,Math.PI/2,0]);
       const g=new Part(parent);g.root.name=(s<0?'汉':'唐')+(j===0?'女衣':'男衣');
       g.put(card,cloth(s>0,j===0),[xx,1.135,bar+.028],[1.06,1.86,1]);g.finish();
     }
   }
   p.box(M.gold,x,1.0,z-.72,.88,1.78,.12);p.box(P.glass,x,1.01,z-.64,.77,1.64,.064);
-  const reflection=new T.MeshBasicMaterial({map:costume('lady',2)!.map,transparent:true,alphaTest:.19,color:0xae9e7e,depthWrite:false});
-  p.put(card,reflection,[x,1.026,z-.592],[.68,1.42,1]);
+  // 屏风两端留通道，唯一的换装游客从右侧绕到帘后。
+  const curtainZ=z+.74;
+  for(const s of [-1,1])p.cyl(M.darkWood,x+s*.61,.86,curtainZ,.038,1.67,8);
+  p.rod(M.brass,[x-.65,1.69,curtainZ],[x+.65,1.69,curtainZ],.036);
+  p.put(card,brocade,[x,.92,curtainZ],[1.17,1.46,1]);
   const tableX=x+2.23;p.box(M.timber,tableX,.54,z+1.05,.80,.08,.50);for(const s of [-1,1])p.box(M.darkWood,tableX+s*.29,.27,z+1.05,.085,.54,.38);
   for(let k=0;k<4;k++){p.rod(M.brass,[tableX-.26+k*.12,.596,z+.90],[tableX-.15+k*.12,.602,z+1.19],.012);p.ball(k%2?M.gold:P.jade,[tableX-.15+k*.12,.62,z+1.19],[.040,.032,.034]);}
   for(const s of [-1,1])lantern(p,x+s*2.48,2.22,z-.82,.132,true);
-  person(parent,'modern',x-.62,.039,z+1.15,1.01,1);
-  person(parent,'lady',x+.51,.039,z+1.37,1.10,2,false);
 }

@@ -68,7 +68,19 @@ export function bridge(p:Part) {
     plaque(p,'洒 金 桥',cx,top(0)-.16,faceZ+s*.045,1.25,.32,'#30534d','#ffdb91',s>0?0:Math.PI);
   }
   p.put(surface(68,2,(a,v)=>{const u=a*2-1;return[cx+u*half,top(u),cz+(v-.5)*thick];},true),M.limestone);
-  p.put(surface(40,2,(a,v)=>{const ang=a*Math.PI;return[cx+span*Math.cos(ang),arch.spring+arch.rise*Math.sin(ang),cz+(v-.5)*thick];}),M.stone);
+  // 船上看到的是朝内的券腹。石块之间的灰缝露出后方稍深的连续拱壳。
+  const vaultPoint=(a:number,z:number,recess:number):V=>[
+    cx+(span+recess)*Math.cos(a),arch.spring+(arch.rise+recess)*Math.sin(a),cz+z
+  ];
+  const vault=new Part(p.root);vault.root.name='洒金桥内券';vault.root.userData.keepSeparate=true;
+  vault.put(surface(64,1,(u,v)=>vaultPoint(u*Math.PI,(v-.5)*thick,.025),true),M.vault);
+  for(let row=0;row<3;row++)for(let i=0;i<(row===1?20:19);i++){
+    const shift=row===1?.5:0,a=Math.max(0,(i-shift)/19)*Math.PI+.003;
+    const b=Math.min(1,(i+1-shift)/19)*Math.PI-.003;
+    vault.put(surface(4,1,(u,v)=>vaultPoint(lerp(a,b,u),-thick/2+row*thick/3+.007+v*(thick/3-.014),0),true),
+      (i+row)%4===0?M.limestone:M.stone);
+  }
+  vault.finish();
   for(let i=0;i<32;i++){
     const u=-.98+i*.062; const x=cx+u*half;
     p.rod(M.stone,[x,top(u)+.004,cz-thick*.48],[x,top(u)+.004,cz+thick*.48],.012,5);

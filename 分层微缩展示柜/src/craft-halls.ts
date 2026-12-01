@@ -5,7 +5,7 @@ import { P,material,luminous,plaque,sign,floorTiles,postLamp } from './display';
 import { shadowInk } from './exhibit-art';
 import { person,stroll } from './people';
 
-const glaze=material(0x84b5a0,.21,.25),greenTrim=material(0xb8d5b1,.28,.23), kilnBrick=material(0xaa7051);
+const glaze=material(0x84b5a0,.21,.25),kilnBrick=material(0xaa7051);
 const dye=[M.crimson,P.honey,P.teal,P.ink], litSilk=luminous(0xf2c27f,.59);
 const hallFloor=floorTiles('#aa8462','#9a745a','#755e51',5);
 function table(p:Part,x:number,z:number,w:number,d:number,h=.72){
@@ -98,8 +98,22 @@ function pottery(root:T.Group){
   }
   p.cyl(M.timber,-.28,.55,.93,.39,.67,12,.75);
   const wheel=new Part(root);wheel.root.position.set(-.28,.91,.93);wheel.root.userData.moving=true;
-  wheel.cyl(M.wheelWood,0,.04,0,.59,.10,24);wheel.put(bowl,glaze,[0,.10,0],[.83,1.0,.83]);
-  for(let j=0;j<9;j++){const a=j*tau/9;wheel.rod(greenTrim,[.21*Math.cos(a),.29,.21*Math.sin(a)],[.371*Math.cos(a+.19),.46,.371*Math.sin(a+.19)],.014,5);}
+  const petals=(relief:boolean)=>texture(512,256,c=>{
+    c.fillStyle=relief?'#959595':'#dfeee4';c.fillRect(0,0,512,256);c.lineCap='round';c.lineJoin='round';
+    for(let j=0;j<10;j++){
+      const mid=(j+.5)*51.2;
+      for(const edge of [1,0]){
+        c.strokeStyle=relief?(edge?'#c0c0c0':'#595959'):(edge?'#f1f6d9':'#719783');
+        c.lineWidth=edge?3.4:2.5;c.beginPath();c.moveTo(mid,157+edge);
+        c.bezierCurveTo(mid-4,144+edge,mid-22,134+edge,mid-22,101+edge);
+        c.bezierCurveTo(mid-6,111+edge,mid-5,126+edge,mid,136+edge);
+        c.bezierCurveTo(mid+5,126+edge,mid+8,112+edge,mid+22,102+edge);
+        c.bezierCurveTo(mid+20,131+edge,mid+6,147+edge,mid,157+edge);c.stroke();
+      }
+    }
+  });
+  const carved=new T.MeshStandardMaterial({color:0x87b09c,map:petals(false),bumpMap:petals(true),bumpScale:.014,roughness:.34,metalness:.12});
+  wheel.cyl(M.wheelWood,0,.04,0,.59,.10,24);wheel.put(bowl,carved,[0,.10,0],[.83,1,.83]);
   wheel.finish();person(root,'modern',-1.33,.19,1.0,1.05,2);p.finish();return(t:number)=>{wheel.root.rotation.y=t*.71;};
 }
 function woodPrint(stage:number,cut=false){
@@ -143,6 +157,7 @@ function printRoom(root:T.Group,cut:boolean){
     p.line(M.timber,[[1.41,.22,-1.0],[1.41,2.39,-1.0],[3.06,2.39,-1.0],[3.06,.22,-1.0]],.047);
     for(const x of [1.81,2.70])p.rod(M.brass,[x,2.38,-1],[x,2.07,-1],.013);
   }else{
+    for(const side of [-1,1]){p.box(M.brass,.44+side*.50,.931,.68,.13,.044,.045);p.box(M.brass,.44+side*.55,.931,.625,.042,.044,.14);}
     p.box(M.darkWood,.44,.917,.30,.91,.053,.75);
     sheet.put(surface(8,12,(u,v)=>[(u-.5)*.88,.045*v*v,-v*.73]),prints[3]);
     sheet.root.position.y=.955;
@@ -181,7 +196,15 @@ function caveHouse(root:T.Group){
     for(const s of [-1,1])p.cyl(M.paper,x,.67+s*.40,1.04,.33,.049,14);
     for(let k=0;k<8;k++){const a=k*tau/8;p.rod(M.gold,[x+.31*Math.cos(a),.29,1.04+.31*Math.sin(a)],[x+.31*Math.cos(a+.53),1.04,1.04+.31*Math.sin(a+.53)],.018,5);}
   }
-  person(root,'drummer',-1.53,.19,1.77,1.05,1);person(root,'drummer',1.55,.19,1.71,1.08,3);p.finish();
+  person(root,'drummer',-1.94,.19,1.12,1.15,1,false);person(root,'drummer',1.91,.19,1.13,1.16,3,false);p.finish();
+  const sticks=[-1,1].flatMap(side=>[-1,1].map(hand=>{
+    const stick=new Part(root);stick.root.name='窑洞鼓槌'+side+'/'+hand;stick.root.userData.moving=true;stick.root.position.set(side*1.76+hand*.066,1.05,1.07+hand*.055);
+    stick.rod(M.crimson,[hand*.019,.13,.112],[hand*.019,.052,.034],.043,9,.78);
+    stick.ball(M.skin,[0,.023,.018],[.035,.031,.042]);
+    stick.rod(M.wheelWood,[0,0,0],[-side*.23,.045,-.055+hand*.11],.020,7);
+    stick.ball(M.crimson,[hand*.045,-.042,-.34],[.038,.038,.038]);stick.finish();return stick.root;
+  }));
+  return(t:number)=>sticks.forEach((stick,i)=>stick.rotation.z=(i<2?1:-1)*(.18+.65*Math.sin(5.8*t+i*2.23)));
 }
 export function craftHalls(parent:T.Group){
   const p=new Part(parent),path=floorTiles('#b7a590','#b29c84','#91816f',5);
@@ -194,7 +217,7 @@ export function craftHalls(parent:T.Group){
   const moveWheel=pottery(room(parent,21.0,10.4,'耀州青瓷',P.teal,9.1));
   const paintTiger=clayRoom(room(parent,-20.4,-8.98,'凤翔泥塑',P.fabric));
   const liftPrint=printRoom(room(parent,-10.0,-10.65,'凤翔木版年画',P.teal),false);
-  caveHouse(room(parent,.30,-10.85,'陕北窑洞 · 腰鼓',P.terracotta,8.2));
+  const beat=caveHouse(room(parent,.30,-10.85,'陕北窑洞 · 腰鼓',P.terracotta,8.2));
   const paperCut=printRoom(room(parent,10.7,-10.57,'陕北剪纸',P.fabric),true);
   // 汉中茶席以焙笼、茶罐、白瓷盖碗和分茶长案组成。
   const tea=room(parent,21.04,-8.92,'汉中茶席',P.teal),q=new Part(tea);
@@ -206,16 +229,51 @@ export function craftHalls(parent:T.Group){
     q.cyl(M.timber,x,.55,-1.15,.53,.68,14);q.cyl(M.wheelWood,x,.91,-1.15,.62,.13,20);
     for(let j=0;j<9;j++)q.rod(M.brass,[x-.37+j*.093,.986,-1.47],[x-.37+j*.093,.986,-.82],.014,5);
   }
-  person(tea,'modern',2.34,.19,1.27,1.03,5);q.finish();
+  const pour=new Part(tea);pour.root.name='汉中分茶壶';pour.root.userData.moving=true;pour.root.position.set(.61,1.15,.445);
+  pour.ball(glaze,[0,.055,0],[.177,.135,.153]);pour.cyl(P.ivory,0,.177,0,.113,.026,16);
+  pour.ball(glaze,[0,.207,0],[.033,.025,.033]);pour.rod(glaze,[-.120,.09,0],[-.256,.15,.042],.052,10,.54);
+  pour.line(glaze,[[.138,.117,0],[.222,.142,0],[.244,.055,0],[.145,.017,0]],.022,8);
+  pour.ball(M.skin,[.211,.106,.004],[.05,.05,.058]);pour.rod(P.teal,[.22,.114,-.017],[.33,.115,-.16],.063,9);pour.finish();
+  const teaJet=new Part(tea);teaJet.root.name='分茶茶流';teaJet.root.userData.moving=true;teaJet.cyl(P.copper,0,-.5,0,.013,1,8);teaJet.finish();
+  person(tea,'merchant',.99,.19,-.24,1.38,5,false);q.finish();
+  const spout=new T.Vector3();function serveTea(t:number){
+    const f=(1-Math.cos(t*1.35))*.5;pour.root.rotation.z=.14+.76*f;pour.root.position.y=1.17+.09*f;
+    spout.set(-.256,.15,.042).applyEuler(pour.root.rotation).add(pour.root.position);
+    teaJet.root.position.copy(spout);teaJet.root.scale.y=Math.max(.01,spout.y-.984);teaJet.root.visible=f>.51;
+  }
   // 侧厅串联三秦地貌沙盘和碑林拓印台，绕到展柜两侧也有独立的观看内容。
   const model=new Part(parent);model.root.position.set(-20.58,0,.39);
   model.box(M.darkWood,0,.42,0,6.64,.82,3.59);model.box(M.brass,0,.86,0,6.71,.075,3.65);
   model.box(P.teal,0,.94,0,6.51,.095,3.48);
-  for(let j=0;j<28;j++){const a=j*.77,xx=-2.85+j*.205,zz=Math.sin(a)*.38,h=.24+.75*Math.abs(Math.cos(j*.56));
-    model.put(new T.ConeGeometry(1,1,6),j%3?P.moss:P.granite,[xx,.96+h*.5,zz],[.39,h,.47]);}
-  model.line(P.jade,Array.from({length:22},(_,j)=>[-2.90+j*.27,1.008,1.00+.14*Math.sin(j*.78)]),.058,7);
-  for(const [xx,zz,label] of [[-1.9,-.69,'陕北'],[.0,.45,'关中'],[2.05,1.03,'陕南']] as [number,number,string][]){
-    model.cyl(M.gold,xx,1.25,zz,.021,.57,7);plaque(model,label,xx,1.57,zz,.57,.20);}
+  // 沙盘从左向右读三种地貌。各段共用连续的高程函数，避免河水悬浮或两块山体相交。
+  const ochreField=material(0xbbab67),sediment=material(0xb68a56),plain=material(0x8fa66e),qinling=material(0x62886e);
+  function terrain(x:number,z:number){
+    const t=(x+3.12)/6.24,edge=Math.min(1,Math.max(0,(1.62-Math.abs(z))*4));
+    if(t<.34){
+      const trunk=-.35+.23*Math.sin(x*2.7),main=Math.abs(z-trunk);
+      let bank=main;
+      for(const [head,sign] of [[-2.92,1],[-2.51,-1],[-2.14,1],[-1.72,-1],[-1.38,1]]){
+        const run=(z-trunk)*sign;
+        if(run>0)bank=Math.min(bank,Math.hypot(x-head-.37*run,Math.max(0,run-1.25))*.88);
+      }
+      return 1.027+edge*(.055+.58*Math.min(1,bank/.24)**.61)*(.84+.16*Math.cos(3.3*x+z));
+    }
+    if(t<.60)return 1.034+.034*edge*Math.cos(z*2.6);
+    const peaks=[[.94,-.71,.67],[1.43,-.31,.92],[1.85,.03,.75],[2.23,-.33,1.04],[2.78,-.81,.72],[2.58,.77,.59],[1.54,1.08,.35]];
+    let crest=0;for(const [cx,cz,h] of peaks)crest=Math.max(crest,h-.82*Math.abs(x-cx)-.69*Math.abs(z-cz));
+    return 1.025+edge*(.06+Math.max(.02,crest)+.035*Math.sin(9*x+z)*Math.sin(8*z))*Math.min(1,(t-.60)*16);
+  }
+  for(const [xa,xb,m] of [[-3.12,-.999,sediment],[-.999,.624,plain],[.624,3.12,qinling]] as const){
+    model.put(surface(48,36,(u,v)=>{const x=xa+(xb-xa)*u,z=(v-.5)*3.22;return [x,terrain(x,z),z];},true),m);
+  }
+  for(let j=0;j<4;j++)for(let k=0;k<7;k++)model.box((j+k)%3?P.moss:ochreField,-.83+j*.35,1.085,-1.24+k*.37,.255,.017,.255);
+  for(const [xx,zz,label,y] of [[-2.38,-.89,'陕北',1.87],[-.18,-1.12,'关中',1.43],[2.11,-1.07,'陕南',1.84]] as [number,number,string,number][]){
+    model.cyl(M.brass,xx,y-.23,zz,.018,.48,6);plaque(model,label,xx,y,zz,.53,.18);}
+  for(const river of [0,1]){
+    const nodes=Array.from({length:48},(_,j)=>{const t=j/47,x=river?.80+2.16*t:-.86+1.42*t;
+      const z=river?.54+.17*Math.sin(x*3.6):.35+.27*Math.sin(t*6);return [x,terrain(x,z)+.025,z] as [number,number,number];});
+    model.line(P.jade,nodes,river?.029:.047,7);
+  }
   plaque(model,'三秦山川',0,.57,1.83,1.78,.34);model.finish();
   for(let j=-1;j<=1;j++){
     const xx=21+j*1.54;p.box(M.limestone,xx,.29,.41,1.23,.54,.98);
@@ -223,7 +281,11 @@ export function craftHalls(parent:T.Group){
     const ink=sign(['長安','碑林','古刻'][j+1],'#314247','#c3c1aa',.52);
     p.put(card,ink,[xx,1.57,.497],[.59,1.20,1]);
   }
-  table(p,21.0,2.04,4.53,1.0);for(let j=-1;j<=1;j++){p.put(card,P.ivory,[21.0+j*.88,.796,2.02],[.67,.76,1],[-Math.PI/2,0,0]);p.ball(P.ink,[21.25+j*.88,.88,2.18],[.11,.083,.093]);}
+  table(p,21.0,2.04,4.53,1.0);for(let j=-1;j<=1;j++){
+    const page=j<0?P.ivory:sign(j===0?'長':'長 安',j===0?'#827d72':'#3e4140','#eee3c8',.87);
+    if(j===1)p.put(surface(12,12,(u,v)=>[21.0+j*.88+(u-.5)*.67,.798+.131*Math.max(0,u+v-1.12)**2,2.02+(v-.5)*.76],true),page);
+    else p.put(card,page,[21.0+j*.88,.796,2.02],[.67,.76,1],[-Math.PI/2,0,0]);p.ball(P.ink,[21.25+j*.88,.88,2.18],[.11,.083,.093]);
+  }
   for(const [xx,zz] of [[-20.6,2.94],[20.3,3.33]])person(parent,'modern',xx,.04,zz,1.0,4);
   for(const [xx,zz] of [[-16.65,3.0],[16.7,-2.34],[-6.05,-4.83],[7.0,-4.83]]){
     const badge=new Part(parent);badge.root.position.set(xx,.049,zz);
@@ -238,5 +300,5 @@ export function craftHalls(parent:T.Group){
     }
   }
   for(const x of [-25.6,-15.2,15.3,25.6])for(const z of [-15.5,-4.78,15.26])postLamp(p,x,.04,z,1.46);
-  p.finish();return(t:number)=>{moveWheel(t);moveShadow(t);paintTiger(t);liftPrint(t);paperCut(t);};
+  p.finish();return(t:number)=>{moveWheel(t);moveShadow(t);paintTiger(t);liftPrint(t);paperCut(t);beat(t);serveTea(t);};
 }

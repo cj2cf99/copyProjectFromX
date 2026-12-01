@@ -114,11 +114,11 @@ export function ringPoints(x: number,z: number,r: number,n: number, angle = Math
 }
 export function lerp(a: number,b: number,t: number) { return a+(b-a)*t; }
 export function interp(a: V,b: V,t: number): V { return [lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)]; }
-export function chamfer(w: number,d: number,h: number,cut=.28,hole?:{x:number,z:number,rx:number,rz:number}) {
+export function chamfer(w: number,d: number,h: number,cut=.28,holes:{x:number,z:number,rx:number,rz:number}[]=[]) {
   const x=w/2,z=d/2;
   const xy=[[-x+cut,-z],[x-cut,-z],[x,-z+cut],[x,z-cut],[x-cut,z],[-x+cut,z],[-x,z-cut],[-x,-z+cut]];
   const shape=new T.Shape(xy.map(([a,b])=>new T.Vector2(a,b)));
-  if(hole){
+  for(const hole of holes){
     const {x:cx,z:cz,rx,rz}=hole,slot=new T.Path();
     slot.moveTo(cx-rx,-cz-rz);slot.lineTo(cx-rx,-cz+rz);slot.lineTo(cx+rx,-cz+rz);slot.lineTo(cx+rx,-cz-rz);slot.closePath();shape.holes.push(slot);
   }

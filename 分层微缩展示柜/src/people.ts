@@ -167,18 +167,57 @@ function portrait(role:Role,variant:number,frame:number){
 }
 type Paper={sprite:T.Sprite, role:Role, variant:number,x:number,y:number,z:number,seed:number,action:boolean,walk?:{dx:number,dz:number,travel:number,pause:number,pace:{value:number},width:number,height:number}};
 const cast:Paper[]=[];
+const verticalPaper=new WeakSet<T.SpriteMaterial>();
+function standUpright(mat:T.SpriteMaterial){
+  if(verticalPaper.has(mat))return;
+  verticalPaper.add(mat);
+  const original=mat.onBeforeCompile.bind(mat),key=mat.customProgramCacheKey();
+  mat.onBeforeCompile=(shader,renderer)=>{
+    original(shader,renderer);
+    shader.vertexShader=shader.vertexShader.replace('mvPosition.xy += rotatedPosition;',`
+      vec3 right=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0]));
+      mvPosition.xyz+=mat3(viewMatrix)*(right*rotatedPosition.x+vec3(0.,rotatedPosition.y,0.));`);
+  };
+  mat.customProgramCacheKey=()=>key+'/upright';
+}
 export function person(parent:T.Object3D,role:Role,x:number,y:number,z:number,height=1.04,variant=0,action=true){
   const artwork=illustratedPaper(role),s=new T.Sprite(artwork??costume(role,variant)??portrait(role,variant%6,0));
+  standUpright(s.material);
   if(artwork){s.name=role;s.userData.keyNpc=true;s.renderOrder=8;s.center.set(.5,.052);s.scale.set(height*.805,height*1.06,1);}
   else if(costume(role,variant)){s.center.set(.5,.011);s.scale.set(height*248/454,height*464/454,1);s.userData.costume=s.material.name;}
   else{s.center.set(.5,.052);s.scale.set(height*288/348,height*412/348,1);}
   s.position.set(x,y,z);parent.add(s);
   cast.push({sprite:s,role,variant,x,y,z,seed:cast.length*2.399,action});return s;
 }
-export function dress(s:T.Sprite,role:Role,variant:number){
-  const h=s.userData.dressHeight??(s.scale.y*348/412);s.userData.dressHeight=h;
-  const m=costume(role,variant);s.material=m??portrait(role,variant%6,0);
-  s.scale.set(m?h*248/454:h*288/348,m?h*464/454:h*412/348,1);s.center.y=m?.011:.052;
+export function journeyVisitor(parent:T.Object3D){
+  const silk=costume('lady',2)!.map!.image as HTMLCanvasElement;
+  const outfits=[false,true].map(tang=>{
+    const map=texture(248,464,c=>{
+      const shape=(d:string,color:string)=>{const p=new Path2D(d);c.fillStyle=color;c.fill(p);c.strokeStyle='#4b4141';c.lineWidth=2;c.stroke(p);};
+      if(tang)c.drawImage(silk,0,0,248,464);
+      else{
+        shape('M88 240 Q122 226 160 240 L167 435 L139 445 L122 302 L114 444 L80 443Z','#46596a');
+        shape('M78 435 Q100 431 114 440 L114 455 L73 455 Q67 448 78 435Z','#eee4c8');
+        shape('M137 437 L164 431 Q182 448 172 455 L138 455Z','#eee4c8');
+        shape('M92 106 Q83 39 115 35 Q153 22 163 66 Q170 97 157 124 L93 127Z','#433638');
+        shape('M99 111 Q123 99 149 109 L163 125 L191 211 L173 220 L151 179 L162 248 Q128 260 85 249 L92 177 L72 217 L55 212 L81 132Z','#467b76');
+        shape('M111 102 L140 102 L143 121 L125 143 L108 120Z','#e3c3a2');
+        shape('M109 109 L126 137 L147 108 L150 128 L129 158 L103 128Z','#efe0b9');
+        shape('M65 211 Q79 208 82 216 L80 231 Q73 240 66 229Z','#d9af8e');
+        shape('M172 213 Q183 207 190 216 L188 229 Q177 238 172 225Z','#d9af8e');
+        c.save();c.beginPath();c.ellipse(130,77,22.5,29,0,0,Math.PI*2);c.clip();c.drawImage(silk,0,0,248,464);c.restore();
+        shape('M99 68 Q98 42 125 39 Q153 36 158 69 Q147 56 136 48 Q117 61 100 72Z','#49383a');
+        c.strokeStyle='#a7c3ac';c.lineWidth=2;c.beginPath();c.moveTo(122,157);c.lineTo(121,247);c.moveTo(92,210);c.lineTo(111,212);c.stroke();
+      }
+      c.strokeStyle='#704f36';c.lineWidth=6;c.beginPath();c.moveTo(154,122);c.lineTo(92,226);c.stroke();
+      shape('M70 221 Q91 216 110 226 L105 253 Q88 260 66 249Z','#326462');
+      c.strokeStyle='#edc777';c.lineWidth=2.4;c.beginPath();c.arc(90,234,5,0,Math.PI*1.65);c.stroke();
+    });
+    const m=new T.SpriteMaterial({map,alphaTest:.15,transparent:true,depthWrite:false,toneMapped:false});
+    m.name=tang?'游客唐装':'游客便装';standUpright(m);return m;
+  });
+  const sprite=person(parent,'lady',0,0,0,1.13,2,false);sprite.name='换装游客';
+  return {sprite,outfits};
 }
 export function stroll(parent:T.Object3D,role:Role,x:number,y:number,z:number,toX:number,toZ:number,height:number,variant:number){
   const sprite=person(parent,role,x,y,z,height,variant),record=cast[cast.length-1],pace={value:0};
@@ -189,6 +228,7 @@ export function stroll(parent:T.Object3D,role:Role,x:number,y:number,z:number,to
       'vec2 q=vMapUv;float hem=1.-smoothstep(.06,.40,q.y);q.x+=gait*hem*.025*sin(q.x*6.283);q.y+=gait*hem*.015*(q.x-.5);diffuseColor*=texture2D(map,q);');
   };
   mat.customProgramCacheKey=()=>'paper-walk';
+  standUpright(mat);
   const dx=toX-x,dz=toZ-z;
   record.walk={dx,dz,travel:Math.hypot(dx,dz)/(.49+(variant%4)*.077),pause:.67+(variant%5)*.18,pace,width:sprite.scale.x,height:sprite.scale.y};
   sprite.name='游逛纸人';sprite.userData.route=[x,z,toX,toZ];return sprite;

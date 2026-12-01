@@ -158,6 +158,7 @@ export const M={
   jade:standard(0x537f78,.43,.32), iron:standard(0x36444a,.59,.51),
   roof:snow(standard(0x35535b,.48,.18)), tile:snow(standard(0x48676a,.42,.24)),
   ridge:snow(standard(0x698181,.43,.25)), soffit:standard(0x423531),
+  greenGlaze:snow(standard(0x255d4d,.34,.12)), greenRoll:snow(standard(0x43816a,.31,.13)),
   stone:snow(standard(0x99978b,.89)), limestone:snow(standard(0xc0b8a0,.85)),
   blocks:snow(new T.MeshStandardMaterial({map:stoneMap,color:0xa7ada2,roughness:.94})),
   vault:standard(0x595d56,.94), earth:standard(0x5a6052,.98), bark:timber(0x654338),

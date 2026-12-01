@@ -46,6 +46,9 @@ export function museumPanel(kind:number){
       for(let k=0;k<8;k++){const col=Array.from(['长安古道','关中山水','碑林翰墨','雁塔题名','晨钟暮鼓','曲江流饮','终南积雪','灞柳风烟'][k]);
         col.forEach((s,j)=>{c.font=(31+(k+j)%3)+'px KaiTi,SimSun,serif';c.fillStyle=j%3===0?'#d1c9ae':'#aeb5a4';c.fillText(s,151+k*60,70+j*47);});}
     }
+    if(kind===4){
+      for(let i=0;i<450;i++){const x=94+r()*511,y=19+r()*232;c.fillStyle=i%3?'#e0d7bc36':'#171f222b';c.fillRect(x,y,1+r()*2.3,1);}
+    }
   });
   return new T.MeshStandardMaterial({map,emissiveMap:map,emissive:0xffffff,emissiveIntensity:.21,roughness:.84});
 }

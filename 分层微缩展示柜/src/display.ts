@@ -38,7 +38,7 @@ export function plaque(p:Part,text:string,x:number,y:number,z:number,w:number,h:
   p.box(M.brass,x,y,z,w+.07,h+.055,.065,ry);
   p.put(card,sign(text,bg,fg,w/h),[x+.038*Math.sin(ry),y,z+.038*Math.cos(ry)],[w,h,1],[0,ry,0]);
 }
-import { halfW,halfD,bath } from './plan';
+import { halfW,halfD,bath,shaftHole } from './plan';
 export { halfW,halfD };
 export function tierDeck(p:Part,y:number,level:number) {
   const base=level===2;
@@ -47,7 +47,7 @@ export function tierDeck(p:Part,y:number,level:number) {
     [-.211,29.89,19.40,.044,M.gold],[-.12,29.57,19.14,.17,M.darkWood],
   ]:[
     [-.50,29.60,19.15,.14,M.darkWood],[-.405,29.70,19.20,.045,M.gold],[-.23,29.60,19.14,.30,M.rosewood],[-.064,29.54,19.08,.04,M.brass],
-  ]) as [number,number,number,number,T.Material][])p.put(chamfer(w+2*halfW-29.4,d+2*halfD-18.9,h,.34,level===1?bath:undefined),m,[0,y+dy,0]);
+  ]) as [number,number,number,number,T.Material][])p.put(chamfer(w+2*halfW-29.4,d+2*halfD-18.9,h,.34,base?[]:level===1?[shaftHole,bath]:[shaftHole]),m,[0,y+dy,0]);
   for(const s of [-1,1])for(let i=0;i<18;i++){
     const x=s*(3.1+i*1.22);
     p.box(M.brass,x,y-(base?.43:.25),halfD+.13,.63,.023,.025);
