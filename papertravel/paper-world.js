@@ -184,7 +184,8 @@ export function sceneryPose(item,v,dt,snap){
 let ridgeMask;
 function visibleRidge(p){
   if(!ridgeMask){ridgeMask=document.createElement('canvas');ridgeMask.width=278;ridgeMask.height=198;}
-  const c=ridgeMask.getContext('2d'),{width,height}=ridgeMask;
+  // 小蒙版每帧擦写后立即盖到主图。保留在 CPU 侧，避免重复同步两张加速画布。
+  const c=ridgeMask.getContext('2d',{willReadFrequently:true}),{width,height}=ridgeMask;
   c.clearRect(0,0,width,height);
   if(p.sheet)c.drawImage(p.sheet,p.variant*200,p.distant?284:0,200,142,0,0,width,height);
   else c.drawImage(p.distant?paperLayer(p.paper,'distant'):p.paper,0,0,width,height);

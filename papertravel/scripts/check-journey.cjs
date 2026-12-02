@@ -4,8 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const sharp=require('sharp');
-const evidence=path.resolve(__dirname,'../docs/reviews/approach');
-const {chrome,portable}=require('./check.cjs');
+const {chrome,portable,evidenceRoot:evidence}=require('./check.cjs');
 const entry=process.env.TRIP_URL||'http://127.0.0.1:51416/';
 
 async function traverse(browser,url,offline,stops,solo){
@@ -16,16 +15,18 @@ async function traverse(browser,url,offline,stops,solo){
   page.on('console',m=>{if(m.text().startsWith('行程已至'))console.log(offline?'FILE':'HTTP',m.text());});
   page.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(new URL(r.url()).pathname);});
   await page.addInitScript(()=>{
-    window.journeyLog={stops:[],chapters:[],modes:[],crossings:[],upright:{},maxTiles:0,maxOrdinary:0,maxPending:0,maxRegions:0,maxGap:0,late:0,frames:0,emptyTV:0,budgetErrors:0};
+    window.journeyLog={stops:[],broadcasts:[],chapters:[],modes:[],crossings:[],upright:{},maxTiles:0,maxOrdinary:0,maxPending:0,maxRegions:0,maxGap:0,late:0,frames:0,emptyTV:0,budgetErrors:0};
     const gaps=Array(201).fill(0);
     const stats=window.journeyLog;let last=0,start=0;
     function sample(ts){
       const stage=document.getElementById('theatre');
       if(stage?.dataset.renderer){
         if(!start)start=ts;
-        const {feature,region,transport,tiles,pending,regions}=stage.dataset,n=Number(tiles);
+        const {feature,broadcast,region,transport,tiles,pending,regions}=stage.dataset,n=Number(tiles);
         const label=document.querySelector('#tv-title').textContent,elapsed=+(ts-start).toFixed(0);
         if(!label)stats.emptyTV++;
+        if(stats.broadcasts.at(-1)?.id!==broadcast)
+          stats.broadcasts.push({id:broadcast,ms:elapsed,title:label,caption:document.querySelector('#tv-caption').textContent});
         if(stats.stops.at(-1)?.id!==feature){
           stats.stops.push({id:feature,region,ms:elapsed,title:label,caption:document.querySelector('#tv-caption').textContent});
           if(stats.stops.length%12===0)console.log('行程已至 '+stats.stops.length+'/48 '+label);
@@ -62,12 +63,21 @@ async function traverse(browser,url,offline,stops,solo){
   await page.waitForFunction(()=>window.journeyLog?.endMs,null,{polling:500,timeout:540000});
   const log=await page.evaluate(()=>window.journeyLog);
   fs.mkdirSync(evidence,{recursive:true});
-  const {chapters}=await import('../stops.js');
+  const {chapters,broadcasts}=await import('../stops.js');
+  assert.deepEqual(log.broadcasts.map(s=>s.id),broadcasts.map(s=>s.id));
+  assert.deepEqual(log.broadcasts.map(s=>s.title),broadcasts.map(s=>s.label??s.name));
+  assert.deepEqual(log.broadcasts.map(s=>s.caption),broadcasts.map(s=>s.caption));
+  for(const [i,s] of broadcasts.entries())assert.ok(log.broadcasts[i].ms/1000<s.arrival,s.id+' 播报应在经过前出现');
   assert.deepEqual(log.chapters.map(c=>c.region),chapters.map(c=>c[1]));
   assert.deepEqual(log.stops.map(s=>s.id),stops.map(s=>s.id));assert.equal(log.emptyTV+log.budgetErrors,0);
   assert.deepEqual(log.stops.map(s=>s.title),stops.map(s=>s.label??s.name));
   assert.deepEqual(log.stops.map(s=>s.caption),stops.map(s=>s.caption));
-  assert.equal(Object.keys(log.upright).length,stops.length);
+  const missing=stops.filter(stop=>!log.upright[stop.id]).map(stop=>stop.id);
+  if(missing.length){
+    const failed='journey-'+(offline?'file':'http')+'-missing.json';
+    fs.writeFileSync(path.join(evidence,failed),JSON.stringify({missing,log},null,2)+'\n');
+  }
+  assert.deepEqual(missing,[],'全程未观测到立稳的地标：'+missing.join('、'));
   for(const [i,s] of stops.entries())assert.ok(log.stops[i].ms/1000<s.arrival,s.id+' 应在经过前上电视');
   const {crossings}=await import('../scene.js');assert.deepEqual(log.crossings,crossings.map(c=>c[3]));
   assert.equal(await page.locator('#route-label').innerText(),'抵达鹿儿岛中央站');
@@ -94,7 +104,7 @@ async function traverse(browser,url,offline,stops,solo){
   log.offline=offline;log.portableSha256=packedHash;log.distinctHTTP=new Set(requests).size;log.errors=errors;log.replayAndShonan=true;
   const name='journey-'+(offline?'file':'http')+(solo?'-solo':'')+'.json';
   fs.writeFileSync(path.join(evidence,name),JSON.stringify(log,null,2)+'\n');
-  console.log(offline?'FILE':'HTTP','480s',log.stops.length,'站',log.frames,'帧',log.endMs,'ms',log.modes.map(m=>m.mode).join('/'),'回访与重播 OK');
+  console.log(offline?'FILE':'HTTP','480s',log.stops.length,'站',log.broadcasts.length,'段',log.frames,'帧',log.endMs,'ms',log.modes.map(m=>m.mode).join('/'),'回访与重播 OK');
   await ctx.close();
 }
 (async()=>{

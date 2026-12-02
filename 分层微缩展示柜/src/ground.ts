@@ -70,13 +70,13 @@ export function buildGround(parent:T.Group){
   const drift=floatingLights(waterGroup),fair=festival(parent),music=musicCourt(parent);
   bank.finish();
   for(const [i,u] of [-.81,-.55,-.26,.10,.15,.49,.78].entries()){
-    person(waterGroup,i%2?'lady':'scholar',arch.x+arch.half*u,bridgeDeck(u)+.018,arch.z+(i%3-1)*.48,.84,i%6);
+    person(waterGroup,i%2?'lady':'scholar',arch.x+arch.half*u,bridgeDeck(u)+.018,arch.z+(i%3-1)*.48,.84,i%6,true,true);
   }
   const water=makeWater(waterGroup),boats=[boat(waterGroup,0),boat(waterGroup,1)];
   for(let j=0;j<2;j++){boats[j].userData.moving=true;person(boats[j],'merchant',.97,.355,.028,.59,j+1,false);}
   plaque(p,'曲 江',waterWest-.12,-.19,12.67,.95,.27,'#3e5751','#f1dba8',Math.PI/2);
   for(const [j,[x,z]] of [[-2.8,4.95],[2.10,4.98],[4.84,-2.3],[-5.6,1.1],[-4.95,-3.77],[17.1,8.88],[18.9,9.0]].entries())
-    person(parent,j%2?'lady':'scholar',x,.025,z,.98,j%6);
+    person(parent,j%2?'lady':'scholar',x,.025,z,.98,j%6,true,true);
   const shape=coinShape(),coins=Array.from({length:6},()=>{const coin=new T.Mesh(shape,M.gold);coin.userData.moving=true;parent.add(coin);return coin;});
   p.put(card,warmPool,[0,.027,2.37],[5.8,2.1,1],[-Math.PI/2,0,0]);p.finish();
   const fauna=skyFauna(parent),wp=new T.Vector3();

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { Part,hoop,tau,surface } from './craft';
+import { Part,hoop,tau,surface,texture } from './craft';
 import { M } from './materials';
 import { P,material } from './display';
 import playersUrl from './art/shadow-players.webp?inline';
@@ -23,7 +23,22 @@ export async function prepareExhibitArt(){
   print.name='华阴实拍冰峰瓶标';
   for(let i=0;i<3;i++){
     workshopPaper.push(new T.SpriteMaterial({map:crop(cast,248*i,0,248,i?464:385),transparent:true,alphaTest:.16,depthWrite:true,toneMapped:false}));
-    sleeveSilk.push(new T.MeshStandardMaterial({map:crop(cast,248*i+64,468,120,56),roughness:.86,side:T.DoubleSide,emissive:0x25190e,emissiveIntensity:.25}));
+    let sleeve=crop(cast,248*i+64,468,120,56);
+    if(i===0){
+      // 袖筒上的花枝按手臂尺度重复，接缝处沿经向延续。
+      sleeve=texture(192,256,c=>{
+        c.fillStyle='#a64d3c';c.fillRect(0,0,192,256);
+        for(let k=0;k<256;k+=3){c.fillStyle=k%2?'#db967b40':'#693f3736';c.fillRect(0,k,192,1);}
+        for(let row=-1;row<4;row++)for(let col=-1;col<3;col++){
+          const x=col*96+(row%2)*48,y=row*88;c.save();c.translate(x,y);
+          c.strokeStyle='#dfad78';c.lineWidth=2.5;c.beginPath();c.moveTo(-24,29);c.bezierCurveTo(-9,9,15,7,19,-22);c.stroke();
+          for(let k=0;k<5;k++){const a=k*tau/5;c.fillStyle='#e9c68e';c.beginPath();c.ellipse(9+7*Math.cos(a),-5+7*Math.sin(a),6,3.6,a,0,tau);c.fill();}
+          c.fillStyle='#75907a';c.beginPath();c.ellipse(-5,13,7.0,3.3,-.60,0,tau);c.fill();c.restore();
+        }
+      });
+      sleeve.wrapS=T.RepeatWrapping;sleeve.repeat.x=2;sleeve.anisotropy=4;
+    }
+    sleeveSilk.push(new T.MeshStandardMaterial({map:sleeve,roughness:.90,side:T.DoubleSide,emissive:0x25190e,emissiveIntensity:.23}));
   }
 }
 const glass=new T.MeshPhysicalMaterial({color:0x9ab5a6,roughness:.13,metalness:.16,transparent:true,opacity:.26,depthWrite:false,clearcoat:.88});

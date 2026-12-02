@@ -1,21 +1,22 @@
 import * as T from 'three';
 import { rng,texture,tau } from './craft';
 import { artAt,illustratedPaper,costume } from './art';
+import { drawVisitorHead,visitorCount,visitorInCostume,visitorSkin } from './visitors';
 
 export type Role='lady'|'scholar'|'merchant'|'drummer'|'emperor'|'consort'|'opera'|'dan'|'musician'|'modern'|'commuter'|'audience'|'robe'|'warrior'|'monk';
 const outfits=[['#b54c42','#f4cd92','#354e54'],['#377f78','#f4d6a0','#ae5446'],['#857297','#e9cb9d','#446667'],['#ce8063','#f4dba9','#467578'],['#617b98','#ead3a1','#a14743'],['#b09654','#f9e2af','#794344']];
 const portraits=new Map<string,T.SpriteMaterial>();
-function portrait(role:Role,variant:number,frame:number){
-  const key=[role,variant%6,frame].join('/');
+function portrait(role:Role,variant:number,frame:number,look=0){
+  const key=[role,variant%6,frame,look].join('/');
   const old=portraits.get(key);if(old)return old;
   const map=texture(288,412,c=>{
     const [first,second,third]=outfits[variant%6], r=rng(241+variant);
     const opera=role==='opera'||role==='dan';
     const female=['lady','consort','dan','robe'].includes(role),modern=role==='modern'||role==='commuter'||role==='audience',seated=role==='audience';
     const base=role==='emperor'?'#dd9a36':role==='consort'?'#c44943':role==='opera'?'#b74135':role==='dan'?'#418e94':role==='monk'?'#ad6641':first;
-    const edge='#443633',gold='#f6cf81',skin=role==='warrior'?'#b48c70':'#ecc09b',dark='#302d32';
+    const edge='#443633',gold='#f6cf81',skin=modern?visitorSkin(look):role==='warrior'?'#b48c70':'#ecc09b',dark='#302d32';
     c.lineCap='round';c.lineJoin='round';
-    function shape(d:string,fill:string,stroke=edge,w=2.8){const path=new Path2D(d);c.fillStyle=fill;c.fill(path);if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke(path);}}
+    function shape(d:string,fill:string|CanvasGradient,stroke=edge,w=modern?1.65:2.8){const path=new Path2D(d);c.fillStyle=fill;c.fill(path);if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke(path);}}
     function line(d:string,color:string,w:number){c.strokeStyle=color;c.lineWidth=w;c.stroke(new Path2D(d));}
     function ellipse(x:number,y:number,rx:number,ry:number,color:string,stroke=''){c.beginPath();c.ellipse(x,y,rx,ry,0,0,tau);c.fillStyle=color;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=2;c.stroke();}}
     const shoes=modern?'#d9c9ab':'#433a39';
@@ -26,7 +27,11 @@ function portrait(role:Role,variant:number,frame:number){
     }
     if(modern){
       shape(seated?'M106 240 Q139 248 176 240 Q193 253 181 272 L160 285 L163 352 L145 354 L136 280 L152 263 L126 266 L112 282 L108 353 L90 353 L91 271 Q91 252 106 240Z':'M105 245 L180 244 L176 371 L148 372 L140 284 L131 373 L99 371Z',role==='commuter'?'#343e51':'#536573');
-      shape('M105 157 Q118 141 143 141 Q165 142 178 154 L192 246 Q157 258 98 246Z',base);
+      const cloth=c.createLinearGradient(100,147,188,241);
+      cloth.addColorStop(0,new T.Color(base).lerp(new T.Color(0xf3ddbc),.25).getStyle());
+      cloth.addColorStop(.41,base);cloth.addColorStop(1,new T.Color(base).multiplyScalar(.60).getStyle());
+      shape('M105 157 Q118 141 143 141 Q165 142 178 154 L192 246 Q157 258 98 246Z',cloth);
+      line('M117 183 Q122 205 111 222 M179 197 Q166 206 172 231','#50484050',1.8);
       shape('M105 156 Q92 158 87 175 L72 226 L89 235 L116 190Z',base);
       shape('M178 153 Q191 156 197 173 L213 208 L199 218 L173 188Z',base);
       ellipse(82,231,9,11,skin);ellipse(206,214,9,10,skin);
@@ -107,7 +112,8 @@ function portrait(role:Role,variant:number,frame:number){
     }
     if(role==='robe'){
       line('M109 153 L144 138 L177 154 M144 139 q-1 -9 5 -11 q7 -8 -3 -11','#ad875c',4);
-    }else{
+    }else if(modern)drawVisitorHead(c,look);
+    else{
       ellipse(142,116,31,34,dark);
       if(female){ellipse(144,85,26,17,dark);ellipse(153,72,17,14,dark);ellipse(123,99,14,16,dark);}
       ellipse(114,122,5,7,skin);ellipse(170,122,5,7,skin);
@@ -155,9 +161,13 @@ function portrait(role:Role,variant:number,frame:number){
         ellipse(143,78,12,13,'#705b4c',edge);
       }else if(female){
         line('M117 93 L165 79',gold,3.5);ellipse(161,77,6,5,third);ellipse(165,74,3,3,gold);
-      }else if(modern){shape('M114 112 Q107 90 123 80 Q147 70 163 86 L171 103 Q153 96 144 89 Q137 101 114 112Z',dark);}
+      }
     }
     c.globalCompositeOperation='source-atop';
+    if(modern){
+      const shade=c.createLinearGradient(75,122,201,195);shade.addColorStop(0,'#ffe2bb32');shade.addColorStop(.52,'#fff4e100');shade.addColorStop(1,'#553d3c39');
+      c.fillStyle=shade;c.fillRect(0,0,288,412);
+    }
     for(let i=0;i<760;i++){c.fillStyle=r()<.5?'rgba(252,235,191,.15)':'rgba(72,43,35,.10)';c.fillRect(r()*288,r()*412,1.1+r()*1.5,1);}
     c.globalCompositeOperation='destination-over';
     c.shadowColor='#f3dcb5';c.shadowBlur=2;
@@ -168,7 +178,7 @@ function portrait(role:Role,variant:number,frame:number){
 type Paper={sprite:T.Sprite, role:Role, variant:number,x:number,y:number,z:number,seed:number,action:boolean,walk?:{dx:number,dz:number,travel:number,pause:number,pace:{value:number},width:number,height:number}};
 const cast:Paper[]=[];
 const verticalPaper=new WeakSet<T.SpriteMaterial>();
-function standUpright(mat:T.SpriteMaterial){
+export function standUpright(mat:T.SpriteMaterial){
   if(verticalPaper.has(mat))return;
   verticalPaper.add(mat);
   const original=mat.onBeforeCompile.bind(mat),key=mat.customProgramCacheKey();
@@ -180,8 +190,14 @@ function standUpright(mat:T.SpriteMaterial){
   };
   mat.customProgramCacheKey=()=>key+'/upright';
 }
-export function person(parent:T.Object3D,role:Role,x:number,y:number,z:number,height=1.04,variant=0,action=true){
-  const artwork=illustratedPaper(role),s=new T.Sprite(artwork??costume(role,variant)??portrait(role,variant%6,0));
+let nextVisitor=0;
+export function person(parent:T.Object3D,role:Role,x:number,y:number,z:number,height=1.04,variant=0,action=true,touring=false){
+  const contemporary=role==='modern'||role==='commuter'||role==='audience';
+  const look=(contemporary||touring)?nextVisitor++*5%visitorCount:0;
+  const artwork=illustratedPaper(role),clothes=costume(role,variant);
+  const fabric=variant%6;
+  const s=new T.Sprite(artwork??(clothes&&touring?visitorInCostume(clothes,look):clothes)??portrait(role,fabric,0,look));
+  s.userData.visitor=contemporary||touring;
   standUpright(s.material);
   if(artwork){s.name=role;s.userData.keyNpc=true;s.renderOrder=8;s.center.set(.5,.052);s.scale.set(height*.805,height*1.06,1);}
   else if(costume(role,variant)){s.center.set(.5,.011);s.scale.set(height*248/454,height*464/454,1);s.userData.costume=s.material.name;}
@@ -191,6 +207,7 @@ export function person(parent:T.Object3D,role:Role,x:number,y:number,z:number,he
 }
 export function journeyVisitor(parent:T.Object3D){
   const silk=costume('lady',2)!.map!.image as HTMLCanvasElement;
+  const stride={value:0};
   const outfits=[false,true].map(tang=>{
     const map=texture(248,464,c=>{
       const shape=(d:string,color:string)=>{const p=new Path2D(d);c.fillStyle=color;c.fill(p);c.strokeStyle='#4b4141';c.lineWidth=2;c.stroke(p);};
@@ -214,13 +231,24 @@ export function journeyVisitor(parent:T.Object3D){
       c.strokeStyle='#edc777';c.lineWidth=2.4;c.beginPath();c.arc(90,234,5,0,Math.PI*1.65);c.stroke();
     });
     const m=new T.SpriteMaterial({map,alphaTest:.15,transparent:true,depthWrite:false,toneMapped:false});
+    m.onBeforeCompile=shader=>{
+      shader.uniforms.stride=stride;
+      shader.fragmentShader='uniform float stride;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+        vec2 q=vMapUv;
+        float side=2.*smoothstep(.45,.55,q.x)-1.;
+        float leg=1.-smoothstep(.075,.44,q.y);
+        q.y-=max(0.,side*stride)*leg*.068;
+        q.x-=stride*(leg*(.018+.027*side)-.022*smoothstep(.20,.43,q.y)*(1.-smoothstep(.70,.99,q.y)));
+        diffuseColor*=texture2D(map,q);`);
+    };
+    m.customProgramCacheKey=()=>'visitor-footstep';
     m.name=tang?'游客唐装':'游客便装';standUpright(m);return m;
   });
   const sprite=person(parent,'lady',0,0,0,1.13,2,false);sprite.name='换装游客';
-  return {sprite,outfits};
+  return {sprite,outfits,stride};
 }
-export function stroll(parent:T.Object3D,role:Role,x:number,y:number,z:number,toX:number,toZ:number,height:number,variant:number){
-  const sprite=person(parent,role,x,y,z,height,variant),record=cast[cast.length-1],pace={value:0};
+export function stroll(parent:T.Object3D,role:Role,x:number,y:number,z:number,toX:number,toZ:number,height:number,variant:number,touring=false){
+  const sprite=person(parent,role,x,y,z,height,variant,true,touring),record=cast[cast.length-1],pace={value:0};
   const mat=sprite.material.clone();sprite.material=mat;
   mat.onBeforeCompile=shader=>{
     shader.uniforms.gait=pace;
@@ -241,18 +269,37 @@ export function animatePeople(t:number){
       const w=a.walk,half=w.travel+w.pause,u=(t+a.seed)%(2*half),q=Math.min(1,(u%half)/w.travel);
       const ease=q*q*(3-2*q),progress=u<half?ease:1-ease,step=Math.sin(t*7.8+a.seed)*Math.sin(Math.PI*q);
       w.pace.value=step;
-      a.sprite.position.set(a.x+w.dx*progress,a.y+.033*Math.abs(step),a.z+w.dz*progress);
+      a.sprite.position.set(a.x+w.dx*progress,a.y+(a.sprite.userData.visitor?0:.033*Math.abs(step)),a.z+w.dz*progress);
       a.sprite.scale.set(w.width*(1+.026*step),w.height*(1-.010*Math.abs(step)),1);continue;
     }
     const opera=a.role==='opera'||a.role==='dan', excited=opera||a.role==='drummer';
     const v=t*(excited?2.5:.85)+a.seed;
-    a.sprite.position.set(a.x+Math.sin(v*.57)*(excited?.044:.035),a.y+Math.abs(Math.sin(v))*(excited?.052:.020),a.z);
+    a.sprite.position.set(a.x+Math.sin(v*.57)*(excited?.044:.035),a.y+(a.sprite.userData.visitor?0:Math.abs(Math.sin(v))*(excited?.052:.020)),a.z);
     if(opera&&!illustratedPaper(a.role)){const phase=(Math.floor((t*2.6+a.seed+1000))%4);a.sprite.material=portrait(a.role,a.variant,phase===3?1:phase);}
   }
 }
 
 /** 全柜远景按楼层和纸样绘制普通游客。绕看时仍沿竖轴转身，近景使用各自的原纸偶。 */
 export function distantPeople(levels:T.Group[]){
+  const footMap=texture(128,96,c=>{
+    function soft(x:number,y:number,w:number,h:number,opacity:number){
+      c.save();c.translate(x,y);c.scale(w,h);
+      const ink=c.createRadialGradient(0,0,0,0,0,1);ink.addColorStop(0,'rgba(45,35,31,'+opacity+')');ink.addColorStop(.56,'rgba(53,44,39,'+opacity*.65+')');ink.addColorStop(1,'rgba(53,44,39,0)');
+      c.fillStyle=ink;c.fillRect(-1,-1,2,2);c.restore();
+    }
+    soft(64,48,60,43,.28);for(const x of [38,90])soft(x,49,30,24,.90);
+  });
+  const footMat=new T.MeshBasicMaterial({map:footMap,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+  const paperFeet=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2);
+  const soles=levels.map(floor=>{
+    const people=cast.filter(({sprite})=>{
+      if(!sprite.userData.visitor)return false;
+      let ancestor:T.Object3D|null=sprite.parent;while(ancestor&&ancestor!==floor)ancestor=ancestor.parent;return ancestor===floor;
+    });
+    const mesh=new T.InstancedMesh(paperFeet,footMat,people.length);mesh.name='游客鞋底接影';mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);floor.add(mesh);
+    return {mesh,floor,people};
+  });
+  const shoe=new T.Object3D();
   const groups=new Map<string,{floor:T.Group,people:T.Sprite[]}>();
   for(const {sprite,walk,role} of cast){
     if(walk||sprite.userData.keyNpc||sprite.name==='换装游客'||role==='opera'||role==='dan')continue;
@@ -284,7 +331,17 @@ export function distantPeople(levels:T.Group[]){
     return {floor,people,mesh};
   });
   let active=false;
-  return (far:boolean)=>{
+  return (far:boolean,camera:T.Camera)=>{
+    const axis=camera.matrixWorld.elements;shoe.rotation.y=Math.atan2(-axis[2],axis[0]);
+    for(const {mesh,floor,people} of soles){
+      mesh.visible=!far&&floor.visible;if(!mesh.visible)continue;
+      inverse.copy(floor.matrixWorld).invert();
+      people.forEach(({sprite},i)=>{
+        shoe.position.setFromMatrixPosition(sprite.matrixWorld).applyMatrix4(inverse);shoe.position.y-=.001;
+        const h=sprite.scale.y;shoe.scale.set(.46*h,1,.17*h);shoe.updateMatrix();mesh.setMatrixAt(i,shoe.matrix);
+      });
+      mesh.instanceMatrix.needsUpdate=true;
+    }
     for(const {floor,people,mesh} of batches){
       if(far!==active){
         for(const person of people){if(far)person.layers.disable(0);else person.layers.enable(0);}

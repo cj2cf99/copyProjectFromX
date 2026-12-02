@@ -46,7 +46,7 @@ export function buildLift(scene:T.Scene,groups:T.Group[]){
   p.box(P.teal,0,.85,-.53,1.32,1.48,.075);p.box(P.steel,0,1.66,0,1.41,.095,1.15);
   for(const side of [-1,1]){p.box(M.brass,side*.65,.90,.46,.043,1.50,.055);p.box(P.glass,side*.65,.40,0,.051,.46,1.08);}
   p.box(P.cream,0,1.58,0,.94,.044,.58);p.finish();
-  const {sprite:rider,outfits}=journeyVisitor(scene),riderWidth=rider.scale.x;
+  const {sprite:rider,outfits,stride}=journeyVisitor(scene);
   const doors=[-1,1].map(s=>{const d=new Part(rig);
     doorFrame(d,.56,.64,P.steel);d.box(M.brass,s*.26,.83,.605,.022,.65,.018);
     d.finish();return d.root;});
@@ -62,7 +62,8 @@ export function buildLift(scene:T.Scene,groups:T.Group[]){
     shafts.root.position.y=levels[2]+.06;shafts.root.scale.y=(following?Math.max(cut,y+1.72):cut)-shafts.root.position.y;
     rider.material=outfits[v.ancient?1:0];
     rider.position.set(v.x,feet,v.z);rider.visible=v.floor>=top;
-    rider.scale.x=riderWidth*(v.walking?1+.036*Math.sin(t*7):1);
+    stride.value=v.step;
+    rider.material.rotation=v.step*.013;
     indicators.forEach((row,i)=>row.forEach(lamp=>lamp.material=v.floor===i&&v.open>.1?P.jade:P.honey));
     landings.forEach((pair,i)=>pair.forEach((leaf,k)=>leaf.position.x=(k?1:-1)*(.35+.54*(v.floor===i?v.open:0))));
     doors.forEach((d,i)=>d.position.x=(i?1:-1)*(.326+.54*v.open));

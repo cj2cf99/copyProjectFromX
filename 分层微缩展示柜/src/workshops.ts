@@ -1,11 +1,14 @@
 import * as T from 'three';
-import { Part,Y,hoop,surface,tau,texture } from './craft';
+import { Part,Y,card,hoop,surface,tau,texture } from './craft';
 import { M } from './materials';
 import { P,material } from './display';
 import { workshopPaper,sleeveSilk } from './exhibit-art';
+import { costume } from './art';
+import { standUpright } from './people';
+import { contact } from './waterfront';
 
 export type CourtAction=(time:number,camera:T.Camera)=>void;
-const skin=material(0xeab792,.85),thread=material(0xd99a55,.77),binding=material(0xe2bd81,.62),cane=material(0xe7c38d,.72);
+const skin=material(0xd5a482,.94),thread=material(0xd99a55,.77),binding=material(0xb99970,.89),cane=material(0xe7c38d,.72);
 const smooth=(x:number,a:number,b:number)=>T.MathUtils.smoothstep(x,a,b);
 const vector=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 function moving(parent:T.Object3D,name:string){
@@ -13,8 +16,17 @@ function moving(parent:T.Object3D,name:string){
 }
 function lathe(rows:number[][],n=24){return new T.LatheGeometry(rows.map(([r,h])=>new T.Vector2(r,h)),n);}
 const upperCut=lathe([[.033,0],[.092,.11],[.105,.45],[.078,1]],12);
-const lowerCut=lathe([[.073,0],[.096,.24],[.122,.72],[.107,.94],[.087,1]],14);
-const cuffCut=lathe([[.105,.91],[.113,.945],[.094,.986],[.086,1],[.025,.993]],14);
+const lowerCut=lathe([[.070,0],[.085,.24],[.094,.72],[.078,.94],[.065,1]],16);
+const cuffCut=lathe([[.080,.92],[.083,.946],[.071,.974],[.065,.988],[.057,.984]],16);
+const handPaper=new T.MeshBasicMaterial({color:0xf0e2d1,side:T.DoubleSide,transparent:true,alphaTest:.16,map:texture(112,80,c=>{
+  const g=c.createLinearGradient(20,12,64,68);g.addColorStop(0,'#f2cfaa');g.addColorStop(.60,'#ddb18c');g.addColorStop(1,'#bb886a');
+  c.fillStyle=g;c.strokeStyle='#9e735d';c.lineWidth=1.25;c.lineJoin='round';c.lineCap='round';
+  const palm=new Path2D('M6 34 Q25 31 36 24 Q47 17 57 20 L72 15 Q78 15 75 20 L62 27 Q68 26 76 23 L95 21 Q100 22 96 26 L77 32 L99 29 Q105 30 99 35 L78 41 L96 39 Q101 40 96 45 L73 52 L84 51 Q89 52 85 56 L64 62 Q51 63 38 55 L12 55 Z');
+  c.fill(palm);c.stroke(palm);
+  for(const d of ['M42 29 Q51 30 58 27','M49 43 Q56 37 63 36','M56 52 Q61 49 66 49']){
+    c.strokeStyle='#bb8b71';c.stroke(new Path2D(d));
+  }
+})});
 const wristCut=lathe([[.031,0],[.042,.32],[.032,1]],10);
 const brocade=new T.MeshStandardMaterial({roughness:.94,side:T.DoubleSide,map:texture(640,320,c=>{
   c.fillStyle='#9a3f3e';c.fillRect(0,0,640,320);
@@ -31,16 +43,46 @@ const brocade=new T.MeshStandardMaterial({roughness:.94,side:T.DoubleSide,map:te
   }
   for(let y=0;y<320;y+=3){c.fillStyle=y%2?'#472f251d':'#ffebbb32';c.fillRect(0,y,640,1);}
 })});
-function paperWorker(parent:T.Object3D,name:string,style:number,x:number,y:number,z:number,height:number){
+// 示意手直接跟随操作点，整张人物原画保留自然站姿。
+const gestureInk=new T.SpriteMaterial({transparent:true,alphaTest:.09,depthWrite:false,toneMapped:false,map:texture(144,112,c=>{
+  c.lineJoin='round';c.lineCap='round';
+  const outline=new Path2D('M120 63 L106 83 Q99 93 85 90 L63 84 Q52 80 45 70 L29 56 Q23 48 30 44 Q35 41 43 47 L53 53 L29 30 Q24 24 29 20 Q34 16 41 21 L68 40 L52 23 Q48 18 53 15 Q58 11 65 17 L85 33 L78 24 Q76 19 81 17 Q86 16 91 21 L107 35 Q118 45 120 63 Z');
+  c.strokeStyle='#41695f';c.lineWidth=8;c.stroke(outline);
+  c.fillStyle='rgba(213,239,215,.93)';c.fill(outline);
+  c.strokeStyle='#9fbf9c';c.lineWidth=2.5;c.stroke(new Path2D('M56 52 Q66 55 72 50 M72 37 L82 46 M90 29 L99 39'));
+})});
+let shopCoat:T.SpriteMaterial;
+export function shopWorker(parent:T.Object3D,name:string,x:number,y:number,z:number,height:number){
+  if(!shopCoat){
+    const source=costume('merchant',1)!;
+    const map=texture(248,464,c=>{
+      c.drawImage(source.map!.image,0,0,248,464);
+      const fade=c.createLinearGradient(0,140,0,250);
+      fade.addColorStop(0,'rgba(96,49,49,0)');fade.addColorStop(1,'rgba(96,49,49,.34)');
+      c.globalCompositeOperation='source-atop';c.fillStyle=fade;c.fillRect(0,140,248,324);
+    });
+    shopCoat=source.clone();shopCoat.map=map;shopCoat.toneMapped=true;shopCoat.color.setHex(0xf0e7d6);standUpright(shopCoat);
+  }
+  const body=new T.Sprite(shopCoat),hand=new T.Sprite(gestureInk);
+  body.name=name+'纸像';body.center.set(.5,.011);body.position.set(x,y,z);body.scale.set(height*248/454,height*464/454,1);
+  hand.name=name+'操作示意手';hand.center.set(.26,.64);hand.scale.set(.174,.135,1);parent.add(body,hand);
+  body.userData.moving=true;hand.userData.moving=true;
+  const front=vector();
+  return (camera:T.Camera,target:T.Vector3)=>{
+    front.setFromMatrixColumn(camera.matrixWorld,2);
+    hand.position.copy(target).addScaledVector(front,.042);
+  };
+}
+export function paperWorker(parent:T.Object3D,name:string,style:number,x:number,y:number,z:number,height:number){
   const root=moving(parent,name),base=vector(x,y,z),body=new T.Sprite(workshopPaper[style].clone());
-  body.name=name+'纸像';body.center.set(.5,style?0:.31);body.scale.set(height*248/(style?464:385),height,1);root.add(body);
+  body.name=name+'纸像';body.center.set(.5,style===1?13/464:style===2?15/464:.31);body.scale.set(height*248/(style?464:385),height,1);root.add(body);
+  if(style){body.material.toneMapped=true;body.material.color.setHex(0xf0e7d6);}
   const right=vector(),up=vector(),front=vector(),sleeve=sleeveSilk[style],width=body.scale.x;
   const arms=[-1,1].map(side=>{
     const upper=new T.Mesh(upperCut,sleeve),lower=new Part(root),palm=new Part(root),wrist=new T.Mesh(wristCut,skin);
     root.add(upper,wrist);lower.put(lowerCut,sleeve);lower.put(cuffCut,binding);
     palm.root.name=name+(side<0?'左手':'右手');palm.root.scale.setScalar(.85);
-    palm.ball(skin,[0,0,0],[.055,.038,.035]);palm.ball(skin,[side*.031,.028,.015],[.029,.023,.020]);
-    for(let k=0;k<3;k++)palm.ball(skin,[side*(.026+.012*k),-.016+.012*k,.015],[.032,.011,.014]);
+    palm.put(card,handPaper,[-side*.014,0,.008],[-side*.146,.096,1]);
     return {upper,wrist,cuff:vector(),lower:lower.finish(),hand:palm.finish(),shoulder:vector(),elbow:vector()};
   });
   const axis=vector();
@@ -56,7 +98,8 @@ function paperWorker(parent:T.Object3D,name:string,style:number,x:number,y:numbe
       shoulder.copy(body.position).addScaledVector(right,dx*cs-dy*sn).addScaledVector(up,dx*sn+dy*cs).addScaledVector(front,.014);
       elbow.lerpVectors(shoulder,w,.49).addScaledVector(right,s*.095*facing).addScaledVector(front,.045);elbow.y-=.13;
       cuff.lerpVectors(elbow,w,.79);
-      segment(upper,shoulder,elbow);segment(lower,elbow,cuff);segment(wrist,cuff,w);hand.position.copy(w);hand.quaternion.copy(camera.quaternion);
+      segment(upper,shoulder,elbow);segment(lower,elbow,cuff);segment(wrist,cuff,w);
+      hand.position.copy(w).addScaledVector(front,.029);hand.quaternion.copy(camera.quaternion);
     });
   };
 }
@@ -114,26 +157,34 @@ export function pitchPotCourt(p:Part):CourtAction{
   const parent=p.root,cz=.26;
   const vessel=lathe([[.07,.0],[.20,.02],[.203,.071],[.131,.108],[.190,.18],[.248,.34],[.216,.48],[.111,.60],
     [.078,.69],[.079,.805],[.110,.824],[.108,.866],[.070,.869],[.061,.835],[.059,.62],[.11,.52],[.016,.22]],40);
-  p.put(vessel,M.bronze,[0,.16,cz]);
+  const deck=.1505;
+  contact(p,0,deck+.002,cz,.60,.46);p.put(vessel,M.bronze,[0,deck,cz]);
   for(const [r,y] of [[.178,.192],[.237,.515],[.212,.622],[.085,.925],[.105,1.006]])p.put(hoop(r,.012,34),M.brass,[0,y,cz],[1,1,1],[Math.PI/2,0,0]);
   for(const s of [-1,1])p.put(hoop(.076,.020,22),M.bronze,[s*.114,.862,cz],[1,.78,1]);
   for(let j=0;j<12;j++){const a=j*tau/12;p.ball(M.brass,[.223*Math.sin(a),.553,cz+.223*Math.cos(a)],[.023,.033,.019]);}
   const cast=[-1,1].map((s,i)=>{
     const x=s*1.32,z=s*.055-.12;
-    const actor=paperWorker(parent,i?'投壶女客':'投壶男客',i+1,x,.16,z,i?1.72:1.84);
+    const actor=paperWorker(parent,i?'投壶女客':'投壶男客',i+1,x,deck,z,i?1.72:1.84);
+    const feet=new Part(parent);feet.root.userData.moving=true;feet.root.position.set(x,deck+.002,z);
+    for(const side of [-1,1]){
+      const dx=side*(i?.043:.160);contact(feet,dx,0,0,i?.15:.24,.17);
+      contact(feet,dx,.0008,.004,i?.085:.154,.075);
+    }
+    feet.finish();
+    contact(p,s*1.04,deck+.002,.34,.33,.30);
     for(let k=0;k<3;k++)p.rod(M.wheelWood,[s*1.04+k*.038,.28,.33],[s*1.03+(k-1)*.069,.77+k*.037,.36],.015,7);
     p.put(lathe([[.085,0],[.112,.018],[.095,.28],[.105,.32],[.083,.33],[.069,.24]],18),M.timber,[s*1.04,.165,.34]);
     p.put(hoop(.100,.012,24),M.brass,[s*1.04,.448,.34],[1,1,1],[Math.PI/2,0,0]);
     const tally=new Part(parent);tally.root.name=i?'乙方木筹':'甲方木筹';tally.root.userData.moving=true;
     tally.cyl(cane,0,.256,0,.023,.512,10);tally.ball(binding,[0,0,0],[.022,.024,.022]);
     for(const y of [.377,.411,.485])tally.cyl(i?P.teal:P.fabric,0,y,0,.025,.029,10);tally.finish();
-    return {s,i,x,z,actor,tally:tally.root,hands:[vector(),vector()]};
+    return {s,i,x,z,actor,feet:feet.root,tally:tally.root,hands:[vector(),vector()]};
   });
   const take=vector(),aim=vector(),release=vector(),follow=vector(),w=vector(),tip=vector(),start=vector(),end=vector(),direction=vector();
   const turnTime=3.55;
   return(t,camera)=>{
     const turn=Math.floor(t/turnTime),f=t/turnTime-turn;
-    for(const {s,i,x,z,actor,tally,hands} of cast){
+    for(const {s,i,x,z,actor,feet,tally,hands} of cast){
       const active=turn%2===i,handIndex=s<0?1:0,settle=smooth(f,.62,.90);
       take.set(s*1.04,.695,.34);aim.set(s*1.28,1.56,z+.24);release.set(s*.82,1.58,cz+.045);follow.set(s*.94,1.17,cz+.075);
       if(active){
@@ -159,7 +210,9 @@ export function pitchPotCourt(p:Part):CourtAction{
       tally.visible=active||f<.81;tally.position.copy(tip);tally.quaternion.setFromUnitVectors(Y,direction);
       hands[handIndex].copy(w);hands[1-handIndex].set(x+s*.153,1.033+.027*Math.sin(f*tau),z+.20);
       const gesture=active?Math.sin(Math.PI*smooth(f,.07,.74)):.14*Math.sin(f*tau);
-      actor(camera,s*.038*gesture,.025*gesture,hands);
+      const right=camera.matrixWorld.elements;
+      feet.rotation.y=Math.atan2(-right[2],right[0]);
+      actor(camera,s*.012*gesture,-.004,hands);
     }
   };
 }

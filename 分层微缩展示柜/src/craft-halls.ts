@@ -4,6 +4,7 @@ import { M,slab } from './materials';
 import { P,material,luminous,plaque,sign,floorTiles,postLamp } from './display';
 import { shadowInk } from './exhibit-art';
 import { person,stroll } from './people';
+import { shopWorker } from './workshops';
 
 const glaze=material(0x84b5a0,.21,.25),kilnBrick=material(0xaa7051);
 const dye=[M.crimson,P.honey,P.teal,P.ink], litSilk=luminous(0xf2c27f,.59);
@@ -221,59 +222,121 @@ export function craftHalls(parent:T.Group){
   const paperCut=printRoom(room(parent,10.7,-10.57,'陕北剪纸',P.fabric),true);
   // 汉中茶席以焙笼、茶罐、白瓷盖碗和分茶长案组成。
   const tea=room(parent,21.04,-8.92,'汉中茶席',P.teal),q=new Part(tea);
+  const teaColor=material(0xa57239,.36),teaLevel=.896,teaGlaze=material(0x78a995,.45,.08);
+  const serving=new Part(tea);serving.root.name='本次接茶的中盏';serving.root.userData.moving=true;
+  serving.put(bowl,P.ivory,[0,0,0],[.24,.26,.24]);serving.finish();
+  const brew=new T.Mesh(new T.CylinderGeometry(1,1,.002,32),teaColor);serving.root.add(brew);
   table(q,0,.26,5.21,1.34);for(let j=0;j<6;j++){
-    q.put(bowl,P.ivory,[-1.94+j*.76,.81,.50],[.34,.39,.34]);q.cyl(glaze,-1.94+j*.76,.98,.50,.148,.036,12,.63);
+    if(j!==3){
+      q.put(bowl,P.ivory,[-1.94+j*.76,.786,.50],[.24,.26,.24]);q.cyl(teaColor,-1.94+j*.76,teaLevel,.50,.101,.010,24);
+    }
     q.cyl(M.wheelWood,-1.96+j*.76,.87,-.11,.16,.16,10);q.cyl(P.moss,-1.96+j*.76,.97,-.11,.135,.044,10);
   }
   for(const x of [-1.65,.0,1.65]){
     q.cyl(M.timber,x,.55,-1.15,.53,.68,14);q.cyl(M.wheelWood,x,.91,-1.15,.62,.13,20);
     for(let j=0;j<9;j++)q.rod(M.brass,[x-.37+j*.093,.986,-1.47],[x-.37+j*.093,.986,-.82],.014,5);
   }
-  const pour=new Part(tea);pour.root.name='汉中分茶壶';pour.root.userData.moving=true;pour.root.position.set(.61,1.15,.445);
-  pour.ball(glaze,[0,.055,0],[.177,.135,.153]);pour.cyl(P.ivory,0,.177,0,.113,.026,16);
-  pour.ball(glaze,[0,.207,0],[.033,.025,.033]);pour.rod(glaze,[-.120,.09,0],[-.256,.15,.042],.052,10,.54);
-  pour.line(glaze,[[.138,.117,0],[.222,.142,0],[.244,.055,0],[.145,.017,0]],.022,8);
-  pour.ball(M.skin,[.211,.106,.004],[.05,.05,.058]);pour.rod(P.teal,[.22,.114,-.017],[.33,.115,-.16],.063,9);pour.finish();
-  const teaJet=new Part(tea);teaJet.root.name='分茶茶流';teaJet.root.userData.moving=true;teaJet.cyl(P.copper,0,-.5,0,.013,1,8);teaJet.finish();
-  person(tea,'merchant',.99,.19,-.24,1.38,5,false);q.finish();
-  const spout=new T.Vector3();function serveTea(t:number){
-    const f=(1-Math.cos(t*1.35))*.5;pour.root.rotation.z=.14+.76*f;pour.root.position.y=1.17+.09*f;
-    spout.set(-.256,.15,.042).applyEuler(pour.root.rotation).add(pour.root.position);
-    teaJet.root.position.copy(spout);teaJet.root.scale.y=Math.max(.01,spout.y-.984);teaJet.root.visible=f>.51;
+  const pour=new Part(tea);pour.root.name='汉中分茶壶';pour.root.userData.moving=true;pour.root.position.set(.54,1.13,.463);pour.root.scale.setScalar(.70);
+  pour.ball(teaGlaze,[0,.055,0],[.177,.135,.153]);pour.cyl(P.ivory,0,.177,0,.113,.026,16);
+  pour.ball(teaGlaze,[0,.207,0],[.033,.025,.033]);pour.rod(teaGlaze,[-.120,.09,0],[-.256,.15,.042],.052,10,.54);
+  pour.line(teaGlaze,[[.138,.117,0],[.222,.142,0],[.244,.055,0],[.145,.017,0]],.022,8);
+  pour.finish();
+  const teaJet=new Part(tea);teaJet.root.name='分茶茶流';teaJet.root.userData.moving=true;teaJet.cyl(teaColor,0,-.5,0,.007,1,8);teaJet.finish();
+  const server=shopWorker(tea,'分茶茶人',.72,.12,.03,1.51);
+  const grip=new T.Vector3();q.finish();
+  const spout=new T.Vector3(),cupEdge=new T.Vector3(),smooth=T.MathUtils.smoothstep;
+  function serveTea(t:number,camera:T.Camera){
+    const beat=((t%8.4)+8.4)%8.4,f=(1-Math.cos(Math.min(beat*1.35,Math.PI*2)))*.5;
+    pour.root.rotation.z=.14+.76*f;pour.root.position.y=1.13+.064*f;
+    pour.root.updateMatrix();
+    spout.set(-.256,.15,.042).applyMatrix4(pour.root.matrix);
+    grip.set(.211,.106,.004).applyMatrix4(pour.root.matrix);
+    // 注满后留杯展示，品一口再放回空盏。两旁的杯始终留在原位。
+    const lift=smooth(beat,5.53,6.35)*(1-smooth(beat,7.12,7.91)),sip=smooth(beat,6.30,6.68)*(1-smooth(beat,6.98,7.30));
+    const fill=smooth(beat,1.18,3.46)*(1-smooth(beat,6.54,7.05));
+    const level=.038+.071*fill,radius=.030+.074*Math.sqrt(fill);
+    serving.root.position.set(.34+.425*lift+.18*Math.sin(Math.PI*lift),.786+.486*lift,.50-.40*lift);
+    serving.root.rotation.z=-.23*sip;serving.root.updateMatrix();
+    brew.visible=fill>.009;brew.position.y=level;brew.scale.set(radius,1,radius);
+    brew.rotation.z=.22*sip;
+    cupEdge.set(-.073+.144*lift,.065,.018).applyMatrix4(serving.root.matrix);
+    grip.lerp(cupEdge,smooth(beat,5.08,5.49)*(1-smooth(beat,7.92,8.35)));
+    server(camera,grip);
+    teaJet.root.position.copy(spout);teaJet.root.scale.y=Math.max(.01,spout.y-serving.root.position.y-level);teaJet.root.visible=f>.51;
   }
   // 侧厅串联三秦地貌沙盘和碑林拓印台，绕到展柜两侧也有独立的观看内容。
   const model=new Part(parent);model.root.position.set(-20.58,0,.39);
   model.box(M.darkWood,0,.42,0,6.64,.82,3.59);model.box(M.brass,0,.86,0,6.71,.075,3.65);
   model.box(P.teal,0,.94,0,6.51,.095,3.48);
-  // 沙盘从左向右读三种地貌。各段共用连续的高程函数，避免河水悬浮或两块山体相交。
-  const ochreField=material(0xbbab67),sediment=material(0xb68a56),plain=material(0x8fa66e),qinling=material(0x62886e);
+  // 各地貌共用一张地表，沟、田和水都按同一高程贴地。
+  const wei=(x:number)=>.12+.19*Math.sin(2.9*x+.2);
+  const han=(x:number)=>.39+.25*Math.sin(2.55*x+.45);
+  const gully=(x:number)=>-.22+.23*Math.sin(2.7*x);
+  const {smoothstep,lerp}=T.MathUtils;
+  const peaks=[[.91,-.71,.64],[1.43,-.31,.94],[1.85,.03,.79],[2.23,-.33,1.08],[2.78,-.81,.76],[2.58,.97,.62],[1.54,1.15,.43]];
+  const branches=[[-2.94,1],[-2.53,-1],[-2.15,1],[-1.72,-1],[-1.37,1]];
   function terrain(x:number,z:number){
-    const t=(x+3.12)/6.24,edge=Math.min(1,Math.max(0,(1.62-Math.abs(z))*4));
-    if(t<.34){
-      const trunk=-.35+.23*Math.sin(x*2.7),main=Math.abs(z-trunk);
-      let bank=main;
-      for(const [head,sign] of [[-2.92,1],[-2.51,-1],[-2.14,1],[-1.72,-1],[-1.38,1]]){
-        const run=(z-trunk)*sign;
-        if(run>0)bank=Math.min(bank,Math.hypot(x-head-.37*run,Math.max(0,run-1.25))*.88);
-      }
-      return 1.027+edge*(.055+.58*Math.min(1,bank/.24)**.61)*(.84+.16*Math.cos(3.3*x+z));
+    const edge=.34+.66*smoothstep(1.63-Math.abs(z),0,.28);
+    const trunk=gully(x);
+    let bank=Math.abs(z-trunk);
+    for(const [head,sign] of branches){
+      const run=(z-trunk)*sign;
+      if(run>0)bank=Math.min(bank,Math.hypot(x-head-.32*run-.069*Math.sin(3*run),Math.max(0,run-1.23))*.94);
     }
-    if(t<.60)return 1.034+.034*edge*Math.cos(z*2.6);
-    const peaks=[[.94,-.71,.67],[1.43,-.31,.92],[1.85,.03,.75],[2.23,-.33,1.04],[2.78,-.81,.72],[2.58,.77,.59],[1.54,1.08,.35]];
-    let crest=0;for(const [cx,cz,h] of peaks)crest=Math.max(crest,h-.82*Math.abs(x-cx)-.69*Math.abs(z-cz));
-    return 1.025+edge*(.06+Math.max(.02,crest)+.035*Math.sin(9*x+z)*Math.sin(8*z))*Math.min(1,(t-.60)*16);
+    const plateau=(.084+.59*Math.min(1,bank/.27)**.68)*(.86+.14*Math.cos(3.3*x+z));
+    const plain=.024+.051*smoothstep(Math.abs(z-wei(x)),.09,.82)+.012*Math.cos(2*x-z);
+    let crest=0;for(const [cx,cz,h] of peaks)crest=Math.max(crest,h-.84*Math.abs(x-cx)-.70*Math.abs(z-cz));
+    const south=.025+smoothstep(Math.abs(z-han(x)),.072,.36)*Math.max(.052,crest+.031*Math.sin(9*x+z)*Math.sin(8*z));
+    return 1.018+edge*lerp(lerp(plateau,plain,smoothstep(x+.20*Math.sin(2*z),-1.29,-.66)),south,smoothstep(x-.22*Math.cos(3*z),.36,1.03));
   }
-  for(const [xa,xb,m] of [[-3.12,-.999,sediment],[-.999,.624,plain],[.624,3.12,qinling]] as const){
-    model.put(surface(48,36,(u,v)=>{const x=xa+(xb-xa)*u,z=(v-.5)*3.22;return [x,terrain(x,z),z];},true),m);
+  const relief=surface(130,78,(u,v)=>{const x=(u-.5)*6.24,z=(v-.5)*3.22;return [x,terrain(x,z),z];},true);
+  const loess=new T.Color(0xb08a5e),silt=new T.Color(0xc0ad78),soil=new T.Color(0x929e68),pine=new T.Color(0x526f59);
+  const colors:number[]=[],c=new T.Color(),vertices=relief.getAttribute('position');
+  for(let i=0;i<vertices.count;i++){
+    const x=vertices.getX(i),z=vertices.getZ(i),y=vertices.getY(i);
+    c.copy(loess).lerp(silt,.3+.45*smoothstep(y,1.04,1.63)).lerp(soil,smoothstep(x+.20*Math.sin(2*z),-1.31,-.65));
+    c.lerp(pine,smoothstep(x-.24*Math.cos(2.9*z),.28,1.23)*(.83+.17*smoothstep(y,1.09,1.87)));
+    c.multiplyScalar(.97+.032*Math.sin(x*13+z*6)*Math.cos(z*15-x*3));colors.push(c.r,c.g,c.b);
   }
-  for(let j=0;j<4;j++)for(let k=0;k<7;k++)model.box((j+k)%3?P.moss:ochreField,-.83+j*.35,1.085,-1.24+k*.37,.255,.017,.255);
+  relief.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  model.put(relief,new T.MeshStandardMaterial({vertexColors:true,roughness:.96}));
+  // 装饰沿实际三角面插值。沟底较窄，直接再采理想高程会埋到两顶点之间。
+  function groundAt(x:number,z:number){
+    const u=(x/6.24+.5)*130,v=(z/3.22+.5)*78;
+    const i=Math.max(0,Math.min(129,Math.floor(u))),j=Math.max(0,Math.min(77,Math.floor(v)));
+    const a=j*131+i,du=u-i,dv=v-j;
+    if(du+dv<=1)return vertices.getY(a)*(1-du-dv)+vertices.getY(a+1)*du+vertices.getY(a+131)*dv;
+    return vertices.getY(a+132)*(du+dv-1)+vertices.getY(a+1)*(1-dv)+vertices.getY(a+131)*(1-du);
+  }
+  const crops=[material(0xa9ab72),material(0x90975f),material(0xb7a66a),material(0x82976b)];
+  for(const side of [-1,1])for(let k=0;k<8;k++){
+    const start=-1.0+k*.217+.025*Math.sin(k*2+side),width=.177+.033*Math.sin(k*.9);
+    const reach=.45+.65*Math.sin(Math.PI*(k+.7)/8.5);
+    for(let j=0;j<2;j++)model.put(surface(12,13,(u,v)=>{
+      const bank=.13+(j*.48+.43*v)*reach;
+      const x=start+u*width+side*bank*(.12+.08*Math.sin(k*.7))+.023*Math.sin(v*2.2+k);
+      const z=wei(x)+side*bank;
+      return [x,groundAt(x,z)+.011,z];
+    },side>0),crops[(k*3+j+(side>0?1:0))%4]);
+  }
+  const current=material(0x5b8e88,.68),runoff=material(0x85948a,.92);
+  function channel(x0:number,x1:number,course:(x:number)=>number,halfWidth:number,m:T.Material){
+    model.put(surface(180,4,(u,v)=>{
+      const taper=.26+.74*Math.min(smoothstep(u,0,.08),smoothstep(1-u,0,.08));
+      const x=lerp(x0,x1,u),z=course(x)+(v-.5)*2*halfWidth*taper*(.86+.20*Math.sin(u*12));
+      return [x,groundAt(x,z)+.012,z];
+    },true),m);
+  }
+  channel(-1.09,.95,wei,.043,current);channel(.71,3.09,han,.035,current);
+  channel(-3.10,-1.14,gully,.018,runoff);
+  for(const [head,sign] of branches){
+    model.put(surface(88,2,(u,v)=>{
+      const x=head+.32*u+.069*Math.sin(3*u)+(v-.5)*.019*(1-.6*u),z=gully(x)+sign*u;
+      return [x,groundAt(x,z)+.012,z];
+    },sign<0),runoff);
+  }
   for(const [xx,zz,label,y] of [[-2.38,-.89,'陕北',1.87],[-.18,-1.12,'关中',1.43],[2.11,-1.07,'陕南',1.84]] as [number,number,string,number][]){
     model.cyl(M.brass,xx,y-.23,zz,.018,.48,6);plaque(model,label,xx,y,zz,.53,.18);}
-  for(const river of [0,1]){
-    const nodes=Array.from({length:48},(_,j)=>{const t=j/47,x=river?.80+2.16*t:-.86+1.42*t;
-      const z=river?.54+.17*Math.sin(x*3.6):.35+.27*Math.sin(t*6);return [x,terrain(x,z)+.025,z] as [number,number,number];});
-    model.line(P.jade,nodes,river?.029:.047,7);
-  }
   plaque(model,'三秦山川',0,.57,1.83,1.78,.34);model.finish();
   for(let j=-1;j<=1;j++){
     const xx=21+j*1.54;p.box(M.limestone,xx,.29,.41,1.23,.54,.98);
@@ -300,5 +363,5 @@ export function craftHalls(parent:T.Group){
     }
   }
   for(const x of [-25.6,-15.2,15.3,25.6])for(const z of [-15.5,-4.78,15.26])postLamp(p,x,.04,z,1.46);
-  p.finish();return(t:number)=>{moveWheel(t);moveShadow(t);paintTiger(t);liftPrint(t);paperCut(t);beat(t);serveTea(t);};
+  p.finish();return(t:number,camera:T.Camera)=>{moveWheel(t);moveShadow(t);paintTiger(t);liftPrint(t);paperCut(t);beat(t);serveTea(t,camera);};
 }

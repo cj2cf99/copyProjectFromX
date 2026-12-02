@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { Part, V, card, interp, lerp, surface, texture } from './craft';
-import { M } from './materials';
+import { M,towerEave } from './materials';
 import { lightAt } from './optics';
 
 export function lantern(p:Part,x:number,y:number,z:number,r:number,apricot=false) {
@@ -71,8 +71,9 @@ export function roof(p:Part,outer:V[],inner:V[],y:number,rise:number,lift:number
     p.put(surface(12,2,(u,t)=>{const a=sample(u,t);a[1]-=.075;return a;},true),M.soffit);
     const edge=(u:number,h:number):V=>{const v=sample(u,1);v[1]+=h;return v;};
     p.put(surface(14,1,(u,v)=>edge(u,-.02-v*.125)),M.darkWood);
+    if(glazed)p.put(surface(18,1,(u,v)=>edge(u,-.028-v*.052)),towerEave);
     for(let i=0;i<12;i++) {
-      p.rod(M.brass,edge(i/12,-.075),edge((i+1)/12,-.075),spacing*.16,6);
+      p.rod(glazed?towerEave:M.brass,edge(i/12,-.075),edge((i+1)/12,-.075),spacing*(glazed?.22:.16),6);
     }
     const width=Math.hypot(outer[k][0]-outer[next][0],outer[k][2]-outer[next][2]);
     const n=Math.max(5,Math.round(width/spacing));

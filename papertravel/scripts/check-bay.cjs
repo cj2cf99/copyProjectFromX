@@ -4,10 +4,10 @@ const path=require('node:path');
 const assert=require('node:assert/strict');
 const sharp=require('sharp');
 const {chromium}=require('playwright');
-const {chrome,controlledFrames,advance}=require('./check.cjs');
+const {chrome,controlledFrames,advance,evidenceRoot}=require('./check.cjs');
 (async()=>{
   const browser=await chromium.launch({executablePath:chrome});
-  const folder=path.resolve(__dirname,'../docs/reviews/approach/regional/kanagawa');
+  const folder=path.join(evidenceRoot,'regional/kanagawa');
   fs.mkdirSync(folder,{recursive:true});
   try{
     const ctx=await browser.newContext({viewport:{width:1000,height:750},deviceScaleFactor:1});

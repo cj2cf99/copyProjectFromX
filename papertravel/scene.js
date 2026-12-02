@@ -1,4 +1,5 @@
 import { vehicle,airplane } from './art.js';
+import {drawFigure} from './people.js';
 import {railway} from './corridor-route.js';
 import {mapRect} from './map-index.js';
 import { drawPieces } from './paper-world.js';
@@ -125,6 +126,32 @@ function atlas(g,v,terrain,p){
   g.beginPath();g.arc(xx,yy,3.5,0,Math.PI*2);g.fill();g.stroke();
   g.strokeStyle='#9a8d71';g.lineWidth=1;g.strokeRect(0,0,width,height);g.restore();
 }
+// 街面和水面的纸人与竖起的地标分开落脚。每个近景只添一种相关的生活动作。
+const streetPeople={
+  odawara:['carry',-35,3], fujikawa:['rake',27,2], hamanako:['net',28,-4],
+  numazu:['fish',-37,4], lacollina:['cake',30,2], nishiki:['skewer',34,1],
+  arashiyama:['camera',-34,5], korakuen:['plant',-30,0], okonomimura:['savour',32,4],
+  nakasu:['noodles',30,2], yoshinogari:['rice',-34,1], tosu:['scarf',32,4],
+  takase:['rice',26,3], tenmonkan:['commute',-31,3]
+};
+function drawStreetPeople(g,v,time){
+  const s=v.broadcast;if(!s)return;
+  const surf=s.id==='enoshima',group=streetPeople[s.id];if(!surf&&!group)return;
+  // 冲浪者在片濑西滨近岸的小浪上；北斋构图和渡船各有自己的海面位置。
+  const ll=surf?[139.4728,35.3053]:s.ll||routePosition(s.at);
+  const [gx,gy]=project(...ll),distance=Math.hypot(gx-v.vehicle[0],gy-v.vehicle[1]);
+  if(distance>=7)return;
+  const [x,y]=v.screen(gx,gy),k=v.w<600?.72:.92,bob=surf?Math.sin(time*2)*1.5:0;
+  const xx=x+(surf?Math.sin(time*.9)*9*k:group[1]*k),yy=y+(surf?bob:group[2]*k);
+  if(xx< -12||xx>v.w+12||yy<0||yy>v.h+20)return;
+  g.save();g.globalAlpha=Math.min(1,(7-distance)/2);
+  if(surf){
+    g.beginPath();g.moveTo(xx-19*k,yy+4*k);g.quadraticCurveTo(xx-8*k,yy-2*k,xx+9*k,yy+3*k);
+    g.strokeStyle='#cee4d9';g.lineWidth=1.8*k;g.stroke();
+  }
+  drawFigure(g,surf?'surf':group[0],time+.6,xx,yy,surf||group[1]<0?1:-1,k);g.restore();
+  if(distance<5)return {x:xx,y:yy-13*k};
+}
 export function drawForeground(g,view,p,time,terrain,pixelRatio,landmarks,dt,snap){
   const {w,cart}=view;
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,g.canvas.width,g.canvas.height);
@@ -136,7 +163,9 @@ export function drawForeground(g,view,p,time,terrain,pixelRatio,landmarks,dt,sna
   for(const m of landmarks){
     if(m.focused)targets.push({x:m.x-m.shear*m.h*.5,y:m.y-m.rise*m.h*.48,foot:m.depth,radius:m.w*.32});
   }
+  let streetPerson;
   const drawCar=()=>{
+  streetPerson=drawStreetPeople(g,view,time);
   g.save();g.translate(cart[0],cart[1]);
   // 车辆的纸影由轮距与船体决定，落点留给真实路线。
   g.translate(0,-2+(floating?Math.sin(time*2)*1.6:0));
@@ -145,4 +174,5 @@ export function drawForeground(g,view,p,time,terrain,pixelRatio,landmarks,dt,sna
   const faded=drawPieces(g,terrain.pieces,view,time,targets,drawCar,landmarks,dt,snap,terrain.sheets);
   g.canvas.dataset.fadedMountains=String(faded);
   atlas(g,view,terrain,p);
+  return streetPerson;
 }

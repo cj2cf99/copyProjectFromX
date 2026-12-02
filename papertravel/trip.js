@@ -1,24 +1,35 @@
 import {printCard,printSymbol,printMotion,fibreSheet} from './art.js';
+import {actionName,drawCast,drawFigure} from './people.js';
 import {makeOcean} from './ocean.js';
 import {landscapeView,drawForeground,passageAt,project,routePosition} from './scene.js';
 import {landmarkPose} from './paper-world.js';
-import {stops,regions,duration,positionAt,entryTime,nearbyAt,guideAtTime,regionAtTime} from './stops.js';
+import {stops,regions,duration,positionAt,entryTime,nearbyAt,guideAtTime,broadcastAtTime,regionAtTime} from './stops.js';
 import {mapStream,regionalStream,paperSheets,readAsset} from './world-stream.js';
 
 const $=id=>document.getElementById(id);
 const theatre=$('theatre'),scenery=$('scenery'),ctx=scenery.getContext('2d'),dialog=$('detail'),slider=$('position');
-const tv=$('guide'),fibres=$('paper-fibres');
+const tv=$('guide'),mapPerson=$('map-person'),fibres=$('paper-fibres');
 fibres.style.backgroundImage='url("'+fibreSheet().toDataURL()+'")';
 const entry=new URLSearchParams(location.search).get('at');
 const guideMenu=$('region-select');
 for(const [id,r] of Object.entries(regions)){const option=document.createElement('option');option.value=id;option.textContent=r.name;guideMenu.append(option);}
 let elapsed=entryTime(entry),seaTime=elapsed-13,last=null,running=true,ready=false,frameId=0,paintId=0;
 let terrain,ocean,foam=null,foamRequest=null,foamRetry=0,lastSeaPaint=NaN,lastSeaPosition=NaN;
-let selectedWhilePaused=false,chosen=null,detailStop=null,focusBefore=null,regionKey='';
+let selectedWhilePaused=false,chosen=null,detailStop=null,focusBefore=null,regionKey='',detailAnimation=0;
+let waysideMark=null;
 const marks=new Map();
 function text(el,value){if(el.textContent!==value)el.textContent=value;}
 function repaint(){
   if(ready && !(running&&frameId) && !paintId && !dialog.open && !document.hidden)paintId=requestAnimationFrame(()=>{paintId=0;if(!dialog.open)draw(0,selectedWhilePaused);});
+}
+function makeMark(stop,button){
+  const [x,y]=project(...(stop.ll||routePosition(stop.at)));let paper;
+  return {x,y,stop,button,reachKm:stop.wayside?8:stop.reachKm,
+    animate(c,t){printMotion[stop.id]?.(c,t);drawCast(c,stop,t);},
+    print(){
+      if(!paper){paper=document.createElement('canvas');paper.width=300;paper.height=210;paper.dataset.print=stop.id;printSymbol(paper,stop.art);}
+      return paper;
+    }};
 }
 const tiles=mapStream(repaint),places=regionalStream(repaint);
 function syncRegion(seconds){
@@ -31,25 +42,26 @@ function syncRegion(seconds){
     button.dataset.staticAction='';button.dataset.stop=stop.id;button.setAttribute('aria-label','打开'+(stop.label??stop.name)+'介绍');
     const name=document.createElement('span');name.className='stand-name';name.textContent=stop.short;button.append(name);
     button.onclick=()=>openStop(stop,button);$('landmarks').append(button);
-    const [x,y]=project(...(stop.ll||routePosition(stop.at)));let paper=null;
-    marks.set(stop.id,{x,y,stop,button,animate:printMotion[stop.id],reachKm:stop.reachKm,print(){
-      if(!paper){paper=document.createElement('canvas');paper.width=300;paper.height=210;paper.dataset.print=stop.id;printSymbol(paper,stop.art);}return paper;
-    }});
+    marks.set(stop.id,makeMark(stop,button));
   }
   const region=regions[ids[0]];guideMenu.value=ids[0];text($('pref-name'),region.name);text($('pref-roman'),region.roman);text($('chapter-route'),region.towns);
 }
 function updateTV(s,snap){
   if(s===chosen)return;
-  const turn=chosen&&!snap,art=$('tv-art');
-  chosen=s;theatre.dataset.feature=s.id;
+  const turn=chosen&&!s.wayside&&!snap,art=$('tv-art');
+  chosen=s;theatre.dataset.broadcast=s.id;
+  waysideMark=s.wayside?makeMark(s,null):null;
   text($('tv-channel'),regions[s.region].name+' · '+s.category);text($('tv-title'),s.label??s.name);
   text($('tv-caption'),s.caption);tv.setAttribute('aria-label','打开'+(s.label??s.name)+'介绍');
+  mapPerson.setAttribute('aria-label','打开'+s.name+'的人物故事');
   printSymbol(art,s.art);
+  drawCast(art.getContext('2d'),s,.9);
   if(turn)art.animate([{transform:'perspective(100px) rotateY(-25deg)'},{transform:'none'}],{duration:170,easing:'ease-out'});
 }
 function showDetail(s,doc){
   if(detailStop!==s||!dialog.open)return;
   const d=doc.details[s.id];for(const key of ['japanese','lead','look','access'])text($('detail-'+key),d[key]);
+  text($('detail-story'),d.people);
   const refs=$('detail-sources');refs.replaceChildren();
   for(const [name,url] of d.sources){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=name;refs.append(a);}
 }
@@ -63,14 +75,36 @@ function loadDetail(s){
 function openStop(s,trigger){
   if(!s||dialog.open)return;
   detailStop=s;focusBefore=trigger;dialog.style.setProperty('--spot-ink',s.ink);
-  text($('detail-category'),s.town+' / '+s.category);text($('detail-title'),s.name);text($('detail-place'),s.roman);
+  text($('detail-category'),s.town+' / '+s.category);text($('detail-title'),s.name);text($('detail-place'),s.roman||regions[s.region].roman);
   text($('detail-lead'),s.caption);text($('detail-japanese'),'');text($('detail-look'),'正在读取介绍…');text($('detail-access'),'');$('detail-sources').replaceChildren();
   const art=$('detail-art');art.width=800;art.height=375;printCard(art,s.art);
+  text($('detail-action'),actionName(s));text($('detail-story'),'');paintDetailPeople(s,0);
   dialog.showModal();$('close-detail').focus({preventScroll:true});last=null;stopFrames();loadDetail(s);
 }
+function paintDetailPeople(spot,t){
+  const canvas=$('detail-people'),g=canvas.getContext('2d');
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,canvas.width,canvas.height);
+  g.setTransform(canvas.width/320,0,0,canvas.height/150,0,0);
+  if(spot.art===0)drawFigure(g,'camera',t,53,126,1,.88);
+  else if(spot.art===1)drawFigure(g,'bow',t,182,135,1,1);
+  else if(spot.art===2)drawFigure(g,'surf',t,53,125,1,1.1);
+  else{g.translate(63,-2);g.scale(196/150,138/105);drawCast(g,spot,t);}
+}
+function playGesture(){
+  cancelAnimationFrame(detailAnimation);
+  const spot=detailStop;let begin;
+  function gesture(ts){
+    if(!dialog.open||detailStop!==spot)return;
+    begin??=ts;const t=(ts-begin)/1000;paintDetailPeople(spot,t);
+    if(t<2.25)detailAnimation=requestAnimationFrame(gesture);
+  }
+  detailAnimation=requestAnimationFrame(gesture);
+}
+$('detail-action').onclick=playGesture;
+mapPerson.onclick=()=>{openStop(chosen,mapPerson);playGesture();};
 tv.onclick=()=>openStop(chosen,tv);
 function closeStop(){if(dialog.open)dialog.close();}
-dialog.addEventListener('close',()=>{detailStop=null;(focusBefore?.isConnected&&!focusBefore.disabled?focusBefore:tv).focus({preventScroll:true});last=null;repaint();requestFrame();});
+dialog.addEventListener('close',()=>{cancelAnimationFrame(detailAnimation);detailStop=null;(focusBefore?.isConnected&&!focusBefore.disabled?focusBefore:tv).focus({preventScroll:true});last=null;repaint();requestFrame();});
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeStop();}});
 $('close-detail').onclick=closeStop;$('return').onclick=closeStop;
 function setPlayback(on){
@@ -109,8 +143,9 @@ function draw(dt,snap=false){
   const [paperX,paperY]=view.screen(0,0);
   fibres.style.transform='translate3d('+paperX%96+'px,'+paperY%96+'px,0)';
   syncRegion(elapsed);tiles.view(view);updateFoam(p);
-  const focus=guideAtTime(elapsed),region=regionAtTime(elapsed);
-  view.featureAt=focus.at;updateTV(focus,snap);
+  const focus=guideAtTime(elapsed),broadcast=broadcastAtTime(elapsed),region=regionAtTime(elapsed);
+  theatre.dataset.feature=focus.id;
+  view.featureAt=broadcast.at;view.broadcast=broadcast;updateTV(broadcast,snap);
   if(resized||!Number.isFinite(lastSeaPaint)||Math.abs(seaTime-lastSeaPaint)>=1/40||p!==lastSeaPosition && dt===0){
     ocean.draw(w,h,seaTime,view,t=>viewAt(positionAt(Math.min(duration,elapsed+t))),p>.32 && p<1.10,foam);lastSeaPaint=seaTime;lastSeaPosition=p;
   }
@@ -118,7 +153,7 @@ function draw(dt,snap=false){
   for(const mark of marks.values()){
     const node=mark.button,pose=landmarkPose(mark,view,dt,snap);node.hidden=!pose;
     if(!pose){node.disabled=true;node.dataset.upright='false';continue;}
-    pose.focused=mark.stop===focus;poses.push(pose);
+    pose.focused=mark.stop===broadcast;poses.push(pose);
     node.style.left=pose.x+'px';node.style.top=pose.y+'px';node.style.width=pose.w+'px';node.style.height=pose.h+'px';
     node.style.transform='translate(-50%,-100%) matrix(.98,.085,'+pose.shear+','+pose.rise+',0,0)';
     node.style.setProperty('--name-opacity',Math.max(0,Math.min(1,(pose.fold-.55)/.4)));
@@ -128,18 +163,37 @@ function draw(dt,snap=false){
     node.disabled=!pose.near||!settled||pose.grow<.90;
     node.style.zIndex=mark.stop===focus?'2':'1';node.dataset.upright=String(!node.disabled);
   }
-  terrain.pieces=places.pieces;drawForeground(ctx,view,p,seaTime,terrain,{x:cw/w,y:ch/h},poses,dt,snap);
+  let windowPoint;
+  if(waysideMark){
+    const pose=landmarkPose(waysideMark,view,dt,snap);
+    if(pose){
+      pose.focused=true;poses.push(pose);
+      if(pose.near && pose.grow>.90 && waysideMark.motion.spring.locked && Math.abs(pose.fold-1)<.055)
+        windowPoint={x:pose.x-pose.shear*pose.h*.42,y:pose.y-pose.rise*pose.h*.42,w:pose.w*.90,h:pose.h*.85};
+    }
+  }
+  terrain.pieces=places.pieces;
+  const streetPerson=drawForeground(ctx,view,p,seaTime,terrain,{x:cw/w,y:ch/h},poses,dt,snap);
+  const point=windowPoint||streetPerson;
+  mapPerson.hidden=!point;
+  if(point){
+    mapPerson.style.left=point.x+'px';mapPerson.style.top=point.y+'px';
+    mapPerson.style.width=Math.max(44,point.w||0)+'px';mapPerson.style.height=Math.max(44,point.h||0)+'px';
+  }
   const passage=passageAt(p);theatre.dataset.transport=passage?.[2]||'car';theatre.dataset.region=region;
   theatre.dataset.tiles=String(tiles.resident);theatre.dataset.pending=String(tiles.pending);theatre.dataset.regions=String(places.size);
-  text($('route-label'),passage?.[3]||(elapsed>=duration?'抵达鹿儿岛中央站':regions[region].name+' · '+(focus.region===region?focus.town:'行驶中')));
+  const town=broadcast.region===region?broadcast.town:'行驶中';
+  text($('route-label'),passage?.[3]||(elapsed>=duration?'抵达鹿儿岛中央站':regions[region].name+' · '+town));
   text($('clock'),clockText(elapsed)+' / '+totalTime);
   const value=Math.round(elapsed/duration*1000);if(slider.value!==String(value))slider.value=value;
-  slider.style.setProperty('--filled',value/10+'%');slider.setAttribute('aria-valuetext',focus.town+'，'+Math.round(value/10)+'%');
+  slider.style.setProperty('--filled',value/10+'%');slider.setAttribute('aria-valuetext',town+'，'+Math.round(value/10)+'%');
 }
 function stopFrames(){cancelAnimationFrame(frameId);frameId=0;}
 function requestFrame(){if(ready&&running&&!dialog.open&&!document.hidden&&!frameId)frameId=requestAnimationFrame(frame);}
 function frame(now){frameId=0;if(!running||dialog.open||document.hidden)return;
-  const dt=last===null?0:Math.max(0,(now-last)/1000);last=now;elapsed=Math.min(duration,elapsed+dt);seaTime+=dt;draw(Math.min(.09,dt));if(elapsed>=duration)setPlayback(false);else requestFrame();
+  const dt=last===null?0:Math.max(0,(now-last)/1000);last=now;elapsed=Math.min(duration,elapsed+dt);seaTime+=dt;
+  // 弹簧内部按 1/240 秒积分，慢帧也要跟上行程，否则短站会在锁定前驶离。
+  draw(Math.min(.5,dt));if(elapsed>=duration)setPlayback(false);else requestFrame();
 }
 document.addEventListener('visibilitychange',()=>{last=null;if(document.hidden)stopFrames();else{repaint();requestFrame();}});
 new ResizeObserver(repaint).observe(theatre);window.addEventListener('pageshow',()=>{last=null;requestFrame();});

@@ -1,7 +1,7 @@
 // 在可复现的真实浏览器帧中检查连续路线、电视和分块资源，以及离线入口。
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),sharp=require('sharp');
 const {chromium}=require('playwright');
-const {controlledFrames,advance,seek,dismiss,hit,portable,chrome}=require('./check.cjs');
+const {controlledFrames,advance,seek,dismiss,hit,portable,chrome,evidenceRoot}=require('./check.cjs');
 async function run(browser,entry,phone=false,film=false){
   const {stops,regionAtTime,nearbyAt,duration,positionAt,timeAt,regions,chapters}=await import('../stops.js');
   const {distanceAt,passageAt}=await import('../route-track.js');
@@ -126,7 +126,7 @@ async function run(browser,entry,phone=false,film=false){
       assert.ok(turned&&stood,stop.id+' 未能在途中打开电视和纸景');
       openings.push({id:stop.id,arrival:stop.arrival,showAt:stop.showAt,firstFold,firstUpright});
     }
-    const evidence=path.resolve(__dirname,'../docs/reviews/approach');
+    const evidence=evidenceRoot;
     fs.mkdirSync(evidence,{recursive:true});
     const device=phone?'phone':'desktop',edition=online?'':'-file';
     fs.writeFileSync(path.join(evidence,device+edition+'-clicks.json'),JSON.stringify(openings,null,2)+'\n');

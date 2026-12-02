@@ -3,6 +3,7 @@ const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright');
 const root = path.resolve(__dirname, '..');
+const evidenceRoot = path.resolve(process.env.TRIP_EVIDENCE || path.join(root,'docs/reviews/approach'));
 const portable = pathToFileURL(path.join(root, '神奈川海岸.html')).href;
 const entry = process.env.TRIP_URL || portable;
 
@@ -81,4 +82,4 @@ async function main() {
   } finally { await browser.close(); }
 }
 if(require.main===module) main().catch(e=>{console.error(e);process.exitCode=1;});
-module.exports={controlledFrames,advance,seek,seekRoad,dismiss,hit,portable,chrome};
+module.exports={controlledFrames,advance,seek,seekRoad,dismiss,hit,portable,chrome,evidenceRoot};

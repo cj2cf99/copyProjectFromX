@@ -1,8 +1,10 @@
 import * as T from 'three';
-import {Part, surface, tau, hoop, type V} from './craft';
+import {Part, surface, tau, hoop, texture, type V} from './craft';
 import {P, material, plaque} from './display';
 import {M} from './materials';
 import {person} from './people';
+import {shopWorker,type CourtAction} from './workshops';
+import {contact} from './waterfront';
 
 const flax=material(0xc6a56e), indigo=material(0x485f78), cinnabar=material(0xa24c3e), reed=material(0x426942);
 function vessel(p:Part,m:T.Material,x:number,z:number,profile:number[][]){
@@ -34,6 +36,7 @@ function silkRoll(p:Part,x:number,z:number,m:T.Material,r:number){
   for(const zz of [z-.154,z+.143])p.put(hoop(r+.002,.010,16),flax,[x,.73+r,zz]);
 }
 export function westMarket(parent:T.Object3D){
+  const actions:CourtAction[]=[];
   const stalls:[number,number,number,string,T.Material][]=[[-15.96,8.52,.14,'花',flax],[-13.18,7.95,0,'香',P.teal],[-10.4,8.46,-.18,'锦',cinnabar]];
   for(const [i,[x,z,angle,title,cloth]] of stalls.entries()){
     const p=new Part(parent);p.root.position.set(x,0,z);p.root.rotation.y=angle;
@@ -56,6 +59,40 @@ export function westMarket(parent:T.Object3D){
       incense(p,-.56,.04,.82);incense(p,.09,.03,1.20);
       p.box(flax,.70,.78,.02,.33,.085,.39);
       for(let j=0;j<5;j++)p.rod(cinnabar,[.57+j*.047,.842,-.16],[.61+j*.047,.842,.18],.012,6);
+      const staff=shopWorker(p.root,'香铺掌柜',.32,.002,-.43,1.58);
+      const feet=new Part(p.root);feet.root.userData.moving=true;feet.root.position.set(.32,.002,-.43);
+      for(const side of [-1,1]){
+        contact(feet,side*.142,0,0,.26,.180);
+        contact(feet,side*.142,.001,0,.159,.081);
+      }
+      feet.finish();
+      const stick=new Part(p.root);stick.root.userData.moving=true;
+      stick.rod(cinnabar,[0,0,0],[0,.31,0],.012,8);stick.ball(M.gold,[0,.012,0],[.013,.016,.013]);stick.finish();
+      const ashY=.73+1.20*.3;
+      const ember=new T.Mesh(new T.SphereGeometry(.028,12,8),new T.MeshBasicMaterial({color:0xf28d3e}));
+      ember.userData.moving=true;ember.position.set(.168,ashY+.012,.130);p.root.add(ember);
+      const tip=new T.Mesh(new T.SphereGeometry(.015,10,7),new T.MeshBasicMaterial({color:0xff9d49}));
+      tip.userData.moving=true;tip.position.y=.009;stick.root.add(tip);
+      const smoke=new T.Sprite(new T.SpriteMaterial({transparent:true,depthWrite:false,map:texture(100,180,c=>{
+        const trail=new Path2D('M50 178 C43 155 73 146 61 120 C54 103 24 101 37 76 C48 57 75 58 64 35 Q54 20 63 4');
+        c.lineCap='round';c.filter='blur(3px)';c.strokeStyle='rgba(84,91,90,.72)';c.lineWidth=13;c.stroke(trail);
+        const mist=c.createLinearGradient(0,178,0,4);mist.addColorStop(0,'#f4e4b9');mist.addColorStop(.45,'#e5daca');mist.addColorStop(1,'#e6e1d100');
+        c.filter='blur(1.1px)';c.strokeStyle=mist;c.lineWidth=7;c.stroke(trail);
+      })}));
+      smoke.name='入炉余烟';smoke.userData.moving=true;smoke.center.set(.50,0);smoke.position.set(.168,ashY+.024,.130);p.root.add(smoke);
+      const right=new T.Vector3();
+      actions.push((t,camera)=>{
+        const phase=(t%4.68)/4.68,between=T.MathUtils.smoothstep(phase,.06,.45)*(1-T.MathUtils.smoothstep(phase,.65,.98));
+        const lift=.22*Math.sin(Math.PI*between);
+        stick.root.position.set(.62-.452*between,.85+.248*between+lift,.042+.088*between);
+        stick.root.rotation.z=-1.30*(1-between)+.08*between;
+        const rise=T.MathUtils.smoothstep(phase,.39,.72),fade=1-T.MathUtils.smoothstep(phase,.83,.997);
+        ember.visible=phase>.39&&phase<.85;ember.scale.setScalar(.45+.55*rise*fade);tip.visible=phase>.41&&phase<.98;
+        smoke.visible=rise*fade>.006;smoke.material.opacity=rise*fade*.86;
+        smoke.scale.set(.13+.14*rise,.09+.44*rise,1);smoke.material.rotation=.12*Math.sin(phase*tau);
+        right.set(0,.206,0).applyEuler(stick.root.rotation).add(stick.root.position);
+        const axis=camera.matrixWorld.elements;feet.root.rotation.y=Math.atan2(-axis[2],axis[0]);staff(camera,right);
+      });
     }
     if(i===2){
       const colors=[indigo,cinnabar,P.teal,flax];for(let j=0;j<4;j++)silkRoll(p,-.67+j*.38,-.059,colors[j],.126);
@@ -63,7 +100,8 @@ export function westMarket(parent:T.Object3D){
       for(let j=0;j<6;j++)p.line(flax,[[.327+j*.094,.77,.21],[.327+j*.094,.77,.49],[.327+j*.094,.49,.54]],.007);
     }
     const staffX=[-.43,.30,.64][i];
-    person(p.root,'merchant',staffX,.04,[-.87,-.84,-.90][i],[1.48,1.56,1.50][i],i+2,false);
+    if(i!==1)person(p.root,'merchant',staffX,.04,[-.87,-.84,-.90][i],[1.48,1.56,1.50][i],i+2,false);
     p.finish();
   }
+  return actions;
 }

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f3eddd">
-  <meta name="description" content="从东京沿东海道、山阳道和九州新干线走廊前往鹿儿岛。16 个都府县，48 处纸上景点。">
+  <meta name="description" content="从东京前往鹿儿岛，在16个都府县的48处参观点与21段车窗故事里，看赶路人、渔人和手艺人怎样生活。">
   <title>东京至鹿儿岛 · 纸上日本</title>
   <link rel="icon" href="data:,">
 <link rel="stylesheet" href="./assets/styles/shell.css"><link rel="stylesheet" href="./assets/styles/theme.css" data-theme-managed><script src="./assets/shell/theme.js"></script><script type="module" src="./assets/shell/navigation.js"></script><link rel="stylesheet" href="./trip.css" data-theme-managed></head>
@@ -22,7 +22,7 @@
             <h1><b id="pref-name">东京都</b><span id="pref-roman" lang="en">Tokyo</span></h1>
             <p id="chapter-route" class="chapter-sub">浅草 ／ 丸之内 ／ 汐留</p>
           </div>
-          <div class="landmarks" id="landmarks" aria-label="地图上的立体地标"></div>
+          <div class="landmarks" id="landmarks" aria-label="地图上的立体地标和人物"><button type="button" id="map-person" data-static-action hidden></button></div>
           <button type="button" id="guide" class="guide-tv" data-static-action aria-label="查看沿途介绍">
             <span class="tv-glass"><canvas id="tv-art" width="150" height="105" aria-hidden="true"></canvas><span class="tv-copy"><small id="tv-channel">东京都 · 人文民俗</small><strong id="tv-title">浅草寺·雷门</strong><span id="tv-caption"></span></span></span>
             <span class="tv-controls" aria-hidden="true"><i></i><i></i><b></b></span>
@@ -45,12 +45,13 @@
   <dialog id="detail" aria-labelledby="detail-title">
     <article class="detail-sheet">
       <button type="button" id="close-detail" class="close-detail" data-static-action aria-label="关闭介绍">×</button>
-      <div class="detail-picture"><canvas id="detail-art" aria-hidden="true"></canvas><span id="detail-place"></span></div>
+      <div class="detail-picture"><canvas id="detail-art" aria-hidden="true"></canvas><canvas id="detail-people" width="800" height="375" aria-hidden="true"></canvas><span id="detail-place"></span></div>
       <div class="detail-copy">
         <p id="detail-category" class="detail-category"></p>
         <h2 id="detail-title"></h2>
         <p id="detail-japanese" class="detail-japanese" lang="ja"></p>
         <p id="detail-lead" class="detail-lead"></p>
+        <div class="detail-encounter"><button type="button" id="detail-action" data-static-action></button><p id="detail-story"></p></div>
         <dl><dt>值得看</dt><dd id="detail-look"></dd><dt>怎么到</dt><dd id="detail-access"></dd></dl>
         <div class="detail-foot"><div id="detail-sources"></div><button type="button" id="return" data-static-action>回到旅程</button></div>
       </div>

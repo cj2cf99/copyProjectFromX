@@ -162,5 +162,5 @@ export function buildGallery(world:T.Group){
     p.box(M.darkWood,x,2.01,z,.21,4.02,.22);p.box(M.brass,x,.21,z,.31,.06,.32);
   }
   plaque(p,'换装 · 登城',liftX-1.12,1.59,liftZ-galleryShift+1.05,1.39,.31);
-  p.finish();return(t:number)=>{play(t);steam(t);crafts(t);serve(t);};
+  p.finish();return(t:number,camera:T.Camera)=>{play(t);steam(t);crafts(t,camera);serve(t);};
 }

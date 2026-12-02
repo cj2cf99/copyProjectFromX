@@ -243,7 +243,7 @@ export function culturalCourt(parent:T.Object3D,name:string,x:number,z:number,ki
   p.box(M.stone,0,.055,0,kind==='bells'?4.10:3.87,.11,2.12);p.box(M.limestone,0,.123,0,kind==='bells'?3.96:3.74,.055,2.00);
   let action:CourtAction|undefined;
   switch(kind){
-    case 'loom':action=weavingCourt(p);break;case 'bells':chimes(p);break;case 'camel':caravan(p);break;case 'wine':action=wineGarden(p);break;case 'bricks':brickYard(p);break;case 'seals':sealCourt(p);break;
+    case 'loom':action=weavingCourt(p);break;case 'bells':chimes(p);break;case 'camel':action=caravan(p);break;case 'wine':action=wineGarden(p);break;case 'bricks':brickYard(p);break;case 'seals':sealCourt(p);break;
     case 'games':action=pitchPotCourt(p);break;
     case 'lanterns':
       for(const s of [-1,1]){p.cyl(M.vermilion,s*1.47,1.12,0,.083,1.94);p.box(M.brass,s*1.47,2.15,0,.25,.15,.25);}

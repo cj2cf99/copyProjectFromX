@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {Part,hoop,surface,tau,type V} from './craft';
+import {Part,hoop,surface,tau,texture,type V} from './craft';
 import {M} from './materials';
 import {P,material,plaque} from './display';
 import {lantern} from './architecture';
@@ -11,6 +11,32 @@ const apron=material(0xe1c89f,.94),iron=material(0x494339,.81);
 const dishes=['肉夹馍','凉皮','冰峰','羊肉泡馍','锅盔'];
 const counters=[[-9.13,-3.39],[-6.96,-3.44],[-4.69,-3.86],[-2.60,-3.48],[-.39,-3.29]];
 const cookingBoard=material(0xc59864,.90);
+const bladeFace=material(0x88938e,.45,.34),sharpened=material(0xbcc5bb,.32,.48);
+const workCloth=texture(192,192,c=>{
+  c.fillStyle='#eadfc8';c.fillRect(0,0,192,192);
+  for(let n=0;n<192;n+=3){
+    c.fillStyle=n%2?'#b8a88e35':'#fff4de42';c.fillRect(0,n,192,1);
+    c.fillStyle='#fff5df4a';c.fillRect(n,0,1,192);
+  }
+});
+workCloth.wrapS=workCloth.wrapT=T.RepeatWrapping;workCloth.repeat.set(3,3);
+apron.map=workCloth;indigo.map=workCloth;
+const handSkin=material(0xcba38a,.91),knuckle=material(0xdab69b,.88),crease=material(0x9d735b,.94);
+function cookHand(p:Part,at:V,holding:boolean){
+  const q=new Part(p.root);q.root.position.fromArray(at);
+  q.ball(handSkin,[0,.003,.006],[.044,.020,.044]);
+  for(let j=0;j<4;j++){
+    const across=(j-1.5)*.018,len=.044+.009*Math.sin((j+.30)*.86);
+    const a:V=holding?[-.025,.006,across]:[.017,.003,across+.014];
+    const b:V=holding?[-.041,-.012,across]:[.019+len,-.008,across+.022];
+    const tip:V=holding?[-.019,-.029,across+.003]:[.024+len,-.027,across+.020];
+    q.rod(handSkin,a,b,.010,10,.94);q.ball(knuckle,b,[.010,.009,.010]);q.rod(handSkin,b,tip,.009,9,.74);
+  }
+  q.rod(knuckle,[.018,.012,-.017],[.042,.004,.015],.014,10,.75);
+  q.rod(handSkin,[.042,.004,.015],[.026,-.012,.038],.011,9,.70);
+  q.line(crease,[[-.016,.020,-.021],[.003,.023,-.012],[.012,.022,-.005]],.0015,6);
+  q.finish();
+}
 
 function trestle(p:Part,x:number,z:number,w:number,d:number,paint:T.Material){
   p.box(M.wheelWood,x,1.165,z,w,.122,d);
@@ -79,17 +105,19 @@ function cook(parent:T.Group,trade:Trade,x:number,z:number,yaw:number){
   f.rod(shirt,[.155,1.37,.067],elbow,.085,10,.77);
   const hand=new Part(f.root);hand.root.name=trade+'的前臂';hand.root.userData.moving=true;hand.root.position.fromArray(elbow);
   hand.rod(shirt,[0,0,0],[-.031,.03,.16],.073,9,.85);
-  hand.rod(M.skin,[-.031,.03,.16],wrist,.042,9,.73);
-  hand.ball(M.skin,wrist,[.051,.037,.047]);
-  const leftElbow:V=[-.226,1.11,.13],leftHand:V=[-.092,1.075,.452];
+  hand.rod(handSkin,[-.031,.03,.16],wrist,.042,14,.72);
+  cookHand(hand,wrist,true);
+  const leftElbow:V=[-.226,1.11,.13],leftHand:V=trade==='切馍'?[-.024,1.085,.553]:[-.092,1.075,.452];
   f.rod(shirt,[-.157,1.38,.083],leftElbow,.088,10,.76);
   f.rod(shirt,leftElbow,[-.167,1.225,.292],.072,9,.86);
-  f.rod(M.skin,[-.167,1.225,.292],leftHand,.040,9,.78);
-  f.ball(M.skin,leftHand,[.056,.031,.053]);
+  f.rod(handSkin,[-.167,1.225,.292],leftHand,.040,14,.76);
+  cookHand(f,leftHand,false);
   const [wx,wy,wz]=wrist;
   if(trade==='切馍'){
-    hand.rod(M.darkWood,[wx,wy,wz-.055],[wx,wy,wz+.075],.022,8);
-    hand.box(P.steel,wx,wy-.060,wz+.12,.024,.116,.184);
+    hand.rod(M.darkWood,[wx,wy,wz-.055],[wx,wy,wz+.075],.022,14);
+    hand.rod(M.brass,[wx,wy,wz+.061],[wx,wy,wz+.077],.0225,14);
+    hand.box(bladeFace,wx,wy-.054,wz+.12,.014,.098,.184);
+    for(const side of [-1,1])hand.put(surface(1,1,(u,v)=>[wx+side*(.0075-.0065*v),wy-.102-.013*v,wz+.028+.184*u],side<0),sharpened);
     f.box(cookingBoard,.05,.987,.57,.55,.045,.28);
     filledBun(f,.085,1.011,.58,.40,-.45);
   }else if(trade==='递瓶'){

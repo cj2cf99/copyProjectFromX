@@ -34,7 +34,16 @@ function crag(p:Part,x:number,z:number,rx:number,rz:number,h:number,seed:number)
   const at=(i:number,j:number):V=>{
     const t=levels[j],a=i/n*tau+.034*Math.sin(t*3.1+phase);
     const rr=radii[j]*spine[i]*(1+.027*Math.sin(i*.71+t*5.2));
-    return [x+Math.cos(a)*rx*rr+t*rx*.16,h*t+(j?.22*(teeth[i]-.5):-.08),z+Math.sin(a)*rz*rr-t*rz*.16];
+    const v:V=[x+Math.cos(a)*rx*rr+t*rx*.16,h*t+(j?.22*(teeth[i]-.5):-.08),z+Math.sin(a)*rz*rr-t*rz*.16];
+    if(seed===14&&t>.78){
+      // 顶段岩肩收向亭板四角，保留山体原有的竖向节理。
+      const k=T.MathUtils.smoothstep(t,.78,1),c=Math.cos(a),s=Math.sin(a);
+      const reach=1+.055*Math.sin(3*a)+.035*teeth[i];
+      v[0]=T.MathUtils.lerp(v[0],summitLocal[0]+.83*Math.sign(c)*Math.abs(c)**.47*reach,k);
+      v[2]=T.MathUtils.lerp(v[2],summitLocal[2]+.67*Math.sign(s)*Math.abs(s)**.47*reach,k);
+      v[1]+=k*(.151-.15*(teeth[i]-.5));
+    }
+    return v;
   };
   const vertices:number[]=[],uv:number[]=[],colors:number[]=[],idx:number[]=[];
   for(let j=0;j<levels.length;j++)for(let k=0;k<=n;k++){
@@ -60,7 +69,8 @@ function crag(p:Part,x:number,z:number,rx:number,rz:number,h:number,seed:number)
       uv.setXY(j,.34+k*.09+uv.getX(j)*.22,uv.getY(j)*1.28);}
     rib.setAttribute('color',new T.Float32BufferAttribute(color,3));p.root.add(new T.Mesh(rib,snowyRock));
   }
-  pine(p,x+rx*.16,h+.011,z-rz*.16,.43+rx*.075,seed);
+  if(seed===14){const shoulder=at(16,8);pine(p,shoulder[0],shoulder[1]-.08,shoulder[2],.60,seed);}
+  else pine(p,x+rx*.16,h+.011,z-rz*.16,.43+rx*.075,seed);
   for(let j=0;j<3;j++){const a=r()*tau,t=.29+r()*.55,rr=1-t*.59;
     const xx=x+rx*Math.cos(a)*rr,zz=z+rz*Math.sin(a)*rr;
     p.ball(graniteLedge,[xx,h*t,zz],[rx*.23,.14,rz*.27]);pine(p,xx,h*t+.08,zz,.42+r()*.35,a);}
@@ -76,6 +86,7 @@ export function mountains(parent:T.Object3D){
   const path:V[]=[];
   for(let i=0;i<44;i++){
     const t=i/43,a=-.28+t*2.95,x=-10+Math.cos(a)*(2.75-.9*t),z=-4.85+Math.sin(a)*(2.09-.80*t),y=.23+t*4.66;
+    p.box(graniteLedge,x-.27*Math.cos(a),y-.21,z-.27*Math.sin(a),.95,.37,.25,-a);
     p.box(M.limestone,x,y,z,.42,.085,.22,-a);path.push([x+.17*Math.cos(a),y+.20,z+.17*Math.sin(a)]);
     if(i%4===0)p.cyl(M.brass,x+.17*Math.cos(a),y+.14,z+.17*Math.sin(a),.028,.31,6);
   }

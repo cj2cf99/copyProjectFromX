@@ -2,14 +2,14 @@ import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import './style.css';
 import { Part } from './craft';
-import { M,snowLevel,snowFloor } from './materials';
+import { M,snowLevel,snowFloor,exhibitLights } from './materials';
 import { paintSky,skyLights,snowfall,groundShadow } from './atmosphere';
 import { lightEnvironment,fixtureGlow } from './optics';
 import { buildGround } from './ground';
 import { buildGallery } from './gallery';
 import { buildMetro } from './metro';
 import { buildLift,heights } from './lift';
-import { liftJourney } from './journey';
+import { liftJourney,landingFeet } from './journey';
 import { animatePeople,distantPeople,paperCount } from './people';
 import { preparePaper } from './art';
 import { prepareExhibitArt } from './exhibit-art';
@@ -27,7 +27,7 @@ const canvas=document.querySelector<HTMLCanvasElement>('#world')!,sky=document.q
 const loading=document.getElementById('loading')!;
 type Pose={at:[number,number,number],from:[number,number,number],distance:number,width:number};
 const poses:Record<View,Pose>={
-  all:{at:[0,-5.49,2.1],from:[.35,.41,1],distance:94.6,width:69.5},
+  all:{at:[0,-4.22,2.1],from:[.29,.30,1],distance:85.7,width:63.9},
   water:{at:[22.15,1.16,8.00],from:[.60,.43,1],distance:24.9,width:20.0},
   gallery:{at:[0,-7.20,1.55],from:[.12,.74,1],distance:82,width:68.3},
   metro:{at:[.08,-13.45,1.45],from:[.16,.80,1],distance:81.2,width:68.3},
@@ -62,9 +62,9 @@ function run(){
   const crowd=distantPeople(groups);
   for(const g of groups)g.traverse(o=>{if(o instanceof T.Mesh&&o!==ground.water&&!o.material.transparent&&!o.userData.depthOnly){o.castShadow=!o.userData.trainBody;o.receiveShadow=true;}});
   const pools=[
-    [0,-1.8,3.3,2.25,8,7,0xffae55],[0,19.8,3.6,9.2,8,8,0xffaa4c],
+    [0,1.7,4.7,6.25,80,12,0xffcd8b],[0,23.3,.70,10.2,15,5.2,0xffac52],
     [1,.25,2.85,13.4,13,8,0xffb45b],[1,-9.65,2.85,12.80,9.5,7,0xffb055],
-    [1,8.5,2.12,12.5,6.5,6,0xffc180],[2,-4.8,2.58,2.55,8,9,0xd7eeff],
+    [1,14.4,2.20,12.8,15,11,0xffc180],[2,-4.8,2.58,2.55,8,9,0xd7eeff],
     [2,7.6,2.75,-3.7,8,10,0xffedce],
   ];
   for(const [tier,x,y,z,power,distance,color] of pools){const lamp=new T.PointLight(color,power,distance,2);lamp.position.set(x,y,z);groups[tier].add(lamp);}
@@ -76,7 +76,26 @@ function run(){
   let lastReflection=-1000,lastShadow=-1000,alwaysReflect=true,trainState:ReturnType<typeof metro>=[],liftState:ReturnType<typeof lift>|undefined;
   let dragging=false,untilFrame=0;
   const startHeights=[...heights],levels=[...heights];
-  let guiding=false,journeyStart=0,tourYaw=0;
+  let guiding=false,journeyStart=0;
+  const tourOffset=new T.Vector3(),tourChange=new T.Vector3();
+  function walkingCamera(out:T.Vector3,x:number,z:number,floor:number){
+    // 乘梯看朝东的轿门。进入展厅才转向衣案，出城时沿券道看过去。
+    const turn=T.MathUtils.smoothstep;
+    let angle=-.39,distance=2.04,rise=.48;
+    if(floor===1){
+      const bend=turn(6.08-z,0,.88),aisle=turn(17.1-x,0,1.55)*turn(z,5.45,8.27);
+      const westAisle=turn(17.1-x,0,1.40);
+      angle=-.39-1.05*Math.max(bend,westAisle)-3.27*aisle;
+      distance=1.88+.39*aisle;rise=.46+.22*aisle;
+    }else if(floor===0){
+      // 门内、门外以一次正反打交接。绕半圈会让眼点穿进城墙。
+      const arrival=turn(16.25-x,0,1.65);
+      angle=z<8.35?-.25+1.76*turn(z,6.08,6.64):-3.14-2.55*arrival;
+      distance=1.83+.48*arrival;rise=.20+.11*arrival;
+    }
+    return out.set(distance*Math.cos(angle),rise,distance*Math.sin(angle));
+  }
+  function tourLens(){camera.fov=T.MathUtils.radToDeg(2*Math.atan(Math.max(Math.tan(T.MathUtils.degToRad(19.5)),.39/camera.aspect)));camera.updateProjectionMatrix();}
   const tourNav=document.getElementById('journeyNav')!,tourStop=document.getElementById('journeyStop')!;
   let detailActive:DetailView=false,tracked:T.Object3D|undefined;
   const trackingOffset=new T.Vector3(),trackingDelta=new T.Vector3();
@@ -88,7 +107,7 @@ function run(){
     hemi.color.setHex(day?0xe0edf2:fall?0xb6cee2:0x9fbbdc);hemi.groundColor.setHex(day?0xbda080:0x745845);hemi.intensity=day?1.54:fall?1.02:.78;
     key.color.setHex(day?0xfff5e7:fall?0xd5e7fa:0xe6d3bc);key.intensity=day?2.34:fall?1.50:1.14;
     rim.color.setHex(day?0xe2ebf1:0x8daecc);rim.intensity=day?1.16:1.52;fill.color.setHex(day?0xd9ded5:0xc4c6cd);fill.intensity=day?.68:.34;
-    M.silk.emissiveIntensity=day?.15:.91;M.lamp.emissiveIntensity=day?.28:.96;
+    M.silk.emissiveIntensity=day?.15:.54;M.lamp.emissiveIntensity=day?.28:.78;exhibitLights(day);
     scene.environmentIntensity=day?.66:.33;renderer.toneMappingExposure=day?1.05:1.03;
     lastReflection=-1000;lastShadow=-1000;hud.sync();
   }
@@ -140,9 +159,10 @@ function run(){
   }
   function startJourney(){
     detailActive=false;tracked=undefined;
-    hud.close();journeyStart=sim;tourYaw=0;guiding=true;tourNav.hidden=false;
+    hud.close();journeyStart=sim;guiding=true;tourNav.hidden=false;
     begin('metro',spots.findIndex(s=>s.name==='登城电梯站口'));
-    toAt.set(14.2,heights[2]+1.02,9.15);toCam.copy(toAt).add(new T.Vector3(3.45,1.33,2.95));
+    tourLens();walkingCamera(tourOffset,14.2,9.15,2);
+    toAt.set(14.2,heights[2]+landingFeet[2]+.67,9.15);toCam.copy(toAt).add(tourOffset);
     levels.splice(0,3,...heights);lastShadow=-1000;
   }
   function release(){
@@ -153,7 +173,7 @@ function run(){
   function resize(){
     const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();
     renderer.setPixelRatio(Math.min(devicePixelRatio,w<650?1.5:1.32));renderer.setSize(w,h,false);
-    if(guiding){camera.fov=T.MathUtils.radToDeg(2*Math.atan(Math.max(Math.tan(T.MathUtils.degToRad(15.5)),.39/camera.aspect)));camera.updateProjectionMatrix();climate();return;}
+    if(guiding){tourLens();climate();return;}
     targets(wanted,pinned);camera.position.copy(toCam);controls.target.copy(toAt);controls.update();transition=1;
     for(let i=0;i<3;i++){levels[i]=baseOffsets[wanted][i];setLevel(i);}
     climate();
@@ -203,20 +223,25 @@ function run(){
     shadow.position.y=levels[2]-1.07;
     liftState=lift(tourTime,high===0?levels:levels.map((y,i)=>i<high?heights[i]:y),high,guiding);
     if(guiding){
-      const yaw=liftState.floor===0?-2.22*T.MathUtils.smoothstep(liftState.z,6.24,8.48):0;
-      toCam.sub(toAt).applyAxisAngle(up,yaw-tourYaw).add(toAt);
-      if(transition>=1)camera.position.sub(controls.target).applyAxisAngle(up,yaw-tourYaw).add(controls.target);
-      tourYaw=yaw;
+      // 楼板在乘客抵达该层后显现，镜头不会从下一层的地板下面穿进去。
+      groups.forEach((g,i)=>{g.visible=i>=high&&liftState!.feet>=heights[i]-.015;});
+      airborne.visible=groups[0].visible;
+      walkingCamera(tourChange,liftState.x,liftState.z,liftState.floor);
+      tourChange.sub(tourOffset);toCam.add(tourChange);
+      if(transition>=1)camera.position.add(tourChange);tourOffset.add(tourChange);
       const next=direction.set(liftState.x,liftState.feet+.66,liftState.z).sub(toAt);
       toAt.add(next);toCam.add(next);if(transition>=1){camera.position.add(next);controls.target.add(next);}
       const label=liftState.label+' · '+liftState.action;if(label!==tourStop.textContent)tourStop.textContent=label;
     }
     controls.update();
-    const near=T.MathUtils.clamp(.023*camera.position.distanceTo(controls.target),.14,8);
+    const focusDistance=camera.position.distanceTo(controls.target);
+    // 贴城门跟人时剖开镜头前的灯与桥栏，保持游客和她身后的街道可见。
+    const crossing=guiding&&liftState?.floor===0&&liftState.x>18.34&&liftState.z>6.12&&liftState.z<8.42;
+    const near=crossing?Math.max(.14,focusDistance-.19):T.MathUtils.clamp(.023*focusDistance,.14,8);
     if(Math.abs(camera.near-near)>.003){camera.near=near;camera.updateProjectionMatrix();}
     camera.updateMatrixWorld();
     animatePeople(sim);if(groups[0].visible)ground.update(sim,hud.ui.day,camera);
-    if(groups[1].visible)steam(sim);trainState=metro(sim);
+    if(groups[1].visible)steam(sim,camera);trainState=metro(sim);
     if(tracked){
       tracked.getWorldPosition(trackingDelta).add(trackingOffset).sub(toAt);toAt.add(trackingDelta);toCam.add(trackingDelta);
       if(transition>=1){camera.position.add(trackingDelta);controls.target.add(trackingDelta);camera.updateMatrixWorld();}
@@ -231,7 +256,7 @@ function run(){
       lanternCount=skyShow(sim,sim-burst,hud.ui.day?'day':hud.ui.snow?'snow':'lantern',px);
       snow.material.uniforms.time.value=sim;snow.material.uniforms.pixel.value=px;
     }
-    scene.updateMatrixWorld();crowd(!close);updateFineDetails(camera,px,levels);glow(px,hud.ui.day?.38:.90);hud.layout(camera,levels);
+    scene.updateMatrixWorld();crowd(!close,camera);updateFineDetails(camera,px,levels);glow(px,hud.ui.day?.38:.90);hud.layout(camera,levels);
     const mirror=ground.water.getRenderTarget(),mw=close?640:320;
     if(mirror.width!==mw){mirror.setSize(mw,close?448:224);lastReflection=-1000;}
     snow.geometry.setDrawRange(0,close?1700:850);

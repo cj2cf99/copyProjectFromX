@@ -6,7 +6,7 @@ import { P,luminous,plaque } from './display';
 import { festivalMasks } from './art';
 import { lantern } from './architecture';
 import { wallX,wallZ } from './plan';
-import { canal,waterLights,waterLightAt } from './canal';
+import { arch,canal,waterLights,waterLightAt } from './canal';
 import { person } from './people';
 import { summit } from './nature';
 
@@ -184,7 +184,8 @@ export function floatingLights(parent:T.Group){
       xform.position.set(x,y,z);xform.rotation.set(0,a+.17*Math.sin(t*.26+i),0);xform.scale.setScalar(s);
       xform.updateMatrix();layers[0].setMatrixAt(index,xform.matrix);
       xform.position.y+=.023;xform.updateMatrix();layers[1].setMatrixAt(index,xform.matrix);
-      xform.position.set(x,canal.level+.018,z+.09);xform.rotation.set(-Math.PI/2,0,.19*Math.sin(t+a));xform.scale.set(.83*s,1.05*s,1);xform.updateMatrix();reflections.setMatrixAt(i,xform.matrix);
+      const penumbra=.56+.44*T.MathUtils.smoothstep(Math.abs(z-arch.z),1.3,5.1);
+      xform.position.set(x,canal.level+.018,z+.09);xform.rotation.set(-Math.PI/2,0,.19*Math.sin(t+a));xform.scale.set(.76*s*penumbra,.97*s*penumbra,1);xform.updateMatrix();reflections.setMatrixAt(i,xform.matrix);
     }
     for(const m of near)m.count=nearCount;
     for(const m of far)m.count=farCount;
@@ -208,7 +209,8 @@ function fireworks(parent:T.Group){
     vec3 center=id<.5?vec3(-1.25,5.0,-.58):id<1.5?vec3(1.02,5.84,-1.15):vec3(-2.23,4.36,-.82);
     vec3 p=center+position*(1.-exp(-1.13*t))*1.43;p.y-=.65*t*t;
     float alpha=step(timing.y,age)*(1.-smoothstep(.85+timing.z,2.13+timing.z,t))*(1.-timing.y*2.);
-    ink=vec4(mix(color,color*.86+vec3(.14),daylight*.4),alpha);
+    float distant=smoothstep(42.,84.,length((modelViewMatrix*vec4(p,1.)).xyz));
+    ink=vec4(mix(color,color*.86+vec3(.14),daylight*.4),alpha*(1.-.58*distant));
     vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(diameter*dpr*50./max(3.,-mv.z),1.35,11.0)*step(.004,alpha);}`,
     fragmentShader:`varying vec4 ink;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.||ink.a<.004)discard;gl_FragColor=vec4(ink.rgb,ink.a*(1.-smoothstep(.16,1.,d)));}`});
   const stars=new T.Points(geo,shader);stars.frustumCulled=false;g.add(stars);

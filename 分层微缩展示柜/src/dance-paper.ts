@@ -42,7 +42,8 @@ function paintPose(c:CanvasRenderingContext2D,angle:number){
   // 舞鞋留在裙底外，左足踏住毯心，另一只鞋随转体探出。
   shape('M112 215 L124 216 123 237 114 237 Q113 226 112 215Z','#e4bd95',ink,.7);
   shape('M107 234 Q115 231 124 233 L130 237 Q121 241 103 240 Q96 239 99 236 Z','#873f37',ink);
-  const toe=151+12*turn;shape('M136 229 Q146 225 '+toe+' 223 Q'+(toe+8)+' 218 '+(toe+6)+' 224 Q'+toe+' 232 142 234 Z','#b45b4a',ink);
+  const hem=15*sway-7,heel=x+hem+12,sole=y+136,toe=heel+18+3*turn;
+  shape('M '+heel+' '+(sole-11)+' Q '+(heel+5)+' '+(sole-8)+' '+(toe-3)+' '+(sole-7)+' Q '+(toe+5)+' '+(sole-11)+' '+(toe+5)+' '+(sole-5)+' Q '+(toe-1)+' '+sole+' '+heel+' '+sole+' Z','#b45b4a',ink);
   c.save();c.translate(x,y);
   // 先画远肩和长袖，再画身体。腕部和绸带使用同一对坐标。
   for(const [side,w] of [[-1,left],[1,right]] as const){
@@ -54,7 +55,6 @@ function paintPose(c:CanvasRenderingContext2D,angle:number){
     oval(wx,wy,3.8,2.3,skin,-s*.40);stroke('M '+wx+' '+wy+' q '+(s*5)+' -1 '+(s*8)+' -4',skin,1.9);
   }
   // 石榴裙分片垂下，裙褶的深浅和裙摆横向一起移动。
-  const hem=15*sway-7;
   const skirt='M -13 22 Q 0 16 14 23 C 13 58 '+(22+hem)+' 99 '+(37+hem)+' 130 Q '+(30+hem)+' 137 '+(22+hem)+' 135 Q '+(13+hem)+' 140 '+(4+hem)+' 136 Q '+(-11+hem)+' 143 '+(-19+hem)+' 137 Q '+(-32+hem)+' 140 '+(-41+hem)+' 132 C '+(-17+hem)+' 98 -21 62 -13 22 Z';
   shape(skirt,grad(-43,39,['#924538','#e28a5e','#b64d42','#eb9b65','#a3463b']),ink,1.2);
   for(let i=-3;i<=3;i++){

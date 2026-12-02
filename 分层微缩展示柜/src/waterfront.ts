@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { Part,V, card,interp,lerp,rng,surface,tau,texture } from './craft';
-import { M } from './materials';
+import { M,cabinWindow } from './materials';
 import { hipRoof,lantern } from './architecture';
 import { plaque,P } from './display';
 import { arch,bridgeCeiling,bridgeDeck } from './canal';
@@ -38,11 +38,11 @@ export function bridge(p:Part) {
       p.line(M.brass,[h(a,.30),h(m,.43),h(b,.30),h(m,.16),h(a,.30)],.022,6);
     }
     for(let j=0;j<=12;j++){
-      const u=-1+j/6, [x,y,z]=h(u,0),wide=j%3===0;
+      const u=-1+j/6, [x,y,z]=h(u,0),wide=j%3===0||j===2;
       p.box(M.stone,x,y+.27,z,wide?.17:.11,.55,wide?.17:.11);
       if(wide){
         p.box(M.limestone,x,y+.55,z,.21,.078,.21);
-        if(j%6===0){
+        if(j===2||j>0&&j%6===0){
           p.cyl(M.brass,x,y+.75,z,.042,.36,8);
           lantern(p,x,y+.99,z,.185,j===6);
         } else p.ball(M.limestone,[x,y+.68,z],[.10,.11,.10]);
@@ -72,7 +72,8 @@ export function bridge(p:Part) {
       }
     }
     for(const side of [-1,1]){
-      const x=cx+side*(half-.23),z=cz+s*(thick*.5+.15),y=top(side*.95);
+      const offset=side*(half-(side<0?.83:.23));
+      const x=cx+offset,z=cz+s*(thick*.5+.15),y=top(offset/half);
       // 起拱线外的桥台以三层石趾收分，迎水端在水线之上形成一圈压顶。
       for(let course=0;course<3;course++){
         const toeX=cx+side*(span+.51),toeZ=cz+s*(thick*.5+.084);
@@ -166,8 +167,19 @@ export function boat(parent:T.Object3D,k:number) {
     p.cyl(M.vermilion,xx,.64,side*.33,.041,.62,9);
     p.cyl(M.gold,xx,.38,side*.33,.057,.044,8);
   }
-  p.box(M.silk,-.05,.66,-.26,1.10,.44,.036);
+  p.box(cabinWindow,-.05,.66,-.26,1.10,.44,.036);
+  for(const end of [-1,1]){
+    const x=end*.59;
+    p.box(cabinWindow,x,.70,0,.044,.38,.57);
+    for(const z of [-.22,0,.22])p.box(M.lacquer,x+end*.030,.70,z,.024,.39,.021);
+    p.box(M.darkWood,x+end*.030,.77,0,.023,.022,.59);
+  }
   for(let j=-3;j<=3;j++)p.box(M.lacquer,j*.15,.66,-.231,.019,.44,.029);
+  // 向岸的一面开扇窗。留空中间开间，两侧灯窗在合柜尺度形成成对的亮面。
+  for(const x of [-.35,.35]){
+    p.box(cabinWindow,x,.68,.31,.37,.37,.026);
+    p.box(M.lacquer,x,.68,.331,.025,.37,.023);
+  }
   for(const side of [-1,1]){
     p.box(M.frieze,0,.955,side*.335,1.39,.13,.08);
     p.box(M.brass,0,.385,side*.39,1.43,.06,.047);

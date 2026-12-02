@@ -215,13 +215,13 @@ function westCourtyard(parent:T.Object3D,p:Part){
     const c=placed(parent,xx,zz,ang);for(let i=0;i<5;i++)for(const side of [-1,1])c.cyl(M.lacquer,(i-2)*len/4,.70,side*.38,.055,1.40,8);
     c.box(M.frieze,0,1.44,0,len+.26,.15,.88);roof(c,len+.56,1.32,1.52,.36,true);c.finish();
   }
-  westMarket(parent);
-  for(const [k,[xx,zz]] of [[4.13,16.80],[-15.65,16.48]].entries()){
+  for(const [k,[xx,zz]] of [[9.55,6.38],[-15.65,16.48]].entries()){
     const j=k+3;
     const q=placed(parent,xx,zz,j%2?.17:-.12);
     for(const a of [-1,1])for(const b of [-1,1])q.cyl(M.timber,a*.93,.76,b*.39,.04,1.51,7);
     q.box(M.wheelWood,0,.62,0,2.15,.12,.99);
     const fabrics=[M.silk,M.jade,M.lamp];q.put(surface(12,4,(u,v)=>[(u-.5)*2.35,1.70-.28*v+.055*Math.cos(u*12),-.50+v*1.14],true),fabrics[j%3]);
+    if(k===0)for(const side of [-1,1])lantern(q,side*.84,1.30,.44,.14,side>0);
     for(let k=-2;k<=2;k++){
       if(j%3===1){const r=.154;q.cyl(M.bronze,k*.36,.79,0,r,.20,12,.81);q.ball(M.gold,[k*.36,.91,0],[.043,.035,.043]);}
       else if(j%3===2)q.rod(M.robes[(k+3)%6],[k*.36,.77,-.31],[k*.36,.77,.28],.105,10);
@@ -264,6 +264,7 @@ export function buildDistricts(parent:T.Object3D,p:Part){
   for(const [x,z] of [[-17,-9.5],[-1.0,-9.48],[15.6,-5.5],[15.5,9.7]])for(let j=0;j<5;j++){
     p.ball(j%2?P.moss:M.stone,[x+.28*Math.sin(j*2.2),.15+j*.026,z+.29*Math.cos(j*2.2)],[.31,.20+j*.023,.25]);}
   const actions=marketscape(p,parent);westCourtyard(parent,p);
+  actions.push(...westMarket(parent));
   for(const [x,z] of [[-18.52,11.1],[-27.72,6.89],[12.5,15.5],[-3.8,5.5]])tree(p,x,.018,z,.91,x*77);
   lampTower(parent,-4.40,9.3);
   culturalWalk(parent,p);
@@ -275,8 +276,8 @@ export function buildDistricts(parent:T.Object3D,p:Part){
     for(let j=0;j<n;j++){
       const xx=x+(j-(n-1)*.5)*.57,zz=z+(rd()-.5)*.36,role=j%3===1?'lady':j%3===0?'scholar':'merchant';
       const height=.88+rd()*.16,variant=Math.floor(rd()*30);
-      if(j<2){const vertical=x>15;stroll(parent,role,xx,.05,zz,xx+(vertical?0:1.6),zz+(vertical?2.15:0),height,variant);}
-      else person(parent,role,xx,.045,zz,height,variant);
+      if(j<2){const vertical=x>15;stroll(parent,role,xx,.004,zz,xx+(vertical?0:1.6),zz+(vertical?2.15:0),height,variant,true);}
+      else person(parent,role,xx,.004,zz,height,variant,true,true);
     }
   }
   return (t:number,camera:T.Camera)=>{for(const act of actions)act(t,camera);};

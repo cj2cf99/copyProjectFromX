@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { Part,card,hoop,surface,texture,rng,type V } from './craft';
-import { M,slab } from './materials';
+import { M,slab,towerWindow } from './materials';
 import { hipRoof,roof,lantern,bracket } from './architecture';
 import { P,rail,plaque } from './display';
 import { person } from './people';
@@ -28,7 +28,7 @@ function hallFace(parent:T.Object3D,angle:number,half:number,y:number,wallH:numb
   const p=localPart(parent,0,y,0,angle);const z=half-.30;
   for(let j=0;j<bays;j++){
     const cell=2*half/bays,x=-half+(j+.5)*cell;
-    p.box(M.silk,x,wallH*.52,z,cell-.065,wallH*.69,.065);
+    p.box(towerWindow,x,wallH*.52,z,cell-.065,wallH*.69,.065);
     p.box(M.lacquer,x,wallH*.15,z+.038,cell-.10,wallH*.21,.047);
     for(let k=-1;k<=1;k++)p.box(M.darkWood,x+k*cell*.235,wallH*.58,z+.048,.03,wallH*.63,.035);
     for(const yy of [.33,.66,.79])p.box(M.timber,x,wallH*yy,z+.056,cell-.055,.031,.045);
@@ -85,9 +85,10 @@ export function bellTower(world:T.Object3D){
   }
   roof(p,square(2.76),square(1.58),3.37,.70,.34,.19,true);
   p.box(M.lacquer,0,3.88,0,3.65,.14,3.65);
-  roof(p,square(2.32),square(1.19),5.04,.70,.32,.175,true);
-  p.box(M.frieze,0,5.68,0,2.53,.21,2.53);
-  roof(p,square(1.98),square(.105),5.83,1.42,.36,.15,true);
+  roof(p,square(2.42),square(1.28),4.83,.56,.26,.165,true);
+  p.box(M.darkWood,0,5.58,0,2.66,.51,2.66);
+  p.box(M.frieze,0,5.91,0,2.70,.17,2.70);
+  roof(p,square(1.89),square(.105),6.05,1.20,.30,.13,true);
   const crown=36*unit/vertical;
   const finial=[[.12,7.21],[.25,7.25],[.28,7.32],[.22,7.36],[.16,7.40],[.19,7.44],[.13,7.48],[.17,7.52],[.255,7.60],[.255,7.69],[.20,7.76],[.13,7.83]];
   p.put(new T.LatheGeometry(finial.map(([r,h])=>new T.Vector2(r,h)),40),M.gold);

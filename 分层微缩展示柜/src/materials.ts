@@ -171,6 +171,12 @@ export const M={
   paper:standard(0xecc89c,.91), hair:standard(0x312728), skin:standard(0xdeab87),
   robes:[0xba5044,0x5b8980,0xd29467,0x8785a0,0xe2b99d,0x59748a].map(c=>standard(c)),
 };
+// 只让开灯的廊窗、檐下反光和船舱透亮，街面仍有明暗间隔。
+export const towerWindow=M.silk.clone(),cabinWindow=M.silk.clone(),towerEave=M.brass.clone();
+export function exhibitLights(day:boolean){
+  towerWindow.emissiveIntensity=day?.14:2.65;cabinWindow.emissiveIntensity=day?.13:2.35;
+  towerEave.emissive.setHex(0xffb55f);towerEave.emissiveIntensity=day?0:.77;
+}
 export function bannerMaterial(label:string, dark=false) {
   return painted(texture(96,320,c=>{
     c.fillStyle=dark?'#91402c':'#e1b87a';c.fillRect(0,0,96,320);

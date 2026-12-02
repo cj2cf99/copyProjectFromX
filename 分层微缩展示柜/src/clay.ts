@@ -19,14 +19,22 @@ const grain=texture(192,192,c=>{
 const earth=(color:number)=>new T.MeshStandardMaterial({color,map:grain,bumpMap:grain,bumpScale:.0016,roughness:.91});
 const skin=earth(0xbdab94),slip=earth(0xf7d5ad),hair=earth(0x51463c),clothes=earth(0x969487),leather=earth(0x817867),ties=earth(0xc3ae8d);
 const grooves=earth(0x74695a);
+const firedEdge=earth(0xc4b49b);
 const faceMats:T.MeshStandardMaterial[]=[];
 const armorPhoto=new T.MeshStandardMaterial({roughness:.94,side:T.DoubleSide}),upperPhoto=armorPhoto.clone(),breastPhoto=armorPhoto.clone();
+const shoulderEdge=upperPhoto.clone();shoulderEdge.color.setHex(0xd0bd9f);
 export async function prepareClay(){
   const imgs=await Promise.all([soldierUrl,tangUrl,middleUrl,officerUrl,armorUrl,upperUrl,breastUrl].map(async url=>{const image=new Image();image.src=url;await image.decode();return image;}));
   imgs.forEach((image,i)=>{
-    const map=new T.Texture(image);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;map.needsUpdate=true;
+    let source:HTMLImageElement|HTMLCanvasElement=image;
+    if(i>=4){
+      const c=document.createElement('canvas');c.width=image.width;c.height=image.height;
+      const ink=c.getContext('2d')!;ink.drawImage(image,0,0);
+      ink.fillStyle='rgba(157,139,116,.28)';ink.fillRect(0,0,c.width,c.height);source=c;
+    }
+    const map=new T.Texture(source);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;map.needsUpdate=true;
     if(i===6){breastPhoto.map=map;return;}
-    if(i===5){upperPhoto.name='秦俑领口与披膊';upperPhoto.map=map;return;}
+    if(i===5){upperPhoto.name='秦俑领口与披膊';upperPhoto.map=map;shoulderEdge.map=map;return;}
     if(i===4){armorPhoto.name='跪射俑身甲实拍';armorPhoto.map=map;armorPhoto.bumpMap=map;armorPhoto.bumpScale=.0014;return;}
     const base=new T.Color(i===1?ivory:gray),m=new T.MeshStandardMaterial({map,roughness:.96});
     m.onBeforeCompile=shader=>{
@@ -146,13 +154,33 @@ function guard(world:T.Object3D,x:number,z:number,yaw:number,pose:number){
     // 披膊从颈侧向上臂弯曲，边缘翻下形成厚度，肩峰下留实心衬层。
     const shell=(u:number,v:number):V=>{
       const a=(v-.5)*Math.PI*1.05,lip=.007*Math.cos(u*Math.PI*6);
-      return [side*(.148+.224*u),1.493-.105*u*u-.079*(1-Math.cos(a))+lip,.171*Math.sin(a)];
+      const drop=pose===1?.15:pose===2&&side>0?.06:.105;
+      return [side*(.148+(.193+.012*pose)*u),1.493-drop*u*u-.079*(1-Math.cos(a))-.027*u**4+lip,.158*Math.sin(a)];
     };
     const plate=surface(16,18,shell,side>0),uv=plate.attributes.uv;
     for(let k=0;k<uv.count;k++)uv.setXY(k,.51+.477*uv.getY(k),.98-.96*uv.getX(k));
     p.put(plate,upperPhoto);
-    for(const edge of [0,1])p.put(surface(16,1,(u,v)=>{const q=shell(u,edge);q[1]-=.028*v;return q;},side*(edge?1:-1)>0),leather);
-    p.put(surface(18,1,(u,v)=>{const q=shell(1,u);q[1]-=.03*v;return q;},side<0),leather);
+    // 从披膊外缘回接到上臂，衬层留在甲片内面。
+    p.put(surface(22,8,(u,v)=>{
+      const outer=shell(1,u);
+      return [T.MathUtils.lerp(outer[0]-side*.014,side*.265,v),
+        T.MathUtils.lerp(outer[1]-.066,1.302,v),outer[2]*(.96-.25*v)];
+    },side>0),firedEdge);
+    for(const edge of [0,1]){
+      const rim=surface(24,8,(u,v)=>{
+        const q=shell(u,edge);q[1]-=(.035+.031*u)*v;
+        q[2]+=(edge?1:-1)*(.007*Math.sin(Math.PI*v)-.007*v);q[0]-=side*.014*u*v;
+        return q;
+      },side*(edge?1:-1)>0);
+      const uv=rim.attributes.uv;
+      for(let i=0;i<uv.count;i++){const u=uv.getX(i),v=uv.getY(i);uv.setXY(i,.51+.477*edge+(edge?-1:1)*.089*v,.98-.96*u);}
+      p.put(rim,shoulderEdge);
+    }
+    const end=surface(28,10,(u,v)=>{
+      const q=shell(1,u);q[1]-=.066*v;q[0]+=side*(.010*Math.sin(Math.PI*v)-.014*v);q[2]*=1-.044*v;return q;
+    },side<0),endUv=end.attributes.uv;
+    for(let i=0;i<endUv.count;i++){const u=endUv.getX(i),v=endUv.getY(i);endUv.setXY(i,.51+.477*u,.020+.120*v);}
+    p.put(end,shoulderEdge);
   }
   p.put(new T.LatheGeometry([[.105,0],[.089,.023],[.074,.13],[.068,.17]].map(([r,h])=>new T.Vector2(r,h)),24),skin,[0,1.45,.018],[1,1,.85]);
   head(p,1.55,false,.357,[.04,-.27,.32][pose],pose);
@@ -166,7 +194,11 @@ function guard(world:T.Object3D,x:number,z:number,yaw:number,pose:number){
   const arc=Math.PI*.47;
   const front=surface(46,36,(u,v)=>armor((u-.5)*arc*2,v)),uv=front.attributes.uv;
   for(let i=0;i<uv.count;i++)uv.setX(i,.5+.49*Math.sin((uv.getX(i)-.5)*2*arc)/Math.sin(arc));
-  p.put(front,breastPhoto);
+  p.put(front,pose===2?armorPhoto:breastPhoto);
+  if(pose===1){
+    const sash=surface(24,2,(u,v)=>{const a=-.96+1.80*u,pt=armor(a,.83-.43*u+.065*v);pt[2]+=.009;return pt;},true);
+    p.put(sash,leather);
+  }
   p.put(surface(44,32,(u,v)=>armor(arc+u*(tau-2*arc),v)),armorPhoto);
   const collar=new T.LatheGeometry([[.120,0],[.134,.023],[.113,.067],[.075,.072],[.075,.044]].map(([r,h])=>new T.Vector2(r,h)),32);
   const collarUV=collar.attributes.uv,collarPos=collar.attributes.position;
@@ -176,8 +208,8 @@ function guard(world:T.Object3D,x:number,z:number,yaw:number,pose:number){
     pose===1?[[[-.26,1.39,0],[-.31,1.11,.06],[-.21,.99,.22]],[[.26,1.38,0],[.34,1.05,.04],[.25,.96,.18]]]:
     [[[-.26,1.38,0],[-.33,1.11,.07],[-.31,1.08,.22]],[[.26,1.38,0],[.35,1.20,.09],[.43,1.39,.15]]];
   for(const [a,b,c] of arms){
-    const upperArm=interp(a,b,.14);
-    p.ball(clothes,upperArm,[.087,.071,.092]);p.rod(clothes,upperArm,b,.098,10,.9);p.ball(clothes,b,[.092,.103,.10]);
+    const upperArm=interp(a,b,.32);
+    p.ball(clothes,upperArm,[.066,.062,.069]);p.rod(clothes,upperArm,b,.069,12,1.32);p.ball(clothes,b,[.092,.103,.10]);
     p.rod(clothes,b,c,.100,10,.80);const end=interp(b,c,1.19);hand(p,skin,c,end,.073);
     for(let k=0;k<2;k++){const cuff=interp(b,c,.78+k*.14),next=interp(b,c,.83+k*.14);p.rod(ties,cuff,next,.084,10);}
   }

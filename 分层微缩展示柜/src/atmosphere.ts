@@ -30,7 +30,7 @@ export function paintSky(canvas:HTMLCanvasElement,weather:Weather,daySnow=false)
   const halo=c.createRadialGradient(mx,my,mr*.8,mx,my,mr*4.8);
   halo.addColorStop(0,weather==='day'?'rgba(255,224,158,.32)':'rgba(215,205,157,.09)');halo.addColorStop(1,'rgba(210,204,171,0)');
   c.fillStyle=halo;c.fillRect(mx-mr*5,my-mr*5,mr*10,mr*10);
-  c.beginPath();c.arc(mx,my,mr,0,tau);c.fillStyle=weather==='day'?'#f9df9f':weather==='snow'?'#adbbba':'#b8bba5';c.fill();
+  c.beginPath();c.arc(mx,my,mr,0,tau);c.fillStyle=weather==='day'?'#f9df9f':weather==='snow'?'#adbbba':'#8e9995';c.fill();
   c.save();c.clip();
   for(let i=0;i<100;i++){
     c.fillStyle='rgba(76,98,98,'+(r()*.08)+')';c.beginPath();c.arc(mx+(r()-.5)*mr*2,my+(r()-.5)*mr*2,r()*mr*.16,0,tau);c.fill();
@@ -98,8 +98,9 @@ export function makeWater(parent:T.Object3D) {
         return mix(mix(grain(i),grain(i+vec2(1.,0.)),u.x),mix(grain(i+vec2(0.,1.)),grain(i+vec2(1.)),u.x),u.y);}
       float wake(vec2 delta,vec2 dir){
         float aft=-dot(delta,dir);float wing=abs(dot(delta,vec2(-dir.y,dir.x)));
-        float envelope=exp(-abs(wing-.23-aft*.25)*8.)*smoothstep(-.2,.48,aft)*(1.-smoothstep(.6,2.8,aft));
-        return envelope*(.5+.5*sin(aft*34.-time*5.));
+        float envelope=exp(-abs(wing-.16-aft*.23)*7.)*smoothstep(.32,1.1,aft)*(1.-smoothstep(1.65,4.25,aft));
+        float fringe=noise2(delta*vec2(3.2,4.3)+time*.37);
+        return envelope*(.42+.44*sin(aft*(19.-.93*aft)-time*3.+fringe*2.1))*(1.-.57*smoothstep(1.1,3.7,aft));
       }
       void main(){vec2 p=vRiver;
         float lump=noise2(p*vec2(2.1,3.8)+vec2(time*.17,-time*.27));
@@ -112,13 +113,16 @@ export function makeWater(parent:T.Object3D) {
         vec3 reflected=texture2D(tDiffuse,clamp(uv,vec2(.002),vec2(.998))).rgb;
         vec3 base=mix(vec3(.008,.051,.060),vec3(.040,.182,.182),day)+vec3(.002,.007,.008)*(w1+w3);
         float stripe=pow(max(1e-5,.50+.50*w2),10.)*smoothstep(.30,.88,lump)*(.65+.34*w3);
-        float lamps=exp(-abs(p.x-1.38-.14*w1)*1.34)+.76*exp(-abs(p.x-5.32-.09*w1)*1.46);
-        vec3 color=base+reflected*vec3(.86,.75,.60)+stripe*vec3(.045,.065,.069)+vec3(.55,.22,.045)*stripe*lamps;
+        float pool=exp(-pow((mod(p.y+10.78,2.39)-1.195)*1.8,2.));
+        float lamps=pool*(exp(-abs(p.x-.75-.14*w1)*1.9)+.76*exp(-abs(p.x-5.66-.09*w1)*1.9));
+        float nearHull=exp(-.76*min(dot(p-boats.xy,p-boats.xy),dot(p-boats.zw,p-boats.zw)));
+        vec3 color=base+reflected*mix(vec3(.34,.37,.40),vec3(.71,.65,.54),max(day,lamps))*(1.-.42*nearHull*(1.-day))+
+          stripe*vec3(.009,.018,.023)+vec3(.25,.12,.031)*stripe*lamps;
         float trail=exp(-abs(p.x-1.02-.20*(p.y+2.)-.18*w1)*2.65)*exp(-abs(p.y+.5)*.32);
         float red=exp(-abs(p.x-5.02+.07*p.y-.11*w1)*3.20)*(.56+.40*cos(p.y*1.1));
         float glint=pow(max(1e-5,.50+.50*w2),4.)*(.23+.73*lump);
-        color+=(vec3(.57,.18,.026)*trail+vec3(.40,.048,.018)*red)*(.07+glint)*mix(1.,.37,day);
-        color+=vec3(.13,.22,.18)*bow;
+        color+=(vec3(.26,.10,.021)*trail+vec3(.16,.038,.015)*red)*(.035+glint)*mix(1.,.37,day);
+        color+=vec3(.16,.26,.22)*bow;
         gl_FragColor=vec4(color,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

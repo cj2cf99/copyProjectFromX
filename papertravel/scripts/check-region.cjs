@@ -4,10 +4,10 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const sharp = require('sharp');
 const { chromium } = require('playwright');
-const { controlledFrames, advance, hit, chrome } = require('./check.cjs');
+const { controlledFrames, advance, hit, dismiss, chrome, evidenceRoot } = require('./check.cjs');
 const [region, phase] = process.argv.slice(2);
 const entry = process.env.TRIP_URL || 'http://127.0.0.1:51416/';
-const reviewRoot=path.resolve(__dirname,'../docs/reviews/approach/regional');
+const reviewRoot=path.join(evidenceRoot,'regional');
 const folder=path.join(reviewRoot,region||'');
 const findings = [], errors = [];
 const samples=[0,.125,.25,.375,.5,.625,.75,.875,1,1.5,2,2.5,3,3.5,3.75,4,4.25,4.5,4.75,5,5.25,5.5,6,6.5,7,7.5,8,8.5,9,9.5];
@@ -21,9 +21,7 @@ async function read(page, selector, stop, touch, held) {
     const moment=await page.locator('#position').inputValue();
     await advance(page,700,5);
     assert.equal(await page.locator('#position').inputValue(),moment);
-    await hit(page,'#close-detail',touch);
-    await page.waitForFunction(()=>!document.querySelector('#detail').open,null,{polling:30});
-    await page.waitForTimeout(24);
+    await dismiss(page,()=>hit(page,'#close-detail',touch));
     await advance(page,0);
     if (held) {
       await advance(page,800,8);
@@ -169,6 +167,7 @@ async function travel(browser,stops,mobile,frames,columns) {
   }
   for(const [column,stop] of selected.entries()) {
     const start=Math.max(time,stop.showAt),end=stops[stop.i+1]?.showAt??duration;
+    let paperRead=false;
     const sampleTime=q=>q<=5?start+(stop.arrival-start)*q/5:stop.arrival+(end-stop.arrival)*(q-5)/5;
     console.log(mobile?'手机':'桌面',stop.id);
     // 福冈两段之间照常驶过佐贺。
@@ -184,14 +183,20 @@ async function travel(browser,stops,mobile,frames,columns) {
           columns[column].blind=await sharp(await blindView(page,clip,stop)).resize(342).png().toBuffer();
         }
         const tvOK=await read(page,'#guide',stop,mobile,false);
+        reads.push([stop.id,t,tvOK,false,state.transport]);
+      }
+      // 经过帧与回稳帧可以不同。保留原机位，纸片实际开放时才暂停实点。
+      const mark='.landmark[data-stop="'+stop.id+'"]';
+      if(q>=5 && !paperRead && await page.locator(mark).isEnabled()){
         await hit(page,'#play',mobile);
-        const paperOK=await read(page,'.landmark[data-stop="'+stop.id+'"]',stop,mobile,true);
-        await hit(page,'#play',mobile);await advance(page,0);
-        reads.push([stop.id,t,tvOK,paperOK,state.transport]);
+        reads.at(-1)[3]=await read(page,mark,stop,mobile,true);
+        reads.at(-1)[5]=t;
+        await hit(page,'#play',mobile);await advance(page,0);paperRead=true;
       }
       if(film)frames.push({pixels:Buffer.from(await film.evaluate(take=>take()),'base64'),
         delay:Math.round((sampleTime(samples[n+1]??10)-t)*1000)});
     }
+    if(!paperRead)findings.push([mobile?'手机':'桌面',stop.id,'经过后未等到立稳']);
   }
   for(let i=0;i<4;i++){const t=time+.5,state=await to(t);edges.push([t,state.feature,state.region]);if(t>=480)break;}
   assert.ok(tiles<=13 && regions<=2 && pending<=2);

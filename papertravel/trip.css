@@ -38,6 +38,9 @@ body[data-shell-page]{margin:0;background:var(--book-paper);color:var(--book-ink
 .chapter-sub{margin:16px 0 0 3px;color:#354a4d;font:600 clamp(12px,1.08vw,16px)/1.5 var(--book-sans);letter-spacing:.14em}
 .chapter-sub span{margin:0 .62em;color:#887b65;font-weight:400}
 .landmarks{z-index:3}
+#map-person{position:absolute;z-index:0;width:44px;height:44px;padding:0;border:0;background:transparent;box-shadow:none;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer}
+#map-person[hidden]{display:none}
+#map-person:focus-visible{outline:2px dashed var(--spot-ink);outline-offset:2px}
 #landmarks .landmark{position:absolute;display:block;margin:0;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;
   appearance:none;border-radius:0;outline:0;animation:none!important;transform-origin:center bottom;transition:none;pointer-events:auto;cursor:pointer;overflow:visible}
 #landmarks .landmark:disabled{pointer-events:none;cursor:default;opacity:1}
@@ -76,6 +79,12 @@ dialog#detail{position:fixed;inset:0;margin:auto;padding:0;width:min(690px,calc(
 .detail-sheet{position:relative}
 .detail-picture{position:relative;height:clamp(110px,23vh,205px);overflow:hidden;border-bottom:4px solid #ceb78c;background:#c3bc9b}
 .detail-picture canvas{width:100%;height:100%;object-fit:cover;display:block}
+#detail-people{position:absolute;inset:0;pointer-events:none}
+.detail-encounter{display:flex;align-items:flex-start;gap:10px;margin:0 0 14px}
+#detail-action{flex:none;padding:7px 10px;min-height:36px;border:1px solid var(--spot-ink);border-radius:5px;background:var(--book-page,#f4ead3);color:var(--book-ink);font:650 13px var(--book-sans)}
+#detail-action:before{content:'▷';display:inline-block;margin-right:4px;color:var(--spot-ink)}
+#detail-action:active{transform:translateY(1px)}
+#detail-story{margin:2px 0;font:500 14px/1.55 var(--book-sans);color:var(--book-ink)}
 .detail-picture>span{position:absolute;bottom:11px;left:clamp(17px,3vw,34px);padding:3px 7px;background:#faebcacd;color:#253d49;font:700 12px Georgia,serif;letter-spacing:.14em}
 .detail-sheet .close-detail{position:absolute;z-index:3;right:12px;top:12px;display:grid;place-items:center;width:40px;height:40px;border:1px solid #98896f;background:#fff5de;color:#29404b;border-radius:50%;padding:0;font:26px/1 var(--book-sans)}
 .detail-copy{padding:19px clamp(18px,3vw,34px) 23px}

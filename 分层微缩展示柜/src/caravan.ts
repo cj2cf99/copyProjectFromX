@@ -4,8 +4,8 @@ import {material, P} from './display';
 import {M} from './materials';
 
 const honey=material(0xac6933,.34), cream=material(0xe5bd7c,.42), mane=material(0x774128,.64);
-const green=material(0x376f5e,.36), wine=material(0x9e4a36,.44), ivory=material(0xebd2a2,.46);
-const skin=material(0xd9a77a,.49), timber=material(0x75462d,.45), brass=material(0xc99c54,.38);
+const green=material(0x496c58,.83), wine=material(0x95523d,.85), ivory=material(0xd2b991,.82);
+const skin=material(0xc39671,.89), timber=material(0x75462d,.65), brass=material(0xb48b50,.58);
 type Ring=[number,number,number,number,number];
 
 // 沿骨线放置椭圆断面；膝、飞节、驼颈与下颌可以各自收放。
@@ -21,9 +21,29 @@ function sculpt(p:Part,m:T.Material,rings:Ring[]){
   });
   p.put(geometry,m);
 }
-function limb(q:Part,m:T.Material,arm:V[],thick:number){
+function limb(q:Part,m:T.Material,arm:V[],thick:number,grip='握'){
   q.rod(m,arm[0],arm[1],thick,10,.77);q.ball(m,arm[1],[thick*.82,thick*.83,thick*.81]);
-  q.rod(m,arm[1],arm[2],thick*.77,10,.66);q.ball(skin,arm[2],[thick*.72,thick*.75,thick*.72]);
+  const plucking=grip==='拨',forearm=plucking?new Part(q.root):q;
+  let wrist=arm[2];
+  if(plucking){
+    forearm.root.userData.moving=true;forearm.root.position.fromArray(arm[1]);
+    wrist=[arm[2][0]-arm[1][0],arm[2][1]-arm[1][1],arm[2][2]-arm[1][2]];
+  }
+  forearm.rod(m,plucking?[0,0,0]:arm[1],wrist,thick*.77,10,.60);
+  const side=arm[0][0]>0?-1:1,hand=new Part(forearm.root);hand.root.position.fromArray(wrist);
+  hand.root.userData.moving=grip!=='握';
+  hand.put(orb,skin,[0,0,.005],[.029,.019,.021],[0,0,side*.25]);
+  hand.rod(skin,[0,.008,.011],[side*.023,.024,.018],.009,7,.53);
+  for(let k=0;k<4;k++){
+    const x=(k-1.5)*.012;
+    if(grip==='笛'){
+      hand.line(skin,[[x,.010,.012],[x+side*.012,.022,.025],[x+side*.018,-.002,.024]],.0058,6);
+    }else{
+      const reach=grip==='拨'&&k===1?.054:.029-.004*k;
+      hand.rod(skin,[side*.012,.011-k*.007,.015],[side*reach,.013-k*.008,.023],.0058,6,.67);
+    }
+  }
+  hand.finish();return plucking?forearm.finish():hand.root;
 }
 function head(q:Part,y:number,tilt:number){
   q.put(orb,skin,[0,y,0],[.093,.122,.087],[0,0,tilt]);
@@ -38,6 +58,7 @@ function head(q:Part,y:number,tilt:number){
 }
 function musician(parent:Part,x:number,z:number,angle:number,kind:number,robe:T.Material){
   const q=new Part(parent.root);q.root.position.set(x,1.70,z);q.root.rotation.y=angle;
+  const hands:T.Object3D[]=[];
   q.ball(robe,[0,.119,0],[.139,.136,.106]);
   q.put(orb,robe,[-.012,.253,.002],[.133,.170,.095],[0,0,-.09]);
   for(const s of [-1,1]){
@@ -55,13 +76,13 @@ function musician(parent:Part,x:number,z:number,angle:number,kind:number,robe:T.
       const y=.402+k*.032,x=.058+k*.021;q.rod(ivory,[x-.023,y+.014,.199],[x+.020,y-.012,.199],.004,5);
     }
     q.rod(timber,[.101,.488,.169],[.175,.514,.168],.010);
-    limb(q,robe,[[-.10,.33,.02],[-.172,.263,.107],[-.052,.233,.194]],.046);
-    limb(q,robe,[[.091,.333,.033],[.178,.264,.096],[.081,.414,.181]],.045);
+    hands.push(limb(q,robe,[[-.10,.33,.02],[-.182,.246,.107],[-.085,.223,.178]],.046,'拨'));
+    hands.push(limb(q,robe,[[.091,.333,.033],[.178,.264,.096],[.096,.414,.180]],.045,'按'));
   }else if(kind===1){
     q.rod(cream,[-.074,.407,.129],[.238,.468,.152],.017,9);
     for(let k=0;k<5;k++)q.ball(timber,[.030+k*.035,.442+k*.006,.155],[.006,.005,.004]);
-    limb(q,robe,[[-.095,.33,.022],[-.135,.289,.117],[-.036,.414,.137]],.045);
-    limb(q,robe,[[.096,.33,.015],[.194,.315,.093],[.128,.445,.153]],.045);
+    hands.push(limb(q,robe,[[-.095,.33,.022],[-.163,.312,.114],[.006,.413,.129]],.045,'笛'));
+    hands.push(limb(q,robe,[[.096,.33,.015],[.202,.348,.093],[.144,.443,.136]],.045,'笛'));
   }else if(kind===2){
     for(let k=0;k<7;k++)q.rod(cream,[(k-3)*.024,.22+k*.009,.132],[(k-3)*.024,.398,.132],.013,8);
     q.box(wine,0,.312,.135,.171,.018,.037);
@@ -75,6 +96,15 @@ function musician(parent:Part,x:number,z:number,angle:number,kind:number,robe:T.
     }
   }
   q.finish();
+  return (time:number)=>hands.forEach((hand,i)=>{
+    if(kind===0&&i===0){
+      const f=(time%2.88)/2.88,s=T.MathUtils.smoothstep;
+      const lift=s(f,.08,.34)*(1-s(f,.39,.51)),echo=s(f,.51,.60)*(1-s(f,.65,.78));
+      hand.rotation.z=.87*lift-.19*echo;hand.rotation.y=-.28*lift;return;
+    }
+    const beat=Math.sin(time*(kind===0?8.7:4.35)+i*1.6);
+    hand.rotation.z=.09*beat;hand.rotation.x=.10*beat;
+  });
 }
 export function caravan(p:Part){
   sculpt(p,honey,[[-1.12,1.27,0,.035,.06],[-.94,1.28,0,.31,.32],[-.66,1.27,0,.42,.45],[-.13,1.26,0,.39,.41],[.42,1.27,0,.43,.45],[.76,1.35,0,.32,.35],[.88,1.40,0,.10,.16]]);
@@ -106,7 +136,7 @@ export function caravan(p:Part){
   }
   p.box(timber,0,1.652,0,1.86,.074,1.08);p.box(wine,0,1.697,0,1.85,.031,1.075);
   const seats:[number,number,number,number,T.Material][]=[[-.69,.27,.20,0,wine],[-.21,.30,.05,1,green],[.40,.29,-.16,2,ivory],[.75,.02,1.18,3,green],[-.70,-.28,-2.70,1,ivory],[-.17,-.29,3.03,3,wine],[.39,-.30,2.76,0,green]];
-  for(const [x,z,a,k,m] of seats)musician(p,x,z,a,k,m);
+  const players=seats.map(([x,z,a,k,m])=>musician(p,x,z,a,k,m));
   const q=new Part(p.root);q.root.position.set(.018,1.72,-.025);
   q.put(new T.LatheGeometry([[.134,0],[.151,.03],[.124,.17],[.079,.35],[.070,.39]].map(([r,y])=>new T.Vector2(r,y)),18),wine);
   q.put(orb,ivory,[.018,.448,0],[.107,.148,.074],[0,0,-.18]);head(q,.628,-.20);
@@ -116,4 +146,5 @@ export function caravan(p:Part){
     q.line(green,[wrist,[wrist[0]+s*.055,wrist[1]+.067,.066],[wrist[0]+s*.112,wrist[1]+.053,.047],[wrist[0]+s*.153,wrist[1]-.068,.041]],.023);
   }
   q.finish();
+  return (time:number)=>{for(const play of players)play(time);};
 }
