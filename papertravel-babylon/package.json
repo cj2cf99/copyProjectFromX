@@ -1,0 +1,16 @@
+{
+  "devDependencies": {
+    "@babylonjs/core": "9.38.1",
+    "esbuild": "0.28.2",
+    "playwright": "1.65.2",
+    "sharp": "0.35.6"
+  },
+  "name": "papertravel-babylon",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "plates": "node scripts/plates.cjs",
+    "build": "node scripts/build-stage.cjs && node scripts/pack.cjs",
+    "check": "node scripts/check-babylon.cjs"
+  }
+}
